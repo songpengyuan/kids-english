@@ -22,6 +22,11 @@ export interface SceneDecor {
   opacity: number;
   /** 轻微倾斜，避免整齐划一的人工感 */
   rot?: number;
+  /**
+   * 配了词 = 这个装饰可点读（点一下朗读该英文词）。只给前 3 个（条内实际显示的）
+   * 配词；词取孩子听过或即将学的，点到就是一次"场景点读"。
+   */
+  word?: string;
 }
 
 export interface LessonTheme {
@@ -47,9 +52,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "sea",
     name: "海上航行",
     decor: [
-      { emoji: "⛵", x: 84, y: 12, size: 92, opacity: 0.2, rot: -6 },
-      { emoji: "🌊", x: 12, y: 88, size: 96, opacity: 0.18, rot: 4 },
-      { emoji: "🐚", x: 88, y: 82, size: 64, opacity: 0.16, rot: 12 },
+      { emoji: "⛵", x: 84, y: 12, size: 92, opacity: 0.2, rot: -6, word: "boat" },
+      { emoji: "🌊", x: 12, y: 88, size: 96, opacity: 0.18, rot: 4, word: "sea" },
+      { emoji: "🐚", x: 88, y: 82, size: 64, opacity: 0.16, rot: 12, word: "shell" }, 
       { emoji: "☁️", x: 16, y: 14, size: 76, opacity: 0.14 }
     ]
   },
@@ -57,9 +62,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "band",
     name: "小乐队",
     decor: [
-      { emoji: "🎵", x: 10, y: 16, size: 78, opacity: 0.18, rot: -12 },
-      { emoji: "🎶", x: 86, y: 20, size: 84, opacity: 0.16, rot: 8 },
-      { emoji: "🎺", x: 90, y: 84, size: 70, opacity: 0.16 },
+      { emoji: "🎵", x: 10, y: 16, size: 78, opacity: 0.18, rot: -12, word: "music" },
+      { emoji: "🎶", x: 86, y: 20, size: 84, opacity: 0.16, rot: 8, word: "song" },
+      { emoji: "🎺", x: 90, y: 84, size: 70, opacity: 0.16, word: "trumpet" }, 
       { emoji: "🥁", x: 8, y: 82, size: 66, opacity: 0.14, rot: -8 }
     ]
   },
@@ -67,9 +72,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "body",
     name: "身体小游戏",
     decor: [
-      { emoji: "✋", x: 12, y: 18, size: 84, opacity: 0.16, rot: -10 },
-      { emoji: "👆", x: 88, y: 16, size: 76, opacity: 0.18, rot: 10 },
-      { emoji: "✨", x: 86, y: 84, size: 70, opacity: 0.16 },
+      { emoji: "✋", x: 12, y: 18, size: 84, opacity: 0.16, rot: -10, word: "hand" },
+      { emoji: "👆", x: 88, y: 16, size: 76, opacity: 0.18, rot: 10, word: "finger" },
+      { emoji: "✨", x: 86, y: 84, size: 70, opacity: 0.16, word: "star" }, 
       { emoji: "🎈", x: 10, y: 86, size: 66, opacity: 0.14, rot: 6 }
     ]
   },
@@ -77,9 +82,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "jungle",
     name: "丛林探险",
     decor: [
-      { emoji: "🌴", x: 8, y: 12, size: 96, opacity: 0.2, rot: -6 },
-      { emoji: "🌿", x: 90, y: 24, size: 88, opacity: 0.18, rot: 10 },
-      { emoji: "🍃", x: 86, y: 86, size: 74, opacity: 0.16 },
+      { emoji: "🌴", x: 8, y: 12, size: 96, opacity: 0.2, rot: -6, word: "tree" },
+      { emoji: "🌿", x: 90, y: 24, size: 88, opacity: 0.18, rot: 10, word: "leaf" },
+      { emoji: "🍃", x: 86, y: 86, size: 74, opacity: 0.16, word: "leaf" }, 
       { emoji: "🐾", x: 14, y: 88, size: 66, opacity: 0.14, rot: -8 }
     ]
   },
@@ -87,9 +92,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "forest",
     name: "森林朋友",
     decor: [
-      { emoji: "🌲", x: 10, y: 14, size: 92, opacity: 0.18, rot: -4 },
-      { emoji: "🍂", x: 88, y: 18, size: 80, opacity: 0.16, rot: 14 },
-      { emoji: "🍄", x: 88, y: 88, size: 66, opacity: 0.16 },
+      { emoji: "🌲", x: 10, y: 14, size: 92, opacity: 0.18, rot: -4, word: "tree" },
+      { emoji: "🍂", x: 88, y: 18, size: 80, opacity: 0.16, rot: 14, word: "leaf" },
+      { emoji: "🍄", x: 88, y: 88, size: 66, opacity: 0.16, word: "mushroom" }, 
       { emoji: "🐾", x: 12, y: 84, size: 62, opacity: 0.14 }
     ]
   },
@@ -97,9 +102,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "city",
     name: "城市巴士",
     decor: [
-      { emoji: "🏙️", x: 10, y: 14, size: 86, opacity: 0.16, rot: -4 },
-      { emoji: "🚦", x: 88, y: 18, size: 72, opacity: 0.18, rot: 8 },
-      { emoji: "🚏", x: 88, y: 86, size: 70, opacity: 0.16 },
+      { emoji: "🏙️", x: 10, y: 14, size: 86, opacity: 0.16, rot: -4, word: "city" },
+      { emoji: "🚦", x: 88, y: 18, size: 72, opacity: 0.18, rot: 8, word: "light" },
+      { emoji: "🚏", x: 88, y: 86, size: 70, opacity: 0.16, word: "stop" }, 
       { emoji: "☁️", x: 16, y: 86, size: 72, opacity: 0.13 }
     ]
   },
@@ -107,9 +112,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "night",
     name: "夜晚动物园",
     decor: [
-      { emoji: "🌙", x: 84, y: 12, size: 88, opacity: 0.2, rot: -8 },
-      { emoji: "⭐", x: 14, y: 16, size: 64, opacity: 0.18 },
-      { emoji: "⭐", x: 92, y: 44, size: 48, opacity: 0.14 },
+      { emoji: "🌙", x: 84, y: 12, size: 88, opacity: 0.2, rot: -8, word: "moon" },
+      { emoji: "⭐", x: 14, y: 16, size: 64, opacity: 0.18, word: "star" },
+      { emoji: "⭐", x: 92, y: 44, size: 48, opacity: 0.14 }, 
       { emoji: "🦜", x: 12, y: 86, size: 70, opacity: 0.16, rot: 8 }
     ]
   },
@@ -117,9 +122,9 @@ const THEMES: Record<string, LessonTheme> = {
     key: "zoo",
     name: "动物园",
     decor: [
-      { emoji: "🐘", x: 10, y: 16, size: 90, opacity: 0.18, rot: -5 },
-      { emoji: "🦒", x: 88, y: 20, size: 88, opacity: 0.16, rot: 6 },
-      { emoji: "🐍", x: 90, y: 86, size: 66, opacity: 0.15, rot: -10 },
+      { emoji: "🐘", x: 10, y: 16, size: 90, opacity: 0.18, rot: -5, word: "elephant" },
+      { emoji: "🦒", x: 88, y: 20, size: 88, opacity: 0.16, rot: 6, word: "giraffe" },
+      { emoji: "🐍", x: 90, y: 86, size: 66, opacity: 0.15, rot: -10, word: "snake" }, 
       { emoji: "🐸", x: 12, y: 86, size: 62, opacity: 0.15, rot: 8 }
     ]
   }
