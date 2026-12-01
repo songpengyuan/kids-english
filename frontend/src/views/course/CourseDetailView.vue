@@ -13,6 +13,7 @@ import { useRoute, useRouter } from "vue-router";
 import PageShell from "../../components/ui/PageShell.vue";
 import LessonLevelList from "../../components/game/LessonLevelList.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
+import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, type Lesson } from "../../data/lessons";
 import type { QuestAct } from "../../composables/useQuest";
 import { useContentStore } from "../../stores/content";
@@ -180,6 +181,9 @@ function openActivity(key: string) {
         </button>
       </div>
     </template>
+
+    <!-- 每课主题条：本课的场景名 + 主题色，先于内容出现，让孩子知道进了哪个世界 -->
+    <LessonThemeBanner v-if="lesson" :lesson="lesson" />
 
     <!-- 本课关卡卡片列表（game 视图；全站总地图 #/game 仍走 GamePath，不受影响） -->
     <LessonLevelList v-if="lesson && view === 'game'" :lesson="lesson" />

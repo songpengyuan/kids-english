@@ -21,6 +21,7 @@ import SpinnerView from "../../components/activities/SpinnerView.vue";
 import HeaderBar from "../../components/layout/HeaderBar.vue";
 import LessonResult from "../../components/lesson/LessonResult.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
+import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
 import LessonProgressHeader from "../../components/lesson/LessonProgressHeader.vue";
 import AppDialog from "../../components/ui/AppDialog.vue";
 import { emojiCoverUrl } from "../../utils/emojiCover";
@@ -331,7 +332,7 @@ const playStage = computed(() => {
 
 
 <template>
-  <div class="lesson view" v-if="lesson">
+  <div v-if="lesson" class="lesson view">
     <!-- 玩法局不挂星/贝壳/火焰徽章（2026-11 口径：数据看「我的」页，局内顶栏只留本局进度，
          避免抢注意力；菜单 menu 与结算 result 仍保留徽章做奖励反馈） -->
     <HeaderBar
@@ -395,6 +396,8 @@ const playStage = computed(() => {
           >{{ g.label }}</button>
         </div>
       </template>
+
+    <LessonThemeBanner v-if="lesson && !isPlay" :lesson="lesson" />
     </HeaderBar>
 
     <!-- 课时菜单：玩法瓷片（家长陪练视角；闯关地图是默认落地页，这里不再放闯关入口） -->
@@ -455,6 +458,12 @@ const playStage = computed(() => {
 </template>
 
 <style scoped>
+/* ---------- 每课主题条 ----------
+ * 为什么不做"整页背景装饰"：课时目录是一屏铺满的卡片列表，卡片不透明、几乎盖满，
+ * 四角的大号淡 emoji 实测只剩一条边能透出来（走查截图确认），等于白做。
+ * 改由顶栏下方一条 52px 的彩色主题条承担"这是哪个世界"：颜色直接复用本课 tone
+ * （已有 6 色），右侧贴 3 个场景装饰并裁切在条内，孩子一眼能区分。
+ * 只在卡片目录出现；玩法局顶栏保持干净（局内只留本局进度）。 */
 /* 退出确认弹窗内容（AppDialog 卡内） */
 .leave-title {
   font-size: var(--fs-title);
