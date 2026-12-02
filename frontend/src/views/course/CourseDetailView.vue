@@ -12,6 +12,7 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import PageShell from "../../components/ui/PageShell.vue";
 import LessonLevelList from "../../components/game/LessonLevelList.vue";
+import LessonPathMap from "../../components/game/LessonPathMap.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
 import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, type Lesson } from "../../data/lessons";
@@ -50,6 +51,10 @@ watch(lesson, (l) => {
     if (w.audio) fetch(w.audio).catch(() => {});
   }
 });
+
+/** 学习路径原型灰度名单：先只给 l12 试手感，其余课继续用大卡列表 */
+const PATH_PROTO = new Set(["l12"]);
+const usePathMap = computed(() => !!lesson.value && PATH_PROTO.has(lesson.value.id));
 
 /** 视图：game=地图（默认），menu=卡片目录 */
 const view = ref<"game" | "menu">(
@@ -185,8 +190,9 @@ function openActivity(key: string) {
     <!-- 每课主题条：本课的场景名 + 主题色，先于内容出现，让孩子知道进了哪个世界 -->
     <LessonThemeBanner v-if="lesson" :lesson="lesson" />
 
-    <!-- 本课关卡卡片列表（game 视图；全站总地图 #/game 仍走 GamePath，不受影响） -->
-    <LessonLevelList v-if="lesson && view === 'game'" :lesson="lesson" />
+    <!-- game 视图：l12 走「学习路径」原型（多邻国式从下往上），其余课仍是关卡大卡列表 -->
+    <LessonPathMap v-if="lesson && view === 'game' && usePathMap" :lesson="lesson" />
+    <LessonLevelList v-else-if="lesson && view === 'game'" :lesson="lesson" />
 
     <!-- 卡片目录视图 -->
     <div v-else-if="view === 'menu'" class="menu-wrap">
