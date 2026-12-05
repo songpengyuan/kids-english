@@ -134,7 +134,10 @@ try {
     // 资源硬校验：声明了就要真实存在（缺失 = 上课白屏/轨道点不动）。
     // 逐个查第一轨 + 多轨的 audio/video 实际路径——比旧版"按约定查 song.mp3"
     // 更准：l11 第一轨是 brown-bear.mp3，按约定查会查错文件
-    check(Boolean(l.song?.audio || l.song?.video), `课时 ${l.id} 第一轨缺 audio/video`);
+    // 素材未到（song.pending）：唱童谣页会显示「准备中」，此时不要求音视频文件
+    if (!l.song?.pending) {
+      check(Boolean(l.song?.audio || l.song?.video), `课时 ${l.id} 第一轨缺 audio/video`);
+    }
     for (const t of [l.song, ...(l.song?.tracks || [])]) {
       for (const src of [t?.audio, t?.video]) {
         if (typeof src === "string" && src.startsWith("/lessons/")) {

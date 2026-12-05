@@ -118,6 +118,16 @@ const THEMES: Record<string, LessonTheme> = {
       { emoji: "🦜", x: 12, y: 86, size: 70, opacity: 0.16, rot: 8 }
     ]
   },
+  l15: {
+    key: "mothers",
+    name: "动物妈妈",
+    decor: [
+      { emoji: "🦘", x: 10, y: 16, size: 90, opacity: 0.18, rot: -5, word: "kangaroo" },
+      { emoji: "🐧", x: 88, y: 20, size: 80, opacity: 0.16, rot: 6, word: "penguin" },
+      { emoji: "🐬", x: 90, y: 86, size: 68, opacity: 0.16, rot: -8, word: "dolphin" },
+      { emoji: "💗", x: 12, y: 86, size: 66, opacity: 0.16 }
+    ]
+  },
   l14: {
     key: "zoo",
     name: "动物园",

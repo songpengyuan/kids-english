@@ -150,6 +150,8 @@ class SongTrackOut(BaseModel):
 
 
 class SongOut(BaseModel):
+    # 素材未到（新课先录数据）：前端唱童谣页显示「准备中」，不要求 audio/video
+    pending: bool = False
     audio: str | None = None
     video: str | None = None
     scene: str = "stage"

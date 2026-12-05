@@ -122,6 +122,9 @@ const MODE_TABS = [
 /** 切形态时念形态名（孩子听到自己去哪；speakZh 自带音效开关与音乐门） */
 const MODE_LABEL: Record<PlayerMode, string> = { songs: "歌曲", videos: "视频", clips: "词句" };
 
+/** 磨耳朵首页的课程行：素材未到（song.pending）的课不进歌单，避免点进去是空播放器 */
+const listenLessons = computed(() => lessons.filter((l) => !l.song.pending));
+
 const activeLesson = ref<Lesson | null>(null);
 /** 纯听儿歌：activeLesson 为空时，播放页靠它提供页头（没有课时、只有歌曲） */
 const activeSong = ref<ExtraSong | null>(null);
@@ -500,7 +503,7 @@ onBeforeUnmount(() => {
       <div class="today-chip">🎵 今天听了 <b>{{ Math.floor((progStore.todayStats.listenSec ?? 0) / 60) }}</b> 分钟啦</div>
       <div class="view-body body">
         <button
-          v-for="l in lessons"
+          v-for="l in listenLessons"
           :key="l.id"
           class="entry-row course-row"
           @click="openCourse(l)"

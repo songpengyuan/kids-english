@@ -91,6 +91,10 @@ export interface SongTrack {
   group?: string;
 }
 export interface RawLessonSong {
+  /** 素材还没到：歌声/视频均未上传（如新课刚录数据时）。配了它，
+   *  校验器不再要求 audio/video，唱童谣页显示「还在准备中」而不是空白播放器。
+   *  素材到了就删掉这个字段、补齐 audio/video（磨耳朵列表按 audio 过滤，pending 课不会进歌单）。 */
+  pending?: boolean;
   /** 第一轨歌曲名（可选；缺省时磨耳朵列表用课程名） */
   title?: string;
   audio?: string | null;
@@ -175,6 +179,8 @@ export interface Phrase {
   audio: string;
 }
 export interface LessonSong {
+  /** 素材未到（见 RawLessonSong.pending）：唱童谣页显示「准备中」 */
+  pending?: boolean;
   /** 第一轨歌曲名（可选；缺省时磨耳朵列表用课程名） */
   title?: string;
   audio: string | null;
@@ -245,6 +251,7 @@ export const lessons: Lesson[] = rawLessons.map((lesson) => ({
   // 缺失时兜底成蓝色，避免 class 变成 tone-undefined 导致卡片没有底色
   tone: lesson.tone || "blue",
   song: {
+    pending: lesson.song.pending,
     title: lesson.song.title,
     audio: revSongAsset(asset(lesson.song.audio)),
     video: lesson.song.video ? asset(lesson.song.video) : null,

@@ -1853,5 +1853,290 @@
         "audio": "/lessons/l14/audio/ph-8.mp3"
       }
     ]
+  },
+  {
+    "id": "l15",
+    "order": "15",
+    "title": "Does a Kangaroo Have a Mother, Too?",
+    "titleZh": "袋鼠也有妈妈吗",
+    "emoji": "🦘",
+    "tone": "pink",
+    "type": "official",
+    "date": "2026-12-05",
+    "intro": "《Does a Kangaroo Have a Mother, Too?》是艾瑞·卡尔（Eric Carle）的经典拼贴绘本：一页问一种动物「它也有妈妈吗」，下一页回答「有呀，就像我和你一样」。句式几乎不变，只换动物名，孩子听几遍就能跟着念，最后一页落到「动物妈妈都爱自己的宝宝，就像你的妈妈爱你」。\n\n重点单词：kangaroo 袋鼠 🦘｜lion 狮子 🦁｜giraffe 长颈鹿 🦒｜penguin 企鹅 🐧｜swan 天鹅 🦢｜fox 狐狸 🦊｜dolphin 海豚 🐬｜sheep 绵羊 🐑｜elephant 大象 🐘｜monkey 猴子 🐒｜bear 熊 🐻\n\n核心句型：Does a kangaroo have a mother, too? / Yes! A kangaroo has a mother. Just like me and you.\n\n小提示：一问一答时，可以让孩子先猜「有没有妈妈」，再一起喊 Yes!",
+    "stageStyle": "cards",
+    "spinner": true,
+    "song": {
+      "audio": null,
+      "video": null,
+      "scene": "stage",
+      "group": null,
+      "lyrics": [
+        "Does a kangaroo have a mother, too?",
+        "Yes! A kangaroo has a mother. Just like me and you.",
+        "Does a lion have a mother, too?",
+        "Yes! A lion has a mother. Just like me and you.",
+        "Does a giraffe have a mother, too?",
+        "Yes! A giraffe has a mother. Just like me and you.",
+        "Does a penguin have a mother, too?",
+        "Yes! A penguin has a mother. Just like me and you.",
+        "Does a swan have a mother, too?",
+        "Yes! A swan has a mother. Just like me and you.",
+        "Does a fox have a mother, too?",
+        "Yes! A fox has a mother. Just like me and you.",
+        "Does a dolphin have a mother, too?",
+        "Yes! A dolphin has a mother. Just like me and you.",
+        "Does a sheep have a mother, too?",
+        "Yes! A sheep has a mother. Just like me and you.",
+        "Does an elephant have a mother, too?",
+        "Yes! An elephant has a mother. Just like me and you.",
+        "Does a monkey have a mother, too?",
+        "Yes! A monkey has a mother. Just like me and you.",
+        "Does a bear have a mother, too?",
+        "Yes! A bear has a mother. Just like me and you.",
+        "And do animal mothers love their babies?",
+        "Yes! Animal mothers love their babies. Just as yours loves you."
+      ],
+      "lyricsZh": [
+        "袋鼠也有妈妈吗？",
+        "是的！袋鼠有妈妈，就像我和你一样。",
+        "狮子也有妈妈吗？",
+        "是的！狮子有妈妈，就像我和你一样。",
+        "长颈鹿也有妈妈吗？",
+        "是的！长颈鹿有妈妈，就像我和你一样。",
+        "企鹅也有妈妈吗？",
+        "是的！企鹅有妈妈，就像我和你一样。",
+        "天鹅也有妈妈吗？",
+        "是的！天鹅有妈妈，就像我和你一样。",
+        "狐狸也有妈妈吗？",
+        "是的！狐狸有妈妈，就像我和你一样。",
+        "海豚也有妈妈吗？",
+        "是的！海豚有妈妈，就像我和你一样。",
+        "绵羊也有妈妈吗？",
+        "是的！绵羊有妈妈，就像我和你一样。",
+        "大象也有妈妈吗？",
+        "是的！大象有妈妈，就像我和你一样。",
+        "猴子也有妈妈吗？",
+        "是的！猴子有妈妈，就像我和你一样。",
+        "熊也有妈妈吗？",
+        "是的！熊有妈妈，就像我和你一样。",
+        "那动物妈妈爱她们的宝宝吗？",
+        "是的！动物妈妈都爱自己的宝宝，就像你的妈妈爱你一样。"
+      ],
+      "timings": null,
+      "tracks": []
+    },
+    "words": [
+      {
+        "id": "kangaroo",
+        "en": "kangaroo",
+        "zh": "袋鼠",
+        "emoji": "🦘",
+        "image": "/lessons/l15/words/kangaroo.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/kangaroo.mp3"
+      },
+      {
+        "id": "lion",
+        "en": "lion",
+        "zh": "狮子",
+        "emoji": "🦁",
+        "image": "/lessons/l15/words/lion.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/lion.mp3"
+      },
+      {
+        "id": "giraffe",
+        "en": "giraffe",
+        "zh": "长颈鹿",
+        "emoji": "🦒",
+        "image": "/lessons/l15/words/giraffe.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/giraffe.mp3"
+      },
+      {
+        "id": "penguin",
+        "en": "penguin",
+        "zh": "企鹅",
+        "emoji": "🐧",
+        "image": "/lessons/l15/words/penguin.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/penguin.mp3"
+      },
+      {
+        "id": "swan",
+        "en": "swan",
+        "zh": "天鹅",
+        "emoji": "🦢",
+        "image": "/lessons/l15/words/swan.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/swan.mp3"
+      },
+      {
+        "id": "fox",
+        "en": "fox",
+        "zh": "狐狸",
+        "emoji": "🦊",
+        "image": "/lessons/l15/words/fox.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/fox.mp3"
+      },
+      {
+        "id": "dolphin",
+        "en": "dolphin",
+        "zh": "海豚",
+        "emoji": "🐬",
+        "image": "/lessons/l15/words/dolphin.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/dolphin.mp3"
+      },
+      {
+        "id": "sheep",
+        "en": "sheep",
+        "zh": "绵羊",
+        "emoji": "🐑",
+        "image": "/lessons/l15/words/sheep.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/sheep.mp3"
+      },
+      {
+        "id": "elephant",
+        "en": "elephant",
+        "zh": "大象",
+        "emoji": "🐘",
+        "image": "/lessons/l15/words/elephant.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/elephant.mp3"
+      },
+      {
+        "id": "monkey",
+        "en": "monkey",
+        "zh": "猴子",
+        "emoji": "🐒",
+        "image": "/lessons/l15/words/monkey.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/monkey.mp3"
+      },
+      {
+        "id": "bear",
+        "en": "bear",
+        "zh": "熊",
+        "emoji": "🐻",
+        "image": "/lessons/l15/words/bear.webp?v=20261123a",
+        "audio": "/lessons/l15/audio/bear.mp3"
+      }
+    ],
+    "phrases": [
+      {
+        "en": "Does a kangaroo have a mother, too?",
+        "zh": "袋鼠也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-1.mp3"
+      },
+      {
+        "en": "Yes! A kangaroo has a mother. Just like me and you.",
+        "zh": "是的！袋鼠有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-2.mp3"
+      },
+      {
+        "en": "Does a lion have a mother, too?",
+        "zh": "狮子也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-3.mp3"
+      },
+      {
+        "en": "Yes! A lion has a mother. Just like me and you.",
+        "zh": "是的！狮子有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-4.mp3"
+      },
+      {
+        "en": "Does a giraffe have a mother, too?",
+        "zh": "长颈鹿也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-5.mp3"
+      },
+      {
+        "en": "Yes! A giraffe has a mother. Just like me and you.",
+        "zh": "是的！长颈鹿有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-6.mp3"
+      },
+      {
+        "en": "Does a penguin have a mother, too?",
+        "zh": "企鹅也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-7.mp3"
+      },
+      {
+        "en": "Yes! A penguin has a mother. Just like me and you.",
+        "zh": "是的！企鹅有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-8.mp3"
+      },
+      {
+        "en": "Does a swan have a mother, too?",
+        "zh": "天鹅也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-9.mp3"
+      },
+      {
+        "en": "Yes! A swan has a mother. Just like me and you.",
+        "zh": "是的！天鹅有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-10.mp3"
+      },
+      {
+        "en": "Does a fox have a mother, too?",
+        "zh": "狐狸也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-11.mp3"
+      },
+      {
+        "en": "Yes! A fox has a mother. Just like me and you.",
+        "zh": "是的！狐狸有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-12.mp3"
+      },
+      {
+        "en": "Does a dolphin have a mother, too?",
+        "zh": "海豚也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-13.mp3"
+      },
+      {
+        "en": "Yes! A dolphin has a mother. Just like me and you.",
+        "zh": "是的！海豚有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-14.mp3"
+      },
+      {
+        "en": "Does a sheep have a mother, too?",
+        "zh": "绵羊也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-15.mp3"
+      },
+      {
+        "en": "Yes! A sheep has a mother. Just like me and you.",
+        "zh": "是的！绵羊有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-16.mp3"
+      },
+      {
+        "en": "Does an elephant have a mother, too?",
+        "zh": "大象也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-17.mp3"
+      },
+      {
+        "en": "Yes! An elephant has a mother. Just like me and you.",
+        "zh": "是的！大象有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-18.mp3"
+      },
+      {
+        "en": "Does a monkey have a mother, too?",
+        "zh": "猴子也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-19.mp3"
+      },
+      {
+        "en": "Yes! A monkey has a mother. Just like me and you.",
+        "zh": "是的！猴子有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-20.mp3"
+      },
+      {
+        "en": "Does a bear have a mother, too?",
+        "zh": "熊也有妈妈吗？",
+        "audio": "/lessons/l15/audio/ph-21.mp3"
+      },
+      {
+        "en": "Yes! A bear has a mother. Just like me and you.",
+        "zh": "是的！熊有妈妈，就像我和你一样。",
+        "audio": "/lessons/l15/audio/ph-22.mp3"
+      },
+      {
+        "en": "And do animal mothers love their babies?",
+        "zh": "那动物妈妈爱她们的宝宝吗？",
+        "audio": "/lessons/l15/audio/ph-23.mp3"
+      },
+      {
+        "en": "Yes! Animal mothers love their babies. Just as yours loves you.",
+        "zh": "是的！动物妈妈都爱自己的宝宝，就像你的妈妈爱你一样。",
+        "audio": "/lessons/l15/audio/ph-24.mp3"
+      }
+    ]
   }
 ]

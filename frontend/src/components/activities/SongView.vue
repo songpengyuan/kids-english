@@ -28,7 +28,9 @@ const props = withDefaults(
 const emit = defineEmits<{ back: []; "song-done": [] }>();
 
 const audioEl = ref<HTMLAudioElement | null>(null);
-const audioMissing = ref(false);
+// 素材未到（song.pending）时直接进缺失态：没有 src 不会触发 error 事件，
+// 否则页面会一直显示「点我开始唱吧」却点不出声
+const audioMissing = ref(Boolean(props.lesson.song.pending));
 
 /** 多段音视频轨道：顶层 audio/video/lyrics 是第一轨，tracks 追加后续轨。
  *  配了词群的课（l11）按当前群过滤：Colors 只放颜色歌、Animals 只放 Brown Bear。 */
@@ -159,7 +161,10 @@ onBeforeUnmount(() => {
 });
 
 /** 完整听过一遍（音频或视频）→ 才有资格领星；与"是否循环"无关（watched 在 transport 回调里落） */
-const canFinish = computed(() => watched.value || (videoMissing.value && audioMissing.value));
+// 素材未到（pending）时不能结算：否则孩子什么都没听就领到一颗星
+const canFinish = computed(
+  () => watched.value || (!props.lesson.song.pending && videoMissing.value && audioMissing.value)
+);
 
 /** 切 Tab：互斥播放（切走的一路立刻暂停），避免两个声音叠在一起。
  *  视频 tab 切走时通用播放器随 v-if 卸载、自停——不用手动 pause */
@@ -307,7 +312,7 @@ function onVideoError() {
         :lesson="lesson"
         :audio="audioEl"
         :playing="playing"
-        :idle="audioMissing ? '童谣音频还没上传哦' : '点我开始唱吧'"
+        :idle="audioMissing ? (lesson.song.pending ? '这首歌还在准备中，先去别的小游戏吧' : '童谣音频还没上传哦') : '点我开始唱吧'"
         @tap="playing ? pause() : play()"
       />
     </div>
