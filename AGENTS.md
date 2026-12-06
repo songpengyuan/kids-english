@@ -52,6 +52,18 @@ type 前缀：feat / fix / refactor / perf / docs / test / chore（+ scope，如
 | 白屏冒烟（构建产物） | `cd frontend && node scripts/smoke.mjs` |
 | push 前全套 | `bash scripts/ci-local.sh` |
 
+## 部署链路
+
+```bash
+cd frontend && npx vite build --base=/
+rsync -az --delete --chmod=D755,F644 dist/ hw:/www/wwwroot/kids-english/www/
+curl -s https://zelab.cn/app/index.html | grep -o 'assets/app-[A-Za-z0-9_-]*\.js'   # 与本地 dist/assets 对比
+```
+
+**`--chmod=D755,F644` 不能省**（2026-12-06 全站 403）：vite 产出的 `dist/index.html` 是
+`600`，`rsync -a` 会连权限一起搬过去，nginx 以 `www-data` 运行读不了 → 整站 403，
+日志 `/var/log/nginx/error.log` 里是 `Permission denied`。已踩过一次，别再踩第二次。
+
 ## 文档地图
 
 - `docs/ADAPTATION-GUIDE.md` — 三端适配 + 暗黑主题硬约束（改样式前必读，含试飞清单）
