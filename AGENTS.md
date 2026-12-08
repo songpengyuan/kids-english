@@ -56,13 +56,15 @@ type 前缀：feat / fix / refactor / perf / docs / test / chore（+ scope，如
 
 ```bash
 cd frontend && npx vite build --base=/
-rsync -az --delete --chmod=D755,F644 dist/ hw:/www/wwwroot/kids-english/www/
+rsync -az --delete dist/ hw:/www/wwwroot/kids-english/www/
+ssh hw 'cd /www/wwwroot/kids-english/www && find . -type d -exec chmod 755 {} + && find . -type f -exec chmod 644 {} +'
 curl -s https://zelab.cn/app/index.html | grep -o 'assets/app-[A-Za-z0-9_-]*\.js'   # 与本地 dist/assets 对比
 ```
 
-**`--chmod=D755,F644` 不能省**（2026-12-06 全站 403）：vite 产出的 `dist/index.html` 是
+**同步后 chmod 那步不能省**（2026-12-06 全站 403）：vite 产出的 `dist/index.html` 是
 `600`，`rsync -a` 会连权限一起搬过去，nginx 以 `www-data` 运行读不了 → 整站 403，
 日志 `/var/log/nginx/error.log` 里是 `Permission denied`。已踩过一次，别再踩第二次。
+（本机是 macOS 自带 rsync 2.6.9，不认 `--chmod=D755,F644`，所以用上面两步的写法。）
 
 ## 文档地图
 
