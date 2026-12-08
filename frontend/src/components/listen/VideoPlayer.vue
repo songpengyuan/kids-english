@@ -26,7 +26,7 @@
  * 磨耳朵时长：播放段墙钟结算（与 player store 音频同一口径）——
  * play 起段 / pause·ended·换片·关闭·卸载结算，>0.5s 才计入。
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   Maximize,
   Pause,
@@ -87,6 +87,36 @@ const ar = ref("16 / 9");
 const waiting = ref(false);
 /** 加载失败（404/断流）：不黑屏装死，给一个大可点的重试 */
 const failed = ref(false);
+
+/* ---------- 真全屏：沉浸式控制条（2026-12-08，对齐主流视频 App） ----------
+ * 全屏时控制条/进度条不再常驻：播放中 3 秒后自动收起，点画面唤出；
+ * 暂停时保持显示（孩子随时能找到"继续"）。窗口态行为完全不变（常驻）。 */
+const isFs = ref(false);
+const controlsShown = ref(true);
+let hideTimer: ReturnType<typeof setTimeout> | null = null;
+function clearHide() {
+  if (hideTimer) {
+    clearTimeout(hideTimer);
+    hideTimer = null;
+  }
+}
+function scheduleHide() {
+  clearHide();
+  if (!isFs.value || !playing.value) return;
+  hideTimer = setTimeout(() => {
+    controlsShown.value = false;
+  }, 3000);
+}
+function revealControls() {
+  controlsShown.value = true;
+  scheduleHide();
+}
+/** 进出全屏都复位：退出后控制条必须回到常驻，别把"收起"状态带回窗口态 */
+function syncFs() {
+  isFs.value = Boolean(document.fullscreenElement);
+  controlsShown.value = true;
+  scheduleHide();
+}
 
 /** 课程封面：与磨耳朵视频卡同一张自托管图（资产集外回退 emoji）。
  *  原生 poster 同用——旧 poster 是机构片头（Super Simple Songs 片头），不能再用。 */
@@ -166,11 +196,13 @@ function onPlay() {
   started.value = true;
   waiting.value = false;
   segBegin();
+  scheduleHide();
 }
 function onPause() {
   playing.value = false;
   waiting.value = false;
   segSettle();
+  revealControls(); // 暂停了就把控制条亮出来，别让孩子对着静止画面找按钮
 }
 function onEnded() {
   playing.value = false;
@@ -206,10 +238,16 @@ function retry() {
   v.load();
   safePlay(v);
 }
-/** 点画面：播放中 = 暂停（孩子最直观的"停一下"），暂停中 = 接着播 */
+/** 点画面：播放中 = 暂停（孩子最直观的"停一下"），暂停中 = 接着播。
+ *  全屏下控制条已收起时，第一次点击只负责唤出控制条——避免孩子想找按钮却误触暂停 */
 function onStageTap() {
   if (!started.value) return; // 待播态由封面按钮负责
+  if (isFs.value && !controlsShown.value) {
+    revealControls();
+    return;
+  }
   togglePlay();
+  revealControls();
 }
 function go(i: number) {
   segSettle();
@@ -277,7 +315,15 @@ function close() {
   segSettle();
   emit("close");
 }
+onMounted(() => {
+  document.addEventListener("fullscreenchange", syncFs);
+  // 旧 Safari（16.4 前）：事件名带 webkit 前缀，两个都听
+  document.addEventListener("webkitfullscreenchange", syncFs as EventListener);
+});
 onBeforeUnmount(() => {
+  document.removeEventListener("fullscreenchange", syncFs);
+  document.removeEventListener("webkitfullscreenchange", syncFs as EventListener);
+  clearHide();
   segSettle();
   videoEl.value?.pause();
 });
@@ -353,7 +399,13 @@ onBeforeUnmount(() => {
 
       <!-- 播放态控制条：画面下方常驻（全屏时浮到画面底部）。
            失败态整个撤掉：进度/播放键此刻都没有意义，别跟兜底层抢地方 -->
-      <div v-if="started && !failed" class="vp-ui">
+      <div
+        v-if="started && !failed"
+        class="vp-ui"
+        :class="{ 'is-held': isFs && !controlsShown }"
+        @pointerdown="clearHide"
+        @pointerup="scheduleHide"
+      >
         <div class="vp-seek">
           <span class="vp-time">{{ fmt(curSec) }}</span>
           <input
@@ -421,6 +473,14 @@ onBeforeUnmount(() => {
 .vp:fullscreen {
   background: var(--black);
   padding: 0;
+  /* 全屏里绝不允许出现滚动条：画面按视口铺满，多出来的部分直接裁掉。
+   * 旧版 body 高度 100% + 安全区内边距会让整层溢出 1~3px，全屏就常驻一条竖滚动条 */
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* 全屏时退出靠控制条里的"全屏"键：右上角关闭键常驻会挡画面右上角字幕 */
+.vp:fullscreen .vp-close {
+  display: none;
 }
 /* 嵌入课程播放页：不再盖住整屏，只占内容区；关闭/标题由外层共用页头承担 */
 .vp--embedded {
@@ -442,6 +502,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   justify-content: center;
+  overflow: hidden;
 }
 .vp:fullscreen .vp-stage {
   flex: 1 1 0;
@@ -464,6 +525,11 @@ onBeforeUnmount(() => {
 .vp:-webkit-full-screen {
   background: var(--black);
   padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.vp:-webkit-full-screen .vp-close {
+  display: none;
 }
 .vp:-webkit-full-screen .vp-body {
   width: 100%;
@@ -688,6 +754,14 @@ onBeforeUnmount(() => {
   padding: var(--gap-s) var(--gap-m);
   border-radius: var(--radius-s);
   background: var(--mask-bg);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+/* 全屏沉浸：播放中静置 3 秒后控制条整体下移淡出，点画面再唤出
+ * （is-held 只在真全屏时才可能挂上，窗口态永远常驻） */
+.vp-ui.is-held {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
 }
 /* 手机矮横屏（≤480 高）：两行控制条（进度行 + transport 行 ≈122px）会把画面
  * 整个挤没（stage 被 flex 压到 0，实测 844×390 画面消失）。横屏的行业标准

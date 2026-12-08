@@ -322,6 +322,47 @@ describe("VideoPlayer", () => {
     expect(playSpy).toHaveBeenCalled();
   });
 
+  it("窗口态控制条不自动收起（孩子永远找得到停一下）", async () => {
+    vi.useFakeTimers();
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    vi.advanceTimersByTime(10000);
+    await w.vm.$nextTick();
+    expect(w.find(".vp-ui").classes()).not.toContain("is-held");
+  });
+
+  it("全屏播放中 3 秒后控制条收起；点画面先唤出、不误触暂停", async () => {
+    vi.useFakeTimers();
+    // jsdom 没有 Fullscreen API：给 fullscreenElement 打个可切换的桩，再派发 fullscreenchange
+    let fsEl: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", { get: () => fsEl, configurable: true });
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+
+    fsEl = w.element;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    await w.vm.$nextTick();
+    vi.advanceTimersByTime(3100);
+    await w.vm.$nextTick();
+    expect(w.find(".vp-ui").classes()).toContain("is-held");
+
+    // 收起态第一次点画面：只唤出控制条，不暂停
+    pauseSpy.mockClear();
+    videoOf(w).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await w.vm.$nextTick();
+    expect(w.find(".vp-ui").classes()).not.toContain("is-held");
+    expect(pauseSpy).not.toHaveBeenCalled();
+
+    // 退出全屏：控制条必须回到常驻，不把收起状态带回窗口态
+    fsEl = null;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    vi.advanceTimersByTime(10000);
+    await w.vm.$nextTick();
+    expect(w.find(".vp-ui").classes()).not.toContain("is-held");
+  });
+
   it("关闭按钮 emit close", async () => {
     const w = mountPlayer();
     await w.find(".vp-close").trigger("click");
