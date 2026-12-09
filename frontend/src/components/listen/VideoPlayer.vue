@@ -31,6 +31,7 @@ import {
   Maximize,
   Pause,
   Play,
+  Infinity as InfinityIcon,
   Repeat,
   Repeat1,
   SkipBack,
@@ -63,15 +64,16 @@ const props = withDefaults(
     /** 计入磨耳朵时长（默认 true）：唱歌页视频收编进本组件时传 false——时长口径仍归磨耳朵页。
      *  必须显式给默认 true：Boolean prop 的 Vue 转型会把「没传」变成 false，时长就全丢了 */
     listen?: boolean;
+    /** 跨课连播池（磨耳朵传全站视频、按课序展平）。
+     *  只在用户显式切到「全部课程循环」时才用——默认仍是 videos 本课循环，
+     *  否则又会回到 11-16 那次「播着播着跑到别的课」的走丢感。 */
+    pool?: VideoItem[];
   }>(),
-  { listen: true }
+  { listen: true, pool: () => [] }
 );
-const emit = defineEmits<{ close: []; ended: []; error: []; change: [index: number] }>();
+const emit = defineEmits<{ close: []; ended: []; error: []; change: [index: number, item: VideoItem] }>();
 
 const progress = useProgressStore();
-
-const idx = ref(Math.min(Math.max(props.startIndex ?? 0, 0), props.videos.length - 1));
-const cur = computed(() => props.videos[idx.value] ?? props.videos[0]);
 
 const videoEl = ref<HTMLVideoElement | null>(null);
 const shellEl = ref<HTMLElement | null>(null);
@@ -118,6 +120,58 @@ function syncFs() {
   scheduleHide();
 }
 
+/* ---------- 循环档位：本课循环 / 全部课程循环 / 单曲循环，localStorage 记住选择 ----------
+ * 2026-11-16 去掉「随机」档：随机会把落点变成不可预测（且靠 localStorage 长期记住），
+ * 用户再进视频 tab 直接落到某条随机片子上，主观上就是"视频走丢了"。
+ * 2026-12-09 补「全部课程循环」：磨耳朵视频的主用途是背景音，家长要的是
+ * 「点开就一直放」——只在本课循环，一两分钟就停了。这一档跨课连播、页头跟着走，
+ * 但必须由用户显式打开（默认仍是本课循环），否则又会回到上面那句"走丢"。
+ * 旧的 shuffle 存量值在 loadMode 里按 all 处理。 */
+type VideoMode = "all" | "pool" | "one";
+const MODE_KEY = "kc-video-mode";
+const MODE_META: Record<VideoMode, { label: string; icon: unknown }> = {
+  all: { label: "本课循环", icon: Repeat },
+  pool: { label: "全部课程循环", icon: InfinityIcon },
+  one: { label: "单曲循环", icon: Repeat1 },
+};
+/** 有池子才有「全部课程循环」这一档：唱歌页只传一条片子，不该出现跨课选项 */
+const hasPool = computed(() => props.pool.length > 1);
+function loadMode(): VideoMode {
+  try {
+    const raw = localStorage.getItem(MODE_KEY);
+    if (raw === "one") return "one";
+    if (raw === "pool" && hasPool.value) return "pool";
+    return "all";
+  } catch {
+    return "all";
+  }
+}
+const mode = ref<VideoMode>(loadMode());
+const modeMeta = computed(() => MODE_META[mode.value]);
+/** 当前实际在播的列表：全部课程循环时是全站池，否则本课 */
+const list = computed<VideoItem[]>(() => (mode.value === "pool" && hasPool.value ? props.pool : props.videos));
+/** 起始条目按 id 定位而不是按下标：记住"全部课程循环"时重挂，
+ *  下标 0 会落到第 1 课的片子（页头却在另一课），必须回到当前课那一条 */
+const startItemId = props.videos[
+  Math.min(Math.max(props.startIndex ?? 0, 0), Math.max(props.videos.length - 1, 0))
+]?.id;
+const idx = ref(Math.max(0, list.value.findIndex((v) => v.id === startItemId)));
+const cur = computed(() => list.value[idx.value] ?? list.value[0]);
+function cycleMode() {
+  const keepId = cur.value?.id;
+  const order: VideoMode[] = hasPool.value ? ["all", "pool", "one"] : ["all", "one"];
+  const at = order.indexOf(mode.value);
+  mode.value = order[(at + 1) % order.length] ?? "all";
+  try {
+    localStorage.setItem(MODE_KEY, mode.value);
+  } catch {
+    /* 隐私模式写不了就跳过 */
+  }
+  // 换池子后把落点对回同一条片子：片源没变，watch 不会重播
+  const found = list.value.findIndex((v) => v.id === keepId);
+  idx.value = found >= 0 ? found : 0;
+}
+
 /** 课程封面：与磨耳朵视频卡同一张自托管图（资产集外回退 emoji）。
  *  原生 poster 同用——旧 poster 是机构片头（Super Simple Songs 片头），不能再用。 */
 const cover = computed(() => cur.value?.cover ?? emojiCoverUrl(cur.value?.emoji));
@@ -128,34 +182,6 @@ const coverBroken = ref(false);
 function safePlay(v: HTMLVideoElement | null | undefined) {
   if (!v) return;
   void Promise.resolve(v.play()).catch(() => {});
-}
-
-/* ---------- 循环档位：列表循环 / 单曲循环，localStorage 记住选择 ----------
- * 2026-11-16 去掉「随机」档：随机会把落点变成不可预测（且靠 localStorage 长期记住），
- * 用户再进视频 tab 直接落到某条随机片子上，主观上就是“视频走丢了”。
- * 这里只保留确定性的两档；旧的 shuffle 存量值在 loadMode 里按 all 处理。 */
-type VideoMode = "all" | "one";
-const MODE_KEY = "kc-video-mode";
-const MODE_META: Record<VideoMode, { label: string; icon: unknown }> = {
-  all: { label: "列表循环", icon: Repeat },
-  one: { label: "单曲循环", icon: Repeat1 },
-};
-function loadMode(): VideoMode {
-  try {
-    return localStorage.getItem(MODE_KEY) === "one" ? "one" : "all";
-  } catch {
-    return "all";
-  }
-}
-const mode = ref<VideoMode>(loadMode());
-const modeMeta = computed(() => MODE_META[mode.value]);
-function cycleMode() {
-  mode.value = mode.value === "all" ? "one" : "all";
-  try {
-    localStorage.setItem(MODE_KEY, mode.value);
-  } catch {
-    /* 隐私模式写不了就跳过 */
-  }
 }
 
 /* ---------- 磨耳朵时长：播放段结算 ---------- */
@@ -186,10 +212,10 @@ function prev() {
     v.currentTime = 0;
     return;
   }
-  go(idx.value - 1 < 0 ? props.videos.length - 1 : idx.value - 1);
+  go(idx.value - 1 < 0 ? list.value.length - 1 : idx.value - 1);
 }
 function next() {
-  go((idx.value + 1) % props.videos.length);
+  go((idx.value + 1) % list.value.length);
 }
 function onPlay() {
   playing.value = true;
@@ -213,7 +239,7 @@ function onEnded() {
   emit("ended");
   // 只有一条视频时"列表循环"就等于循环这一条：否则播完停在最后一帧，
   // 孩子以为卡住了（旧实现漏了这个分支）
-  if (mode.value === "one" || props.videos.length === 1) {
+  if (mode.value === "one" || list.value.length === 1) {
     const v = videoEl.value;
     if (v) {
       v.currentTime = 0;
@@ -254,10 +280,11 @@ function go(i: number) {
   idx.value = i;
   // 换片唯一出入口（上一个/下一个/播完推进/随机都走这里）：消费方靠它
   // 让页面跟着视频跨课走（磨耳朵的切换是课程级——页头要落到新课程）
-  emit("change", i);
+  // 池子与"本课列表"的下标不是一套：把条目一起发出去，消费方按 id 反查课程
+  emit("change", i, list.value[i]);
 }
 /** 换片后自动续播：src 变化不会自动 play，显式续播（与旧版一致） */
-watch(cur, async () => {
+watch(() => cur.value?.src, async () => {
   curSec.value = 0;
   durSec.value = 0;
   playing.value = false;
@@ -423,20 +450,20 @@ onBeforeUnmount(() => {
         </div>
         <div class="vp-controls">
           <div class="vp-transport">
-            <button v-if="videos.length > 1" class="vp-btn round" aria-label="上一个视频" @click="prev">
+            <button v-if="list.length > 1" class="vp-btn round" aria-label="上一个视频" @click="prev">
               <SkipBack class="k-ico" />
             </button>
             <button class="vp-main round" :aria-label="playing ? '暂停' : '播放'" @click="togglePlay">
               <Pause v-if="playing" class="k-ico" />
               <Play v-else class="k-ico" />
             </button>
-            <button v-if="videos.length > 1" class="vp-btn round" aria-label="下一个视频" @click="next">
+            <button v-if="list.length > 1" class="vp-btn round" aria-label="下一个视频" @click="next">
               <SkipForward class="k-ico" />
             </button>
           </div>
           <div class="vp-tools">
             <button
-              v-if="videos.length > 1"
+              v-if="list.length > 1 || hasPool"
               class="vp-tool round"
               :aria-label="`播放模式：${modeMeta.label}，点击切换`"
               @click="cycleMode"

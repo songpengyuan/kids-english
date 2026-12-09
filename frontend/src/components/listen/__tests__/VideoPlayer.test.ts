@@ -16,6 +16,13 @@ import { createPinia } from "pinia";
 import VideoPlayer from "../VideoPlayer.vue";
 import { useProgressStore } from "../../../stores/progress";
 
+/** 全站视频池（磨耳朵把各课视频按课序展平后传进来） */
+const POOL = [
+  { id: "a", title: "Song A", titleZh: "歌A", src: "/lessons/l4/a.mp4", emoji: "🐻", tone: "orange" },
+  { id: "b", title: "Song B", titleZh: "歌B", src: "/lessons/l5/b.mp4", emoji: "🎺", tone: "gold" },
+  { id: "c", title: "Song C", titleZh: "歌C", src: "/lessons/l6/c.mp4", emoji: "🐟", tone: "green" },
+];
+
 const VIDEOS = [
   { id: "a", title: "Song A", titleZh: "歌A", src: "/lessons/l4/a.mp4", emoji: "🐻", tone: "orange" },
   { id: "b", title: "Song B", titleZh: "歌B", src: "/lessons/l5/b.mp4", emoji: "🎺", tone: "gold" },
@@ -120,32 +127,33 @@ describe("VideoPlayer", () => {
     vi.useRealTimers();
   });
 
-  it("两档循环单按钮常显：列表循环 ↔ 单曲循环，且持久化（随机档已移除）", async () => {
+  it("没传池子时循环键两档：本课循环 ↔ 单曲循环，且持久化（随机档已移除）", async () => {
     const w = mountPlayer();
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
     let btn = modeBtnOf(w)!;
     expect(btn).toBeTruthy();
-    expect(btn.attributes("aria-label")).toContain("列表循环");
+    expect(btn.attributes("aria-label")).toContain("本课循环");
     await btn.trigger("click");
     btn = modeBtnOf(w)!;
     expect(btn.attributes("aria-label")).toContain("单曲循环");
     await btn.trigger("click");
-    // 没有随机档：单曲循环下一档直接回到列表循环
-    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("列表循环");
+    // 没有池子就没有「全部课程循环」；没有随机档：单曲循环下一档直接回到本课循环
+    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("本课循环");
+    expect(modeBtnOf(w)!.attributes("aria-label")).not.toContain("全部课程");
     expect(modeBtnOf(w)!.attributes("aria-label")).not.toContain("随机");
     // 上次选择被记住（localStorage 持久化）
     await btn.trigger("click"); // 回到单曲循环
     expect(localStorage.getItem("kc-video-mode")).toBe("one");
-    // 存量 shuffle 值按列表循环处理，不会把落点变成随机
+    // 存量 shuffle 值按本课循环处理，不会把落点变成随机
     localStorage.setItem("kc-video-mode", "shuffle");
     const w2 = mountPlayer();
     fakePlaying(videoOf(w2));
     await w2.vm.$nextTick();
-    expect(modeBtnOf(w2)!.attributes("aria-label")).toContain("列表循环");
+    expect(modeBtnOf(w2)!.attributes("aria-label")).toContain("本课循环");
   });
 
-  it("单条视频不渲染循环键（没得切的模式键就是噪音）", async () => {
+  it("单条视频、也没有池子：不渲染循环键（没得切的模式键就是噪音）", async () => {
     const w = mount(VideoPlayer, {
       props: { videos: [VIDEOS[0]], startIndex: 0 },
       global: { plugins: [createPinia()] },
@@ -203,6 +211,74 @@ describe("VideoPlayer", () => {
     // 同时循环也继续了：回零 + 重播
     expect(video.currentTime).toBe(0);
     expect(playSpy).toHaveBeenCalled();
+  });
+
+  it("有全站池子时，本课只有一条也露出循环键：本课循环 → 全部课程循环 → 单曲循环", async () => {
+    const w = mount(VideoPlayer, {
+      props: { videos: [VIDEOS[0]], pool: POOL, startIndex: 0 },
+      global: { plugins: [createPinia()] },
+      attachTo: document.body,
+    });
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    let btn = modeBtnOf(w)!;
+    expect(btn).toBeTruthy();
+    expect(btn.attributes("aria-label")).toContain("本课循环");
+    await btn.trigger("click");
+    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("全部课程循环");
+    await btn.trigger("click");
+    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("单曲循环");
+    await btn.trigger("click");
+    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("本课循环");
+    expect(localStorage.getItem("kc-video-mode")).toBe("all");
+  });
+
+  it("全部课程循环：播完自动接着放池子里的下一条，并把条目 emit 给页头", async () => {
+    const w = mount(VideoPlayer, {
+      props: { videos: [VIDEOS[0]], pool: POOL, startIndex: 0 },
+      global: { plugins: [createPinia()] },
+      attachTo: document.body,
+    });
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    await modeBtnOf(w)!.trigger("click"); // -> 全部课程循环
+    const video = videoOf(w);
+    video.dispatchEvent(new Event("ended"));
+    await Promise.resolve();
+    await w.vm.$nextTick();
+    // 跨课了：src 换成池子里第二条，change 带着条目本身（消费方据此换页头）
+    expect(w.find("video").attributes("src")).toBe(POOL[1].src);
+    const changed = w.emitted("change")!;
+    expect(changed.at(-1)![1]).toMatchObject({ id: POOL[1].id });
+  });
+
+  it("全部课程循环放完最后一条会回到第一条（真循环，不是停在最后一帧）", async () => {
+    const w = mount(VideoPlayer, {
+      props: { videos: [POOL.at(-1)!], pool: POOL, startIndex: 0 },
+      global: { plugins: [createPinia()] },
+      attachTo: document.body,
+    });
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    await modeBtnOf(w)!.trigger("click"); // -> 全部课程循环（落在池子最后一条）
+    expect(w.find("video").attributes("src")).toBe(POOL.at(-1)!.src);
+    videoOf(w).dispatchEvent(new Event("ended"));
+    await Promise.resolve();
+    await w.vm.$nextTick();
+    expect(w.find("video").attributes("src")).toBe(POOL[0].src);
+  });
+
+  it("记住「全部课程循环」后重挂，落点是当前课那条而不是池子第一条", async () => {
+    localStorage.setItem("kc-video-mode", "pool");
+    const w = mount(VideoPlayer, {
+      props: { videos: [VIDEOS[1]], pool: POOL, startIndex: 0 },
+      global: { plugins: [createPinia()] },
+      attachTo: document.body,
+    });
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    expect(w.find("video").attributes("src")).toBe(VIDEOS[1].src);
+    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("全部课程循环");
   });
 
   it("listen=false 不计磨耳朵时长（唱歌页有自己的领星闭环），默认照常计入", async () => {
@@ -284,7 +360,8 @@ describe("VideoPlayer", () => {
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
     await w.find('button[aria-label="下一个视频"]').trigger("click");
-    expect(w.emitted("change")).toEqual([[1]]);
+    // 第二个参数是条目本身：池子与"本课列表"的下标不是一套，消费方按 id 找课
+    expect(w.emitted("change")).toEqual([[1, VIDEOS[1]]]);
     const video = videoOf(w);
     Object.defineProperty(video, "paused", { value: false, configurable: true });
     video.currentTime = 10;
@@ -292,7 +369,7 @@ describe("VideoPlayer", () => {
     await Promise.resolve();
     await Promise.resolve();
     // 2 条列表：1 → wrap 回 0
-    expect(w.emitted("change")).toEqual([[1], [0]]);
+    expect(w.emitted("change")).toEqual([[1, VIDEOS[1]], [0, VIDEOS[0]]]);
     // 单视频循环不换片：不该有 change
     const single = mount(VideoPlayer, {
       props: { videos: [VIDEOS[0]], startIndex: 0 },

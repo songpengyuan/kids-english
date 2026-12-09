@@ -164,16 +164,19 @@ describe("ListenView · 课程播放页", () => {
     expect(w.find(".pl-transport").exists()).toBe(false);
   });
 
-  it("视频池只装本课自己的视频（播完不会跨到别的课、页头不动）", async () => {
+  it("默认放本课的 video 列表，另把全站视频池传进去给「全部课程循环」用", async () => {
     const w = await mountListen();
     await openPlayer(w);
     await switchMode(w, "视频");
     const vp = w.findComponent(VideoPlayer);
     const videos = (vp.props("videos") ?? []) as Array<{ id: string }>;
     expect(videos.length).toBeGreaterThan(0);
-    // 口径：池里每一条都属于当前课（l11 是主曲 + Colors Song 两条，其余课 1 条）
+    // 默认口径不变：本课列表每一条都属于当前课（l11 是主曲 + Colors Song 两条）
     const lid = videos[0].id.replace(/-t\d+$/, "");
     expect(videos.every((v) => v.id.replace(/-t\d+$/, "") === lid)).toBe(true);
+    // 池子是全站的：跨了不止一门课（只有用户显式切到「全部课程循环」才会用到）
+    const pool = (vp.props("pool") ?? []) as Array<{ id: string }>;
+    expect(new Set(pool.map((v) => v.id.replace(/-t\d+$/, ""))).size).toBeGreaterThan(1);
   });
 
   it("循环胶囊仍是列表循环 → 单曲循环 → 随机 → 列表循环", async () => {

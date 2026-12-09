@@ -231,8 +231,8 @@ function switchMode(next: PlayerMode) {
     if (start !== undefined) player.openLyrics(start);
     if (songWasPlaying.value && !player.playing) player.togglePlay();
   }
-  // 视频/词句是跨课流播放器：主动进入（含换课进入）时 epoch+1 重挂，
-  // 落到当前课的起点；之后播完跨课推进不重挂，无缝续播
+  // 主动进入（含换课进入）时 epoch+1 重挂，落到当前课的起点：
+  // 视频只在「全部课程循环」下才跨课推进，词句永远是跨课流
   if (next === "videos") videoEpoch.value++;
   if (next === "clips") clipsEpoch.value++;
   mode.value = next;
@@ -282,16 +282,24 @@ function videosOf(l: Lesson): VideoItem[] {
     });
   return [...first, ...extras];
 }
-/* ---------- 视频：只放本课自己的视频（2026-11-16 收窄口径） ----------
- * 原先把 7 课 8 条视频汇成全局池，列表循环播完会 next() 到下一课的片子，
- * change 事件再把页头落到那一课——用户看到的就是“我点的是这节课，
- * 播着播着自己跑到别的课去了”，也就是所谓视频走丢。
- * 现在池子只装当前课的视频（多数课 1 条，l11 有主曲 + Colors Song 两条），
- * 播完在本课内循环，页头永远不动。确定性优先。
+/* ---------- 视频：默认只播本课，可选择「全部课程循环」 ----------
+ * 2026-11-16 曾把视频池收窄到只装本课：原先 7 课 8 条视频汇成全局池，
+ * 列表循环播完会 next() 到下一课的片子，change 再把页头落过去——用户看到的就是
+ * "我点的是这节课，播着播着自己跑到别的课去了"（视频走丢）。
+ * 2026-12-09 用户要"磨耳朵就该能一直循环放"，做法是把那件事变成**显式开关**：
+ * 默认仍是本课循环（page 头不动），播放器里的循环键多一档「全部课程循环」，
+ * 打开后跨课连播、页头跟着走——这时候跳课是用户要的，不再是走丢。
  * videoEpoch 仍保留：用户再次切进「视频」时重挂，回到本课第一条。 */
 const videoList = computed(() => (activeLesson.value ? videosOf(activeLesson.value) : []));
+/** 全站视频池（按磨耳朵首页的课序展平）：只有"全部课程循环"这一档会用到 */
+const videoPool = computed(() => listenLessons.value.flatMap((l) => videosOf(l)));
 const videoEpoch = ref(0);
 const clipsEpoch = ref(0);
+/** 视频播到别的课时，页头跟着落到那门课（池子里 item.id 就是课 id / 课id-t2） */
+function onVideoChange(_index: number, item?: VideoItem) {
+  const l = lessonForSongId(item?.id);
+  if (l && l.id !== activeLesson.value?.id) activeLesson.value = l;
+}
 function onClipChange(lessonId: string) {
   const l = lessons.find((x) => x.id === lessonId);
   if (l) activeLesson.value = l;
@@ -468,13 +476,15 @@ onBeforeUnmount(() => {
           </div>
         </template>
 
-        <!-- 视频：只播本课自己的视频，播完在本课内循环（不跨课、不随机） -->
+        <!-- 视频：默认只播本课（播完在本课内循环），循环键可切到「全部课程循环」跨课连播 -->
         <div v-else-if="mode === 'videos'" class="lp-media">
           <VideoPlayer
             v-if="videoList.length"
             :key="videoEpoch"
             :videos="videoList"
+            :pool="videoPool"
             embedded
+            @change="onVideoChange"
           />
           <div v-else class="lp-empty">
             <EmojiTile :emoji="headEmoji" :tone="headTone" size="xl" />
