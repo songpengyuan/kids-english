@@ -11,6 +11,8 @@
 import { computed, onMounted, ref, watch, type Component } from "vue";
 import LearnStage from "../../components/activities/LearnStage.vue";
 import QuizView from "../../components/activities/QuizView.vue";
+import PopView from "../../components/activities/PopView.vue";
+import PuzzleView from "../../components/activities/PuzzleView.vue";
 import MemoryView from "../../components/activities/MemoryView.vue";
 import OrderView from "../../components/activities/OrderView.vue";
 import MatchView from "../../components/activities/MatchView.vue";
@@ -35,7 +37,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useViewport } from "../../composables/useViewport";
 import { useQuest, type QuestAct } from "../../composables/useQuest";
 import { useLessonFlow, type LessonStage } from "../../composables/useLessonFlow";
-import { BookOpen, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw } from "@lucide/vue";
+import { BookOpen, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Sparkles, Puzzle } from "@lucide/vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -88,6 +90,11 @@ const ACT_META: Record<string, Omit<QuestAct, "key">> = {
   talk: { name: "亲子对话", icon: MessageCircle, tone: "teal", game: "talk", desc: "和爸爸妈妈练口语" },
   // 转盘：六色已被八种玩法占满，复用 learn 的 orange（同为看图点读复习类，暖色同族）
   spinner: { name: "转盘", icon: RotateCw, tone: "orange", game: "spinner", desc: "转一转读出指到的单词" },
+  // 游戏关（2026-12-09）：六色早被原有玩法占满，位置按"同族"复用 ——
+  // pop 与听音选图同族（听音四选一，只是反馈换成了戳破），用 blue；
+  // puzzle 拼的是这一课歌谣的封面，与唱童谣同族，用 green。
+  pop: { name: "戳泡泡", icon: Sparkles, tone: "blue", game: "pop", desc: "听声音戳破对的泡泡" },
+  puzzle: { name: "拼一拼", icon: Puzzle, tone: "green", game: "puzzle", desc: "把这一课的歌谣封面拼回来" },
 };
 const activities = computed<QuestAct[]>(() => {
   const l = lesson.value;
@@ -302,7 +309,17 @@ watch(stage, (s) => {
 type PlayStage = Exclude<LessonStage, "menu" | "result">;
 /** 词表驱动玩法：切词群 = 换一套牌，须随 activeGroup 重挂载；
  *  order 由课时数据（句子）驱动，词群对它无意义，不重挂。 */
-const GROUP_REMOUNT: ReadonlySet<string> = new Set(["learn", "memory", "quiz", "match", "speak", "song", "talk"]);
+const GROUP_REMOUNT: ReadonlySet<string> = new Set([
+  "learn",
+  "memory",
+  "quiz",
+  "match",
+  "speak",
+  "song",
+  "talk",
+  "pop",
+  "puzzle"
+]);
 const STAGE_BINDINGS: Record<
   PlayStage,
   { component: Component; props: (c: { words: Word[]; lesson: Lesson; group: string }) => Record<string, unknown> }
@@ -316,6 +333,10 @@ const STAGE_BINDINGS: Record<
   song: { component: SongView, props: (c) => ({ lesson: c.lesson, group: c.group }) },
   talk: { component: TalkView, props: (c) => ({ lesson: c.lesson, words: c.words }) },
   spinner: { component: SpinnerView, props: (c) => ({ words: c.words }) },
+  // 游戏关（2026-12-09）：新动作玩法。pop 用词表（听音戳泡泡）；
+  // puzzle 需要课时（封面切块）+ 词表（六块各对应一个词）。
+  pop: { component: PopView, props: (c) => ({ words: c.words }) },
+  puzzle: { component: PuzzleView, props: (c) => ({ lesson: c.lesson, words: c.words }) },
 };
 /** 当前玩法的渲染描述（menu/result 阶段为 null，模板据此落到菜单/结算分支） */
 const playStage = computed(() => {

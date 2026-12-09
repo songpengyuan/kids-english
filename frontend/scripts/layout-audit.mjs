@@ -106,6 +106,9 @@ const PAGES = [
   { name: "song", q: "#/course/l4/song" },
   { name: "talk", q: "#/course/l4/talk" },
   { name: "quest", q: "#/course/l4/game/quest?step=learn" },
+  // 游戏关（2026-12-09）：两张全屏新界面，必须进全视口走查（最容易在小屏溢出）
+  { name: "pop", q: "#/course/l4/pop" },
+  { name: "puzzle", q: "#/course/l4/puzzle" },
   // l12 新课样本：目录 + 学单词；spinner 是本轮新增的转盘玩法（独立组件，需全视口回归）
   { name: "l12-menu", q: "#/course/l12?view=menu" },
   { name: "l12-learn", q: "#/course/l12/learn" },

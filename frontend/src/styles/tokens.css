@@ -223,6 +223,24 @@
   --chest-cube: linear-gradient(160deg, #ffe9a8, #ffd87a);
   --chest-ink: #8a5a00; /* 宝箱上的礼物图标（深金棕） */
 
+  /* —— 游戏关①：戳泡泡（components/activities/PopView）——
+   * 泡泡和池塘都是**固定浅面插画**（两套主题下都保持浅色，和童谣舞台一个思路），
+   * 所以泡泡里的词用固定深墨色，不能用 --ink（暗色主题会变浅 → 浅底浅字）。
+   * 同 --talk-ink / --chest-ink 的处理方式。 */
+  --pop-pond: radial-gradient(120% 82% at 50% 0%, #d6f2ff 0%, #a7e0f7 46%, #6ec7ee 100%);
+  --pop-bubble: radial-gradient(circle at 32% 26%, #ffffff 0%, #eaf9ff 40%, #c2e9fb 70%, #8fd2f0 100%);
+  --pop-rim: #ffffff; /* 泡泡高光描边（绝对白，只做线条，不承载文字） */
+  --pop-ink: #1f5f7a; /* 泡泡里的英文：深青墨 */
+  --pop-shard: #bfe8f7; /* 破裂碎片 */
+  --pop-wob: #c9d4d8; /* 戳错时的灰瘪色 */
+
+  /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
+   * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */
+  --pz-board: #f0e6d2;
+  --pz-hole: #ded1b6;
+  --pz-slot: #c8a86a; /* 目标格子的虚线 */
+  --pz-ink: #4a3a22;
+
   /* —— 结算页的星星（components/lesson/LessonResult）——
    * 2026-10-17：卡片收集册下线，`--rarity-*` 三个卡面渐变随 CardsView 一并删除；
    * 英雄形态的稀有度配色走 TreasureView 的 form.rarity 类，与本组无关。 */

@@ -223,14 +223,14 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 课程域 ---------- */
 
-  it("课程详情 game 视图（本课卡片列表：9 玩法卡 + 1 宝箱卡，序号本课内）", async () => {
+  it("课程详情 game 视图（本课卡片列表：11 玩法卡 + 1 宝箱卡，序号本课内）", async () => {
     const w = await mountPage(CourseDetailView, "/course/l10", { view: "game" });
     // 顶栏标题显示本课英文名（课程详情顶栏不再显示中文 titleZh）
     expect(w.text()).toContain("Walking In The Jungle");
     expect(w.text()).toContain("学单词");
-    // 只画本课 10 行（9 玩法卡 + 宝箱奖励卡），玩法卡序号本课内 1..9
+    // 只画本课 12 行（11 玩法卡 + 宝箱奖励卡），玩法卡序号本课内 1..11
     const rows = w.findAll(".lll-row");
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(12);
     expect(rows[0].find("button").attributes("aria-label")).toContain("第1关");
     // 末行为宝箱奖励卡（不是玩法关，无“第N关”序号）
     expect(rows[rows.length - 1].find("button").attributes("aria-label")).toContain("宝箱");
@@ -249,7 +249,7 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(w.text()).not.toContain("课程简介");
     // 关卡列表照常从第一关开始，没有多一块卡片把列表推走
     const rows = w.findAll(".lll-row");
-    expect(rows.length).toBeGreaterThanOrEqual(9); // 9 玩法（+ 宝箱）
+    expect(rows.length).toBeGreaterThanOrEqual(11); // 11 玩法（+ 宝箱）
     expect(rows[0].text()).toContain("学童谣");
     expect(errors).toEqual([]);
   });
@@ -257,7 +257,7 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
   it("课程详情页：进度 + 开始学习（课程卡片的落地页）", async () => {
     const w = await mountPage(CourseAboutView, "/course/l13/about");
     expect(w.text()).toContain("课程详情");
-    expect(w.find(".progress-card").text()).toContain("已完成 0/9 关");
+    expect(w.find(".progress-card").text()).toContain("已完成 0/11 关");
     expect(w.find(".cta").text()).toContain("开始学习");
     await w.find(".cta").trigger("click");
     await flushPromises();
@@ -277,7 +277,7 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(weak.exists()).toBe(true);
     expect(weak.text()).toContain("gorilla");
     expect(weak.text()).toContain("错过 1 次");
-    expect(w.find(".progress-card").text()).toContain("已完成 1/9 关");
+    expect(w.find(".progress-card").text()).toContain("已完成 1/11 关");
     expect(w.find(".cta").text()).toContain("继续学习");
     expect(errors).toEqual([]);
   });
@@ -299,8 +299,10 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     const w = await mountPage(CourseDetailView, "/course/l4", { view: "menu" });
     const tiles = w.findAll(".tile").map((t) => t.text());
     expect(tiles[0]).toContain("学童谣");
-    expect(tiles[1]).toContain("学单词");
-    expect(tiles[2]).toContain("听音选图");
+    // 2026-12-09 起 song 之后先插游戏关「戳泡泡」，再进正课
+    expect(tiles[1]).toContain("戳泡泡");
+    expect(tiles[2]).toContain("学单词");
+    expect(tiles[3]).toContain("听音选图");
     expect(w.text()).not.toContain("闯关挑战");
     // 离线包下载入口已收进家长中心设置，不再出现在课程详情页
     expect(w.text()).not.toContain("下载本课离线包");

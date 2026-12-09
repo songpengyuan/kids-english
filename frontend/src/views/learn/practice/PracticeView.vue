@@ -15,7 +15,7 @@
  *  · 色值/字号/圆角/间距全部改回 token；横向 padding 由外层 .view 提供，去掉重复的那一层。
  */
 import { computed } from "vue";
-import { activityKeys, type Lesson } from "../../../data/lessons";
+import { coreActivityKeys, type Lesson } from "../../../data/lessons";
 import { useContentStore } from "../../../stores/content";
 import { useProgressStore } from "../../../stores/progress";
 import { useRouter } from "vue-router";
@@ -68,7 +68,7 @@ function enter(l: Lesson) {
             <span class="card-title">{{ l.title }}</span>
             <span class="card-sub">{{ l.titleZh }}</span>
           </div>
-          <span v-if="progress.isCompleted(l.id, activityKeys(l))" class="card-done">
+          <span v-if="progress.isCompleted(l.id, coreActivityKeys(l))" class="card-done">
             <Check class="k-ico" />
           </span>
         </button>

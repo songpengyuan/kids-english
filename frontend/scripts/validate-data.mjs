@@ -147,6 +147,13 @@ try {
         }
       }
     }
+    // 拼一拼（puzzle）底图：这一关把 song.jpg 切成 6 块，封面缺了就是六个空格子。
+    // 口径与 activityKeys 一致：pending 的课不出这一关，所以只校验"有歌的课"。
+    // 拼图底图是 cover 而非 media，容易被"换了封面忘了放文件"漏掉，这里兜住。
+    if (!l.song?.pending) {
+      const cover = join(root, "public", "lessons", l.id, "song.jpg");
+      check(existsSync(cover), `课时 ${l.id} 缺拼图底图 public/lessons/${l.id}/song.jpg（拼一拼关卡会空白）`);
+    }
     // 单词图软校验（缺失可降级 emoji，只告警）。
     // ⚠️ normalize 给词图拼了 ?v=<WORD_IMAGE_REV>（CDN 缓存击穿，见 lessons.ts），
     // 这里必须剥掉 query 再查盘——否则 2088ec7 之后所有词图都在误报缺失

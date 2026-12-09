@@ -2,7 +2,7 @@
  * pathLevels 关卡路径数据测试（TDD 基线）。
  *
  * 关卡序列口径（与 GamePath 地图 / useQuest 共享）：
- *  - 顺序 = 课程玩法顺序 activityKeys：song → learn → quiz → memory → match → speak → order → [talk] → [spinner]；
+ *  - 顺序 = 课程玩法顺序 activityKeys：song → pop → learn → quiz → memory → match → speak → order → [talk] → [spinner] → puzzle；
  *    order（拼句子）题目为词驱动 2–4 词亲子短句，位于 speak 与 talk 之间；
  *  - 每课 = 玩法关 + 1 个开宝箱关（chest，课末尾）；
  *  - chest 关不参与玩法序列（questSeq），是地图上的独立奖励节点；
@@ -48,16 +48,18 @@ describe("buildLevels（多课总地图：跨课连续序号）", () => {
     const expected = lessons.reduce((n, l) => n + activityKeys(l).length + 1, 0);
     expect(LEVELS).toHaveLength(expected);
     const l4 = LEVELS.filter((l) => l.lessonId === "l4");
-    expect(l4).toHaveLength(10);
-    expect(l4.map((l) => l.actKey)).toEqual(["song", "learn", "quiz", "memory", "match", "speak", "order", "talk", "spinner", "chest"]);
+    expect(l4).toHaveLength(12);
+    expect(l4.map((l) => l.actKey)).toEqual(["song", "pop", "learn", "quiz", "memory", "match", "speak", "order", "talk", "spinner", "puzzle", "chest"]);
     expect(l4.map((l) => l.actKey).slice(0, -1)).toEqual(activityKeys(L4));
   });
 
-  it("序号跨课连续（第一课 1..10，第二课接着 11..20）", () => {
+  it("序号跨课连续（第一课从 1 起，第二课接着第一课的关数往下排）", () => {
     const first = LEVELS.filter((l) => l.lessonId === lessons[0].id).map((l) => l.no);
     const second = LEVELS.filter((l) => l.lessonId === lessons[1].id).map((l) => l.no);
-    expect(first).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(second).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    // 关数随玩法增减会变（每次加/减玩法都会动这里），所以按 first 的长度滚出来
+    const n = first.length;
+    expect(first).toEqual(Array.from({ length: n }, (_, i) => i + 1));
+    expect(second).toEqual(Array.from({ length: n }, (_, i) => n + i + 1));
   });
 
   it("chest 关卡名称为「开宝箱」，其余玩法名不变", () => {
@@ -67,25 +69,28 @@ describe("buildLevels（多课总地图：跨课连续序号）", () => {
     expect(LEVELS.find((l) => l.actKey === "learn")!.name).toBe("学单词");
   });
 
-  it("序列启用拼句子（order）：位于 speak 之后、首个 talk 之前，并以转盘收尾", () => {
+  it("序列启用拼句子（order）：位于 speak 之后、首个 talk 之前；转盘之后由拼一拼收尾", () => {
     for (const id of ["l5", "l4", "l9", "l10", "l11", "l12"]) {
       const keys = activityKeys(getLesson(id)!);
       const orderIdx = keys.indexOf("order");
       const talkIdx = keys.findIndex((k) => k.startsWith("talk"));
       expect(orderIdx).toBeGreaterThanOrEqual(0);
       expect(talkIdx).toBeGreaterThan(orderIdx);
-      expect(keys.at(-1)).toBe("spinner");
+      // 2026-12-09 起收尾是游戏关 puzzle（拼出本课封面），转盘退到倒数第二
+      expect(keys.at(-1)).toBe("puzzle");
+      expect(keys.at(-2)).toBe("spinner");
     }
   });
 });
 
 describe("lessonLevels（本课地图：本课内 1..N，不跨课）", () => {
-  it("只含本课：l4 共 10 关，序号 1..10，末尾是宝箱", () => {
-    expect(L4_LEVELS).toHaveLength(10);
+  it("只含本课：l4 共 12 关，序号 1..12，末尾是宝箱", () => {
+    expect(L4_LEVELS).toHaveLength(12);
     expect(L4_LEVELS.every((l) => l.lessonId === "l4")).toBe(true);
-    expect(L4_LEVELS.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(L4_LEVELS.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(L4_LEVELS.map((l) => l.id)).toEqual([
       "l4-song",
+      "l4-pop",
       "l4-learn",
       "l4-quiz",
       "l4-memory",
@@ -94,40 +99,42 @@ describe("lessonLevels（本课地图：本课内 1..N，不跨课）", () => {
       "l4-order",
       "l4-talk",
       "l4-spinner",
+      "l4-puzzle",
       "l4-chest",
     ]);
   });
 
-  it("没配 phrases 的课：只有 6 个基础玩法关（无 talk、也不解锁 order）+ 宝箱 = 7 关", () => {
+  it("没配 phrases 的课：基础玩法（无 talk、也不解锁 order）+ 两个游戏关 + 宝箱", () => {
     const noTalk: Lesson = { ...L4, id: "lnt", phrases: [], spinner: false };
     const lv = lessonLevels(noTalk);
-    expect(lv.map((l) => l.actKey)).toEqual(["song", "learn", "quiz", "memory", "match", "speak", "chest"]);
-    expect(lv.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(lv.map((l) => l.actKey)).toEqual(["song", "pop", "learn", "quiz", "memory", "match", "speak", "puzzle", "chest"]);
+    expect(lv.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it("不依赖静态 lessons：传课时对象即可构建（后端新增课也能出地图）", () => {
     const remote: Lesson = { ...L4, id: "lx", title: "New Song", titleZh: "新歌" };
     const lv = lessonLevels(remote);
-    expect(lv).toHaveLength(10);
-    expect(lv.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(lv).toHaveLength(12);
     expect(lv.every((l) => l.lessonId === "lx")).toBe(true);
     expect(lv[0].id).toBe("lx-song");
     expect(lv[0].titleZh).toBe("新歌");
   });
 
-  it("本课内推进：song → learn；speak → order → talk；最后一个玩法（spinner）之后没有下一关（宝箱不参与推进）", () => {
-    expect(nextLevelAfter("l4-song", L4_LEVELS)?.id).toBe("l4-learn");
+  it("本课内推进：song → pop → learn；speak → order → talk；最后一个玩法（puzzle）之后没有下一关（宝箱不参与推进）", () => {
+    expect(nextLevelAfter("l4-song", L4_LEVELS)?.id).toBe("l4-pop");
+    expect(nextLevelAfter("l4-pop", L4_LEVELS)?.id).toBe("l4-learn");
     expect(nextLevelAfter("l4-speak", L4_LEVELS)?.id).toBe("l4-order");
     expect(nextLevelAfter("l4-order", L4_LEVELS)?.id).toBe("l4-talk");
     expect(nextLevelAfter("l4-talk", L4_LEVELS)?.id).toBe("l4-spinner");
-    expect(nextLevelAfter("l4-spinner", L4_LEVELS)).toBeNull();
+    expect(nextLevelAfter("l4-spinner", L4_LEVELS)?.id).toBe("l4-puzzle");
+    expect(nextLevelAfter("l4-puzzle", L4_LEVELS)).toBeNull();
   });
 
   it("本课最后一关之后不会跨到下一课（对比总地图会跨课）", () => {
     // 课程数组顺序（l5, l4, l9…）决定总地图的跨课走向：l4 之后是 l9
     const nextCourse = lessons[lessons.findIndex((l) => l.id === "l4") + 1].id;
-    expect(nextLevelAfter("l4-spinner", L4_LEVELS)).toBeNull();
-    expect(nextLevelAfter("l4-spinner", LEVELS)?.lessonId).toBe(nextCourse);
+    expect(nextLevelAfter("l4-puzzle", L4_LEVELS)).toBeNull();
+    expect(nextLevelAfter("l4-puzzle", LEVELS)?.lessonId).toBe(nextCourse);
   });
 });
 
@@ -199,12 +206,20 @@ describe("lessonDoneCount / currentLevel", () => {
     expect(lessonDoneCount("lx", p, remote)).toBe(2);
   });
 
-  it("currentLevel 返回本课第一个可玩玩法关（忽略 chest）", () => {
+  it("currentLevel 返回本课第一个未完成的玩法关（忽略 chest）", () => {
+    const p = {
+      l5: prog({ song: 1, pop: 2, learn: 2 }, ["song", "pop", "learn"]),
+    };
+    const cur = currentLevel(LEVELS, computeStates(LEVELS, p));
+    expect(cur?.id).toBe("l5-quiz");
+  });
+
+  it("老进度（song/learn 已完成、新加的 pop 没玩过）会把「继续」指向 pop —— 加关不会跳过没玩过的关", () => {
     const p = {
       l5: prog({ song: 1, learn: 2 }, ["song", "learn"]),
     };
     const cur = currentLevel(LEVELS, computeStates(LEVELS, p));
-    expect(cur?.id).toBe("l5-quiz");
+    expect(cur?.id).toBe("l5-pop");
   });
 });
 
@@ -214,23 +229,27 @@ describe("nextLevelAfter（总地图：玩法→玩法，跳过宝箱关）", ()
     expect(n?.id).toBe("l4-speak");
   });
 
-  it("l5-song 下一关是同课的 l5-learn（song 已回到课首）", () => {
+  it("l5-song 下一关是同课的 l5-pop（song 已回到课首）", () => {
     const n = nextLevelAfter("l5-song", LEVELS);
-    expect(n?.id).toBe("l5-learn");
+    expect(n?.id).toBe("l5-pop");
   });
 
-  it("l5-talk 后先到同课转盘，再跳过 chest 直达下一课第一关 l4-song", () => {
+  it("l5-talk 后先到同课转盘，再到拼一拼，再跳过 chest 直达下一课第一关 l4-song", () => {
     const n = nextLevelAfter("l5-talk", LEVELS);
     expect(n?.id).toBe("l5-spinner");
     const afterSpinner = nextLevelAfter("l5-spinner", LEVELS);
-    expect(afterSpinner?.id).toBe("l4-song");
+    expect(afterSpinner?.id).toBe("l5-puzzle");
+    const afterPuzzle = nextLevelAfter("l5-puzzle", LEVELS);
+    expect(afterPuzzle?.id).toBe("l4-song");
   });
 
-  it("l10-talk 后先到同课转盘，再跳过 chest 直达 l11-song（丛林后接棕熊）", () => {
+  it("l10-talk 后先到同课转盘与拼一拼，再跳过 chest 直达 l11-song（丛林后接棕熊）", () => {
     const n = nextLevelAfter("l10-talk", LEVELS);
     expect(n?.id).toBe("l10-spinner");
     const afterSpinner = nextLevelAfter("l10-spinner", LEVELS);
-    expect(afterSpinner?.id).toBe("l11-song");
+    expect(afterSpinner?.id).toBe("l10-puzzle");
+    const afterPuzzle = nextLevelAfter("l10-puzzle", LEVELS);
+    expect(afterPuzzle?.id).toBe("l11-song");
   });
 
   it("最后一课最后一个玩法后无下一关", () => {

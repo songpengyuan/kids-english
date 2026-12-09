@@ -13,7 +13,7 @@
  * 该模块是 GamePath（地图绘制）与 useQuest（单关完成画面/下一关按钮）的共享数据源，
  * 避免两处各维护一份关卡序列（高内聚低耦合）。
  */
-import { activityKeys, actDisplayName, getLesson, lessons, splitActKey, type Lesson } from "./lessons";
+import { activityKeys, actDisplayName, getLesson, isBonusActivity, lessons, splitActKey, type Lesson } from "./lessons";
 import type { LessonProgress } from "../stores/progress";
 /** 兼容旧调用方（pathLevels 曾是 ACT_NAMES 的原始出处；现在统一定义在 lessons.ts） */
 export { ACT_NAMES } from "./lessons";
@@ -47,6 +47,8 @@ export const ACT_EMOJI: Record<string, string> = {
   talk: "💬",
   song: "🎵",
   spinner: "🎡",
+  pop: "🫧",
+  puzzle: "🧩",
   chest: "🎁",
 };
 
@@ -115,7 +117,7 @@ export function levelDone(level: PathLevel, progress: Record<string, LessonProgr
 export function lessonDoneCount(
   lessonId: string,
   progress: Record<string, LessonProgress | undefined>,
-  lesson?: Pick<Lesson, "id" | "phrases" | "words" | "wordGroups">
+  lesson?: Pick<Lesson, "id" | "phrases" | "words" | "wordGroups" | "song">
 ): number {
   const l = progress[lessonId];
   const subject = lesson ?? getLesson(lessonId);
@@ -158,13 +160,17 @@ export function computeStates(
   return states;
 }
 
-/** 宝箱关解锁条件：该课全部玩法关（非 chest）均已完成 */
+/** 宝箱关解锁条件：该课全部**核心**玩法关均已完成。
+ *  游戏关（戳泡泡/拼图）只添乐趣，不进这个门槛——否则新增玩法会把
+ *  老课已开的宝箱重新上锁，等于"加内容反而扣奖励"。 */
 function lessonReadyForChest(
   lessonId: string,
   levels: PathLevel[],
   progress: Record<string, LessonProgress | undefined>
 ): boolean {
-  const acts = levels.filter((l) => l.lessonId === lessonId && l.actKey !== "chest");
+  const acts = levels.filter(
+    (l) => l.lessonId === lessonId && l.actKey !== "chest" && !isBonusActivity(l.actKey)
+  );
   return acts.length > 0 && acts.every((l) => levelDone(l, progress));
 }
 

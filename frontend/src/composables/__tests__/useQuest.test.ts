@@ -60,37 +60,45 @@ describe("useQuest 作用域", () => {
     expect((await boot("/course/l4")).questMode.value).toBe(false);
   });
 
-  it("本课序号从 1 起：song=第 1 关、learn=第 2 关、quiz=第 3 关", async () => {
+  it("本课序号从 1 起：song=第 1 关、pop=第 2 关、learn=第 3 关", async () => {
     const song = await boot("/course/l4/game/quest?step=song");
     expect(song.bootFromQuery()).toBe(0);
     expect(song.questLevel.value).toBe(1);
 
-    const learn = await boot("/course/l4/game/quest?step=learn");
-    expect(learn.bootFromQuery()).toBe(1);
-    expect(learn.questLevel.value).toBe(2);
+    const pop = await boot("/course/l4/game/quest?step=pop");
+    expect(pop.bootFromQuery()).toBe(1);
+    expect(pop.questLevel.value).toBe(2);
 
-    const quiz = await boot("/course/l4/game/quest?step=quiz");
-    expect(quiz.bootFromQuery()).toBe(2);
-    expect(quiz.questLevel.value).toBe(3);
+    const learn = await boot("/course/l4/game/quest?step=learn");
+    expect(learn.bootFromQuery()).toBe(2);
+    expect(learn.questLevel.value).toBe(3);
   });
 
-  it("下一关在本课内推进：song → learn，speak → order", async () => {
+  it("下一关在本课内推进：song → pop → learn，speak → order", async () => {
     const song = await boot("/course/l4/game/quest?step=song");
     song.bootFromQuery();
-    expect(song.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "learn", name: "学单词" });
+    expect(song.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "pop", name: "戳泡泡" });
 
-    const speak = await boot("/game/quest/l4?step=speak");
+    const pop = await boot("/course/l4/game/quest?step=pop");
+    pop.bootFromQuery();
+    expect(pop.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "learn", name: "学单词" });
+
+    const speak = await boot("/course/l4/game/quest?step=speak");
     speak.bootFromQuery();
     expect(speak.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "order", name: "拼句子" });
   });
 
-  it("本课最后一个玩法（spinner）之后没有下一关（不会跨到下一课）", async () => {
-    const talk = await boot("/game/quest/l4?step=talk");
-    expect(talk.bootFromQuery()).toBe(7);
+  it("本课最后一个玩法（puzzle）之后没有下一关（不会跨到下一课）", async () => {
+    const talk = await boot("/course/l4/game/quest?step=talk");
+    expect(talk.bootFromQuery()).toBe(8);
     expect(talk.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "spinner", name: "转盘" });
 
-    const spinner = await boot("/game/quest/l4?step=spinner");
-    expect(spinner.bootFromQuery()).toBe(8);
-    expect(spinner.nextLevel.value).toBeNull();
+    const spinner = await boot("/course/l4/game/quest?step=spinner");
+    expect(spinner.bootFromQuery()).toBe(9);
+    expect(spinner.nextLevel.value).toMatchObject({ lessonId: "l4", actKey: "puzzle", name: "拼一拼" });
+
+    const puzzle = await boot("/course/l4/game/quest?step=puzzle");
+    expect(puzzle.bootFromQuery()).toBe(10);
+    expect(puzzle.nextLevel.value).toBeNull();
   });
 });

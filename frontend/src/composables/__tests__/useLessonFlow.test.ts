@@ -374,8 +374,9 @@ describe("useLessonFlow 埋点（ADR-004）", () => {
     const [p] = payloadsOf("level_pass");
     expect(p).toBeDefined();
     expect(p.lesson_id).toBe("l4");
-    // l4 本课顺序 song→learn→quiz…，quiz = 第 3 关；旧实现报的是全站累计值（l4-quiz 曾是第 9 关）
-    expect(p.level).toBe(3);
+    // l4 本课顺序 song→pop→learn→quiz…（2026-12-09 加了游戏关），quiz = 第 4 关；
+    // 旧实现报的是全站累计值（l4-quiz 曾是第 9 关）
+    expect(p.level).toBe(4);
   });
 
   it("自由模式结算（非闯关）不应误报 level_pass", async () => {

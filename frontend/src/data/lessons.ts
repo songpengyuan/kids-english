@@ -307,14 +307,27 @@ const ORDER_ACTIVITY_ENABLED = true;
  * 曾经这里把 song 排在最后，而菜单/闯关玩法却按 song 打头；
  * 结果同一课出现两条“关卡顺序”，地图的「从这里开始」与下一关推进对不上。
  */
-export function activityKeys(lesson: Pick<Lesson, "phrases" | "words" | "wordGroups" | "spinner">): string[] {
-  const base = ["song", "learn", "quiz", "memory", "match", "speak"];
+/** 游戏关总开关：关掉即退回「童谣 → 学单词 …」的老序列（组件与路由仍保留） */
+const GAME_ACTIVITIES_ENABLED = true;
+
+/** activityKeys 的入参：玩法编排只依赖这几个能力字段 + 歌谣是否已到（决定有无封面拼图） */
+export type ActivitySubject = Pick<Lesson, "phrases" | "words" | "wordGroups" | "spinner" | "song">;
+
+export function activityKeys(lesson: ActivitySubject): string[] {
+  const base = ["song"];
+  // 游戏关（2026-12-09）：戳泡泡紧跟童谣 —— 开局第 2 关就给一次即时反馈，
+  // 不等孩子先啃完「学单词」。它不计入通关口径，见 isBonusActivity。
+  if (GAME_ACTIVITIES_ENABLED) base.push("pop");
+  base.push("learn", "quiz", "memory", "match", "speak");
   if (lesson.phrases?.length) {
     if (ORDER_ACTIVITY_ENABLED) base.push("order");
     base.push("talk");
   }
   // 转盘复习（spinner）：随机点读收尾，放在序列最后；不按词群拆分（一轮遍历全词表）
   if (lesson.spinner) base.push("spinner");
+  // 拼图收尾：把这一课歌谣的封面拼回来（拼图底图 = /lessons/<id>/song.jpg）。
+  // 素材未到的课（song.pending，如 l15）没有封面 → 不出这一关。
+  if (GAME_ACTIVITIES_ENABLED && lesson.song?.pending !== true) base.push("puzzle");
   // 词群入口化（2026-10-25）：配了 wordGroups 的课，词驱动玩法按群展开成
   // 独立入口/关卡（learn:colors），入口名 =「学单词·颜色」。公共玩法
   // （song/match）不拆——song 已按群分轨在页内切，match 的颜色配对
@@ -333,6 +346,27 @@ export function activityKeys(lesson: Pick<Lesson, "phrases" | "words" | "wordGro
     }
   }
   return out;
+}
+
+/**
+ * 游戏关（2026-12-09 新增的一批「新动作」玩法：戳泡泡 / 拼图）。
+ *
+ * 为什么单列一份：这两个玩法的目的是「好玩」，不是「必须达到掌握度」。
+ * 若把它们算进「全部通关」与宝箱解锁口径，所有老课会瞬间从
+ * 「已通关 8/9」倒退成「未通关」，孩子刚开过的宝箱会重新上锁 ——
+ * 加乐趣反而变成惩罚。所以：**只增加可玩内容，不改通关判定。**
+ * 以后再加纯娱乐玩法，登记到这里即可，其余代码不用动。
+ */
+export const BONUS_ACTIVITIES: ReadonlySet<string> = new Set(["pop", "puzzle"]);
+
+/** 是不是游戏关（复合键 pop:colors 也认） */
+export function isBonusActivity(actKey: string): boolean {
+  return BONUS_ACTIVITIES.has(splitActKey(actKey).act);
+}
+
+/** 只含核心玩法的 key 列表：「全部通关」判定与家长报告用它（游戏关不计入） */
+export function coreActivityKeys(lesson: ActivitySubject): string[] {
+  return activityKeys(lesson).filter((k) => !isBonusActivity(k));
 }
 
 /**
@@ -402,6 +436,8 @@ export const ACT_NAMES: Record<string, string> = {
   talk: "亲子对话",
   spinner: "转盘",
   song: "学童谣", // 菜单/地图既有 UI 口径（曾独立写"学童谣"，入口统一后从 ACT_NAMES 来，保持一致）
+  pop: "戳泡泡", // 游戏关：听音戳破对的泡泡
+  puzzle: "拼一拼", // 游戏关：把本课封面拼回来
   chest: "开宝箱",
 };
 

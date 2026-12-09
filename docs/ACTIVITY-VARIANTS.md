@@ -15,6 +15,7 @@
 | `song.tracks[]` + `group` | 一课多轨音视频：学童谣/磨耳朵按轨切换；`track.group` 把轨道分给对应词群 | 单轨 = 顶层 `song.audio/video/lyrics` | 轨道须有 title + audio/video 至少其一；group 须在 wordGroups 登记；文件真实存在 |
 | `word.color`（十六进制） | 词卡显示**小色点**替代大图（WordCard），连一连色圆的取色来源（MatchView.hexById） | 无 color = 正常显示词图 | 色值格式 `#rgb/#rrggbb` |
 | `song.pending: true` | 素材未到（新课刚录数据、歌还没来）：唱童谣页显示「这首歌还在准备中，先去别的小游戏吧」且不给星，磨耳朵首页不列该课（避免点进去是空播放器） | 缺省 = 正常要求 `song.audio/video` 至少其一 | pending 时跳过「第一轨缺 audio/video」与文件存在性检查；其余课时字段照常校验 |
+| `song.pending: true`（另一处影响） | **「拼一拼 puzzle」需要本课封面 `song.jpg` 作底图**：`pending` 的课不出这一关（`activityKeys` 末尾按 `song?.pending !== true` 判定）；其余课只要有歌就有封面 | 有歌 = 出拼图关 | 见上（pending 课跳过） |
 | `spinner: true` | 追加「转盘 spinner」收尾玩法：点按钮转盘旋转，顶部指针停到本课某词后**不自动朗读**，先让孩子点麦克风自己发音；完成一次录音后才进入下一词，一轮遍历全词表后结算；**不判对错**，每词记 `seen`，录音计一次今日开口尝试；喇叭仅作自愿示范 | 缺省/`false` = 不启用转盘 | 必须为布尔；开启时词表非空 |
 
 ## 二、玩法级变体（每玩法一行）
@@ -30,6 +31,12 @@
 | order 拼句子 | `words[]`（序列解锁另需 `phrases[]` 非空，与 talk 同块） | `utils/orderSentences` 按词规则生成短句：颜色 `It's X.` / 动词 `I can X.` / 形容词 `I'm X.` / 复数 `I see X.` / 不可数 `I see the X.` / 单数 `It's a/an X.`；只收 2–4 词、非问句、英文去重，多词头衔跳过；总开关 `ORDER_ACTIVITY_ENABLED`；内置「看答案」兜底按钮（`useOrderSession.revealAnswer`）：卡住时一键按正确词序摆出并进入完成态，复用拼对音效与朗读 | 词表造不出句时回退 phrases 中 ≤4 词陈述句；排序/星级契约（0 错 3 星、≤2 错 2 星）由 `useOrderSession` 提供，与素材来源无关；「看答案」不计 `wrongCount`、不额外影响星级，仅作不卡关的兜底 |
 | talk 亲子对话 | `phrases[]` | `wordGroups` → 按词群分段对话；问答由 `utils/talkQa` 按当前词从 phrases 推导 | 全词轮次、固定问答 |
 | spinner 转盘复习 | `words[]` | —（随机复习收尾，不按词群拆分，一轮遍历全词表） | 转盘随机停词 → 孩子先录音发音，完成后点「下一转」；一轮转完全部词后满分 3 星，无对错判定；麦克风不可用时可直接继续 |
+| pop 戳泡泡（**游戏关，bonus**） | `words[]` | —（出题/错题加赛/星级复用 `useQuizSession`，只换视觉与动作：答案是池塘里的泡泡，戳对炸开、戳错瘪一下不消失） | 听音 4 选 1，**答对 820ms 自动进下一题**（无「继续」按钮）；位置是 4 个固定泡泡位按题号轮换，不随机 |
+| puzzle 拼一拼（**游戏关，bonus**） | `words[]`（取前 6 个）+ 本课 `song.jpg` | `PUZZLE_MAX_PIECES = 6`（3×2）；≤3 词时列数跟着词数走；只洗牌托盘顺序，**格子序 = 课内词序** | 听词把发亮那块拖到发亮那格：点一下也能放（手抖兜底）；**拖到空白处只弹回不算错**，拖进错格子才算一次错（0 错 3 星 / ≤2 错 2 星，与连一连同口径）；拼完撒花 |
+
+> **游戏关（bonus）口径（2026-12-09）**：`pop` / `puzzle` 只**增加可玩内容**，不进「全部通关」与宝箱解锁
+> （`isBonusActivity` 过滤，`lessonReadyForChest` / `isCompleted` 都不看它们）。原因：若计入，所有老课会从
+> 「已通关」倒退、已开的宝箱重新上锁 —— 加内容反而扣奖励。它们照样出现在关卡地图与菜单里（多两关可玩）。
 
 星级口径（非变体，全局规则）：song/talk 结算封顶 1 星，其余 0-3 星；「全部通关」= 全玩法玩过且 song/talk ≥1、其余 ≥2 星（`isCompleted`）。
 
@@ -43,7 +50,9 @@
 | l12 公交车轮子 | `spinner: true`（转盘复习）+ phrases（解锁 order 拼句子 + talk 亲子对话） |
 | l13 晚安，大猩猩 | `spinner: true`（转盘复习）+ phrases ×9（解锁 order 拼句子 + talk 亲子对话） |
 | l14 亲爱的动物园 | `spinner: true`（转盘复习）+ phrases ×8（解锁 order 拼句子 + talk 亲子对话） |
-| l15 袋鼠也有妈妈吗 | `song.pending`（歌声未到，唱童谣页显示准备中）+ `spinner: true` + phrases ×24（11 种动物一问一答 + 结尾「动物妈妈爱宝宝」，解锁 order 拼句子 + talk 亲子对话） |
+| l15 袋鼠也有妈妈吗 | `song.pending`（歌声未到，唱童谣页显示准备中）+ `spinner: true` + phrases ×24（11 种动物一问一答 + 结尾「动物妈妈爱宝宝」，解锁 order 拼句子 + talk 亲子对话）；**因为没有封面，不出 puzzle 关卡** |
+
+> 全部课都带 `pop`（选项 2）；除 l15 外都带 `puzzle`（收尾）。这两关由 `activityKeys` 自动追加，无需课时数据。
 
 ## 四、加课决策流程
 

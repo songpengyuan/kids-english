@@ -99,6 +99,9 @@ export const appRoutes: RouteRecordRaw[] = [
         { path: "/course/:id/song", name: "lesson-song", component: LessonView, meta: { title: "唱童谣", stage: "song" } },
         { path: "/course/:id/talk", name: "lesson-talk", component: LessonView, meta: { title: "亲子对话", stage: "talk" } },
         { path: "/course/:id/spinner", name: "lesson-spinner", component: LessonView, meta: { title: "转盘", stage: "spinner" } },
+        // 游戏关（2026-12-09）：新动作玩法，独立子路径，直接可进（不用先过前面几关）
+        { path: "/course/:id/pop", name: "lesson-pop", component: LessonView, meta: { title: "戳泡泡", stage: "pop" } },
+        { path: "/course/:id/puzzle", name: "lesson-puzzle", component: LessonView, meta: { title: "拼一拼", stage: "puzzle" } },
         // 本课闯关玩法（地图点关卡直达）：URL 归属课程域——课时是主资源，
         // 玩法是课时内的行为（2026-10-25 从 /game/quest/:id 迁入，旧地址不留兼容）
         {
