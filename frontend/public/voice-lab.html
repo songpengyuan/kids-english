@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>乐乐鸟音色试听（调试页）</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #0d1330; color: #eef2ff; margin: 0; padding: 24px 16px 60px; }
+  h1 { font-size: 22px; } p { color: #9aa7d0; font-size: 14px; line-height: 1.7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
+  button { padding: 18px 10px; border-radius: 14px; border: 1px solid #2a3560; background: #171f42; color: #eef2ff; font-size: 15px; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+  button small { display: block; color: #8fa0ff; margin-top: 6px; font-size: 12px; }
+  .chirp { background: #27306b; }
+  .lines { font-size: 13px; color: #7f8cc0; margin-top: 8px; }
+  .tip { background: #171f42; border-radius: 12px; padding: 12px 14px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<h1>🐤 乐乐鸟音色试听</h1>
+<p>同一句话、不同音调。和孩子一起听，挑一个「一耳朵就知道是鸟在说话」的编号，把 <code>useMascot.ts</code> 里的 <code>MASCOT_VOICE</code>（pitch / rate）改成对应值就全站生效。
+调试用页面：不进任何导航，直接访问 <code>/voice-lab.html</code>；调音色、调音效时拿出来用一次。</p>
+
+<div class="grid" id="grid"></div>
+
+<button class="chirp" id="chirpBtn">🔔 出场「啾啾」音效（候选）</button>
+<p class="lines">试听句：「嗨，我是乐乐鸟，欢迎回来！」「没关系，再试一次！」「哇，宝箱开啦！」轮换播放</p>
+
+<div class="tip">
+  📱 手机听：直接开 <b>https://zelab.cn/voice-lab.html</b>（同一 Wi-Fi 也可以在本机跑 <code>python3 -m http.server 8801</code>，再开 <b>http://&lt;局域网IP&gt;:8801/voice-lab.html</b>）<br>
+  🖥 本机听：<b>http://localhost:5173/voice-lab.html</b>（vite dev server 启动时）
+</div>
+
+<script>
+  const CANDIDATES = [
+    { label: "1️⃣ 现状", pitch: 1.1, rate: 1.0, note: "全站统一嗓音（对照）" },
+    { label: "2️⃣ 微亮", pitch: 1.25, rate: 1.0, note: "轻微软一点" },
+    { label: "3️⃣ 鸟鸣（当前默认）", pitch: 1.4, rate: 1.05, note: "已实现的角色音色" },
+    { label: "4️⃣ 很雀", pitch: 1.55, rate: 1.1, note: "明显卡通" },
+    { label: "5️⃣ 奶油雀", pitch: 1.7, rate: 1.1, note: "极限，听听看" },
+  ];
+  const LINES = [
+    "嗨，我是乐乐鸟，欢迎回来！",
+    "没关系，再试一次！",
+    "哇，宝箱开啦！",
+    "咯咯咯，好痒呀！",
+  ];
+  let lineIdx = 0;
+
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    return vs.find(v => v.lang === "zh-CN") || vs.find(v => v.lang.startsWith("zh")) || null;
+  }
+  function say(text, pitch, rate) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.lang = "zh-CN";
+    u.pitch = pitch;
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  }
+  function chirp() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const c = new AC();
+    [[1568, 0], [2093, 0.08]].forEach(([f, dt]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      o.connect(g); g.connect(c.destination);
+      const t = c.currentTime + dt;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.05, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.start(t); o.stop(t + 0.14);
+    });
+  }
+
+  const grid = document.getElementById("grid");
+  for (const c of CANDIDATES) {
+    const b = document.createElement("button");
+    b.innerHTML = c.label + "<small>" + c.note + "</small>";
+    b.onclick = () => { say(LINES[lineIdx++ % LINES.length], c.pitch, c.rate); };
+    grid.appendChild(b);
+  }
+  document.getElementById("chirpBtn").onclick = chirp;
+</script>
+</body>
+</html>
