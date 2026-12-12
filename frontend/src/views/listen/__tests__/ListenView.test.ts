@@ -15,6 +15,7 @@ import { createRouter, createMemoryHistory } from "vue-router";
 import { mount, flushPromises } from "@vue/test-utils";
 import ListenView from "../ListenView.vue";
 import VideoPlayer from "../../../components/listen/VideoPlayer.vue";
+import LessonClipPlayer from "../../../components/listen/LessonClipPlayer.vue";
 import { usePlayerStore } from "../../../stores/player";
 import { lessons } from "../../../data/lessons";
 
@@ -233,26 +234,113 @@ describe("ListenView · 词句内容", () => {
     for (let i = 0; i < 7; i++) {
       await w.find('button[aria-label="下一句"]').trigger("click");
     }
-    // 2026-11-13 课程级口径：计数器显示的是**跨课程流**里的位置（全部课的词+句总数）
-    const streamTotal = lessons.reduce((n, l) => n + l.words.length + l.phrases.length, 0);
-    expect(w.find(".cp-kind-count").text()).toBe(`8 / ${streamTotal}`);
+    // 2026-12-12 默认范围是「本课」：计数器只算这一课（词+句），不再显示全站流的总数
+    const l5 = lessons.find((l) => l.id === "l5")!;
+    expect(w.find(".cp-kind-count").text()).toBe(`8 / ${l5.words.length + l5.phrases.length}`);
     expect(w.find(".cp-kind").text()).toBe("亲子口语");
     expect(w.find(".cp-visual").exists()).toBe(true);
     expect(w.find(".cp-img").attributes("src")).toContain("/phrases/play.webp");
   });
 
-  it("词句循环方式仍可切换：整课循环 → 单句循环 → 随机 → 整课循环", async () => {
+  it("词句循环方式仍可切换：列表循环 → 单句循环 → 随机 → 列表循环", async () => {
     const w = await mountListen();
     await openPlayer(w);
     await switchMode(w, "词句");
     const label = () => w.find(".cp-mode span").text();
-    expect(label()).toBe("整课循环");
+    expect(label()).toBe("列表循环");
     await w.find(".cp-mode").trigger("click");
     expect(label()).toBe("单句循环");
     await w.find(".cp-mode").trigger("click");
     expect(label()).toBe("随机播放");
     await w.find(".cp-mode").trigger("click");
-    expect(label()).toBe("整课循环");
+    expect(label()).toBe("列表循环");
+  });
+});
+
+describe("ListenView · 循环范围（本课 / 全部课）", () => {
+  it("页头有范围开关，默认本课；点一下变全部课并记住", async () => {
+    const w = await mountListen();
+    await openPlayer(w);
+    const pill = () => w.find(".pl-scope");
+    expect(pill().exists()).toBe(true);
+    expect(pill().text()).toContain("本课");
+    expect(pill().classes()).not.toContain("on");
+    await pill().trigger("click");
+    await flushPromises();
+    expect(pill().text()).toContain("全部课");
+    expect(pill().classes()).toContain("on");
+    expect(localStorage.getItem("kc-listen-scope")).toBe("all");
+  });
+
+  it("范围开关三种形态都在（歌曲/视频/词句共用页头那一个）", async () => {
+    const w = await mountListen();
+    await openPlayer(w);
+    expect(w.find(".pl-scope").exists()).toBe(true);
+    await switchMode(w, "视频");
+    expect(w.find(".pl-scope").exists()).toBe(true);
+    await switchMode(w, "词句");
+    expect(w.find(".pl-scope").exists()).toBe(true);
+  });
+
+  it("全部课：视频播放器拿到的 scope=all、词句池换成全部课", async () => {
+    const w = await mountListen();
+    await openPlayer(w);
+    await w.find(".pl-scope").trigger("click");
+    await flushPromises();
+
+    await switchMode(w, "视频");
+    expect(w.findComponent(VideoPlayer).props("scope")).toBe("all");
+
+    await switchMode(w, "词句");
+    const pool = w.findComponent(LessonClipPlayer).props("lessons") as typeof lessons;
+    // 池子不再只有本课：计数器分母 = 池子里所有课的词+句
+    expect(pool.length).toBeGreaterThan(1);
+    const sum = pool.reduce((n, l) => n + l.words.length + l.phrases.length, 0);
+    expect(w.find(".cp-kind-count").text()).toBe(`1 / ${sum}`);
+  });
+
+  it("本课：词句池只有这一课，切到全部课后池子变大、计数器跟着换分母", async () => {
+    const w = await mountListen();
+    await openPlayer(w);
+    await switchMode(w, "词句");
+    const only = w.findComponent(LessonClipPlayer).props("lessons") as typeof lessons;
+    expect(only.length).toBe(1);
+    const one = only[0].words.length + only[0].phrases.length;
+    expect(w.find(".cp-kind-count").text()).toBe(`1 / ${one}`);
+
+    await w.find(".pl-scope").trigger("click");
+    await flushPromises();
+    const all = w.findComponent(LessonClipPlayer).props("lessons") as typeof lessons;
+    expect(all.length).toBeGreaterThan(1);
+    const sum = all.reduce((n, l) => n + l.words.length + l.phrases.length, 0);
+    expect(sum).toBeGreaterThan(one);
+    expect(w.find(".cp-kind-count").text()).toBe(`1 / ${sum}`);
+  });
+
+  it("范围=全部课时，歌曲队列换成全站课程歌（纯听儿歌不掺进来）", async () => {
+    const w = await mountListen();
+    await openPlayer(w);
+    const player = usePlayerStore();
+    const spy = vi.spyOn(player, "setQueue");
+    await w.find(".pl-scope").trigger("click");
+    await flushPromises();
+
+    expect(spy).toHaveBeenCalled();
+    const q = spy.mock.calls.at(-1)![0];
+    expect(q.length).toBeGreaterThan(1);
+    // 覆盖不止一节课，且每条都能反查到课时（纯听儿歌 id 不是课时 id，不在这条队列里）
+    const lessonIds = new Set(q.map((i) => player.SONG_LIST[i].id.replace(/-t\d+$/, "")));
+    expect(lessonIds.size).toBeGreaterThan(1);
+    expect([...lessonIds].every((id) => lessons.some((l) => l.id === id))).toBe(true);
+    expect(q.every((i) => lessons.some((l) => l.id === player.SONG_LIST[i].id.replace(/-t\d+$/, "")))).toBe(true);
+  });
+
+  it("纯听儿歌没有课时，不显示范围开关", async () => {
+    const w = await mountListen();
+    await w.findAll(".extra-row")[0].trigger("click");
+    await flushPromises();
+    expect(w.find(".player").exists()).toBe(true);
+    expect(w.find(".pl-scope").exists()).toBe(false);
   });
 });
 

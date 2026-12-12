@@ -4,9 +4,9 @@
  *
  * 素材：复用 lessons.ts normalize 出来的单词 / 口语句 mp3（/lessons/<id>/audio/...），
  * 不另生成音频；文件缺失或播放失败时才回退 TTS。
- * 播完一句留 0.9s 空拍再自动下一句，循环范围是**全部课程**（2026-11-13 课程级口径：
- * 循环/上一句/下一句都在跨课流上转，页面页头靠 change 事件落到当前句所属课程），
- * 适合孩子跟读。
+ * 播完一句留 0.9s 空拍再自动下一句。**循环范围由调用方的 lessons 决定**：
+ * 传一节 = 本课内转，传全部课 = 跨课流（2026-12-12 起范围提到磨耳朵页头做开关），
+ * 页面页头靠 change 事件落到当前句所属课程，适合孩子跟读。
  * 播放期间按墙钟结算磨耳朵时长，和歌曲播放器同一口径。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -87,7 +87,9 @@ const longText = computed(() => (current.value?.en.length ?? 0) > 26);
 type ClipMode = "all" | "one" | "shuffle";
 const MODE_KEY = "kc-clip-mode";
 const MODE_META: Record<ClipMode, { label: string; icon: unknown }> = {
-  all: { label: "整课循环", icon: Repeat },
+  // 循环范围（本课/全部课）由磨耳朵页头的开关决定，这里只管"怎么转"：
+  // 列表循环 = 在给定课序池里一句一句往下走（旧文案"整课循环"名不副实，2026-12-12 改）
+  all: { label: "列表循环", icon: Repeat },
   one: { label: "单句循环", icon: Repeat1 },
   shuffle: { label: "随机播放", icon: Shuffle },
 };
@@ -104,7 +106,7 @@ const modeMeta = computed(() => MODE_META[mode.value]);
 const hintText = computed(() => {
   if (mode.value === "one") return "听完重复本句 · 跟着大声读";
   if (mode.value === "shuffle") return "听完随机跳一句 · 跟着大声读";
-  return "听完自动下一句，整课循环 · 跟着大声读";
+  return "听完自动下一句 · 跟着大声读";
 });
 function cycleMode() {
   hapticTap();
@@ -256,6 +258,27 @@ function close() {
 watch(() => player.playing, (on) => {
   if (on) pauseCurrent();
 });
+
+/* 课序池变了（页头切「本课 / 全部课」）：当前这句若还在新池子里就原位保留，
+ * 否则回到当前课的第一句——绝不能让 idx 停在一个已经被移出池子的位置上 */
+watch(
+  () => props.lessons,
+  () => {
+    const list = clips.value;
+    if (!list.length) return;
+    const keep = current.value?.id;
+    const at = keep ? list.findIndex((c) => c.id === keep) : -1;
+    if (at >= 0) {
+      idx.value = at;
+      return;
+    }
+    const lid = current.value?.lessonId ?? props.startLessonId;
+    const fallback = lid ? list.findIndex((c) => c.lessonId === lid) : -1;
+    const target = fallback >= 0 ? fallback : 0;
+    if (playing.value) void go(target);
+    else idx.value = target;
+  },
+);
 
 onMounted(() => {
   // 进本播放器先把全局歌曲停住；起点 = 指定课程的第一句（没指定就从流头开始）

@@ -179,6 +179,7 @@ function adoptCurrentSong() {
     activeLesson.value = l;
     activeSong.value = null;
     mode.value = "songs";
+    syncSongQueue();
     return;
   }
   const extra = extraSongs.find((x) => x.id === s.id);
@@ -188,6 +189,57 @@ function adoptCurrentSong() {
     mode.value = "songs";
     player.setQueue(extraSongIndices());
   }
+}
+
+/* ---------- 循环范围：本课 / 全部课（2026-12-12） ----------
+ * 「歌曲 / 视频 / 词句」三种形态共用页头这一个开关：家长设一次，三种都按同一范围循环。
+ * 为什么要提到页面级：视频那版曾把"全部课程循环"做进播放器内部，结果歌曲和词句
+ * 还是各说各话（词句一直是跨课流、歌曲一直被锁在本课），模型没法解释。
+ * 默认「本课」：磨耳朵是点某一课进来的，跨课必须先被显式打开——
+ * 否则就会重演 11-16 那次"我点的是这节课，播着播着自己跑到别的课"的视频走丢。 */
+type ListenScope = "lesson" | "all";
+const SCOPE_KEY = "kc-listen-scope";
+function loadScope(): ListenScope {
+  try {
+    return localStorage.getItem(SCOPE_KEY) === "all" ? "all" : "lesson";
+  } catch {
+    return "lesson";
+  }
+}
+const scope = ref<ListenScope>(loadScope());
+const scopeLabel = computed(() => (scope.value === "all" ? "全部课" : "本课"));
+/** 词句播放器的课序池：本课 = 只有这一课；全部课 = 所有素材已就位的课 */
+const scopeLessons = computed<Lesson[]>(() =>
+  scope.value === "all" ? listenLessons.value : activeLesson.value ? [activeLesson.value] : [],
+);
+/** 全站「课程歌」索引（不含纯听儿歌：那是另一张歌单，不该混进课程循环） */
+const allCourseSongIndices = computed(() =>
+  player.SONG_LIST.slice(0, Math.max(0, player.SONG_LIST.length - extraSongs.length)).map((_, i) => i),
+);
+/** 把歌曲队列同步到当前范围（纯听儿歌固定在自己的歌单里，不受范围影响） */
+function syncSongQueue() {
+  if (activeSong.value) {
+    player.setQueue(extraSongIndices());
+    return;
+  }
+  if (!activeLesson.value) return;
+  player.setQueue(
+    scope.value === "all" ? allCourseSongIndices.value : songIndicesFor(activeLesson.value),
+  );
+}
+function toggleScope() {
+  const next: ListenScope = scope.value === "all" ? "lesson" : "all";
+  hapticTap();
+  scope.value = next;
+  try {
+    localStorage.setItem(SCOPE_KEY, next);
+  } catch {
+    /* 隐私模式写不了就跳过 */
+  }
+  speakZh(next === "all" ? "现在所有课程一起循环" : "只循环这一课");
+  syncSongQueue();
+  // 词句列表整份换了：重挂回当前课的第一句，别停在一个已经被移出列表的下标上
+  if (mode.value === "clips") clipsEpoch.value++;
 }
 
 function openCourse(l: Lesson) {
@@ -201,8 +253,8 @@ function openCourse(l: Lesson) {
   const indices = songIndicesFor(l);
   if (!indices.length) return;
   const start = indices.includes(player.currentIdx) ? player.currentIdx : indices[0];
-  // 队列收窄到本课：上一首/下一首不出这节课（课程级口径）
-  player.setQueue(indices);
+  // 队列跟着页头的循环范围走：本课 = 只在这节课里转，全部课 = 整站课程歌连播
+  syncSongQueue();
   player.openLyrics(start);
 }
 
@@ -227,7 +279,9 @@ function switchMode(next: PlayerMode) {
   }
   if (next === "songs") {
     const indices = songIndicesFor(activeLesson.value);
-    const start = indices.includes(player.currentIdx) ? player.currentIdx : indices[0];
+    const pool = scope.value === "all" ? allCourseSongIndices.value : indices;
+    syncSongQueue();
+    const start = pool.includes(player.currentIdx) ? player.currentIdx : indices[0];
     if (start !== undefined) player.openLyrics(start);
     if (songWasPlaying.value && !player.playing) player.togglePlay();
   }
@@ -391,6 +445,18 @@ onBeforeUnmount(() => {
             </span>
           </span>
           <span class="lp-head-actions">
+            <!-- 循环范围：本课 / 全部课，歌曲/视频/词句共用（家长设一次就够） -->
+            <button
+              v-if="!inExtraMode"
+              class="pl-scope"
+              :class="{ on: scope === 'all' }"
+              :aria-label="`循环范围：${scopeLabel}，点一下换成${scope === 'all' ? '本课' : '全部课'}`"
+              :title="`循环范围：${scopeLabel}`"
+              @click="toggleScope"
+            >
+              <Repeat class="k-ico" />
+              <span>{{ scopeLabel }}</span>
+            </button>
             <button
               v-if="currentLessonId"
               class="pl-chip round"
@@ -483,6 +549,7 @@ onBeforeUnmount(() => {
             :key="videoEpoch"
             :videos="videoList"
             :pool="videoPool"
+            :scope="scope"
             embedded
             @change="onVideoChange"
           />
@@ -497,7 +564,7 @@ onBeforeUnmount(() => {
         <div v-else class="lp-media lp-clips">
           <LessonClipPlayer
             :key="clipsEpoch"
-            :lessons="lessons"
+            :lessons="scopeLessons"
             :start-lesson-id="activeLesson?.id ?? ''"
             embedded
             @change="onClipChange"
@@ -737,6 +804,33 @@ onBeforeUnmount(() => {
   color: var(--ink-soft);
   box-shadow: var(--shadow-soft);
   font-size: var(--fs-body);
+}
+/* 循环范围开关：常显文字（家长一眼看出现在是本课还是全部课），
+   开启"全部课"时用品牌色底，避免和旁边两个纯图标 chip 混淆成第三个图标键 */
+.pl-scope {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 var(--gap-s);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--card-bg);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+}
+.pl-scope .k-ico {
+  width: 1em;
+  height: 1em;
+}
+.pl-scope.on {
+  background: var(--brand-grad);
+  color: var(--on-tone);
+  box-shadow: var(--shadow-chip);
 }
 .lp-tabs {
   width: 100%;
