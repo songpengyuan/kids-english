@@ -362,7 +362,9 @@ function onClipChange(lessonId: string) {
 const lessonMeta = computed(() => {
   const l = activeLesson.value;
   if (!l) return "";
-  return `${l.words.length} 个单词 · ${l.phrases.length} 句亲子口语`;
+  // 页头这颗胶囊（本课/全部课）占掉约 50px，副标题得留够余量：用短词而不是
+  // 「N 个单词 · M 句亲子口语」，否则手机宽度下会被省略号切在"亲子…"上
+  return `${l.words.length} 词 · ${l.phrases.length} 句口语`;
 });
 const currentTrackTitle = computed(() => player.currentSong?.title ?? activeLesson.value?.song.title ?? "");
 const currentTrackSub = computed(() => player.currentSong?.titleZh ?? activeLesson.value?.titleZh ?? "");
