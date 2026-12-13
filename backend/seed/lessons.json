@@ -2138,5 +2138,298 @@
         "audio": "/lessons/l15/audio/ph-24.mp3"
       }
     ]
+  },
+  {
+    "id": "l16",
+    "order": "16",
+    "title": "From Head to Toe",
+    "titleZh": "从头到脚",
+    "emoji": "🐧",
+    "tone": "teal",
+    "type": "official",
+    "date": "2026-12-12",
+    "intro": "《From Head to Toe》是艾瑞·卡尔（Eric Carle）的经典拼贴绘本：一页一种动物，动物先亮出自己的招牌动作——企鹅转头、长颈鹿弯脖、野牛耸肩、猴子挥手、海豹拍手、大猩猩捶胸、猫咪拱背、鳄鱼扭屁股、骆驼弯膝、驴踢腿、大象跺脚——再问一句「Can you do it?」，孩子跟着做，回答「I can do it!」。最后一页轮到「我」，动动脚趾收尾。整本书只有两个句式，孩子听几遍就能一边念一边动。\n\n重点单词：penguin 企鹅｜giraffe 长颈鹿｜buffalo 野牛｜monkey 猴子｜seal 海豹｜gorilla 大猩猩｜cat 猫｜crocodile 鳄鱼｜camel 骆驼｜donkey 驴子｜elephant 大象｜parrot 鹦鹉\n\n动作词组：turn my head 转头｜bend my neck 弯脖子｜raise my shoulders 耸肩膀｜wave my arms 挥手臂｜clap my hands 拍手｜thump my chest 捶胸｜arch my back 拱背｜wriggle my hips 扭屁股｜bend my knees 弯膝盖｜kick my legs 踢腿｜stomp my foot 跺脚｜wiggle my toe 动脚趾\n\n核心句型：I am a ... and I .... Can you do it? / I can do it!\n\n小提示：每念完一句就和孩子一起做动作，做到了再一起喊 I can do it!",
+    "stageStyle": "cards",
+    "spinner": true,
+    "song": {
+      "audio": "/lessons/l16/song.mp3",
+      "video": "/lessons/l16/song.mp4",
+      "scene": "stage",
+      "group": null,
+      "lyrics": [
+        "I am a penguin and I turn my head. Can you do it?",
+        "I can do it!",
+        "I am a giraffe and I bend my neck. Can you do it?",
+        "I can do it!",
+        "I am a buffalo and I raise my shoulders. Can you do it?",
+        "I can do it!",
+        "I am a monkey and I wave my arms. Can you do it?",
+        "I can do it!",
+        "I am a seal and I clap my hands. Can you do it?",
+        "I can do it!",
+        "I am a gorilla and I thump my chest. Can you do it?",
+        "I can do it!",
+        "I am a cat and I arch my back. Can you do it?",
+        "I can do it!",
+        "I am a crocodile and I wriggle my hips. Can you do it?",
+        "I can do it!",
+        "I am a camel and I bend my knees. Can you do it?",
+        "I can do it!",
+        "I am a donkey and I kick my legs. Can you do it?",
+        "I can do it!",
+        "I am an elephant and I stomp my foot. Can you do it?",
+        "I can do it!",
+        "I am I and I wiggle my toe. Can you do it?",
+        "I can do it! I can do it!"
+      ],
+      "lyricsZh": [
+        "我是企鹅，我会转头。你能做到吗？",
+        "我能做到！",
+        "我是长颈鹿，我会弯下脖子。你能做到吗？",
+        "我能做到！",
+        "我是野牛，我会耸起肩膀。你能做到吗？",
+        "我能做到！",
+        "我是猴子，我会挥动手臂。你能做到吗？",
+        "我能做到！",
+        "我是海豹，我会拍拍手。你能做到吗？",
+        "我能做到！",
+        "我是大猩猩，我会捶捶胸。你能做到吗？",
+        "我能做到！",
+        "我是猫咪，我会拱起背。你能做到吗？",
+        "我能做到！",
+        "我是鳄鱼，我会扭扭屁股。你能做到吗？",
+        "我能做到！",
+        "我是骆驼，我会弯下膝盖。你能做到吗？",
+        "我能做到！",
+        "我是驴子，我会踢踢腿。你能做到吗？",
+        "我能做到！",
+        "我是大象，我会跺跺脚。你能做到吗？",
+        "我能做到！",
+        "我就是我，我会动动脚趾。你能做到吗？",
+        "我能做到！我能做到！"
+      ],
+      "timings": null,
+      "tracks": []
+    },
+    "words": [
+      {
+        "id": "penguin",
+        "en": "penguin",
+        "zh": "企鹅",
+        "emoji": "🐧",
+        "image": "/lessons/l16/words/penguin.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/penguin.mp3"
+      },
+      {
+        "id": "giraffe",
+        "en": "giraffe",
+        "zh": "长颈鹿",
+        "emoji": "🦒",
+        "image": "/lessons/l16/words/giraffe.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/giraffe.mp3"
+      },
+      {
+        "id": "buffalo",
+        "en": "buffalo",
+        "zh": "野牛",
+        "emoji": "🦬",
+        "image": "/lessons/l16/words/buffalo.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/buffalo.mp3"
+      },
+      {
+        "id": "monkey",
+        "en": "monkey",
+        "zh": "猴子",
+        "emoji": "🐒",
+        "image": "/lessons/l16/words/monkey.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/monkey.mp3"
+      },
+      {
+        "id": "seal",
+        "en": "seal",
+        "zh": "海豹",
+        "emoji": "🦭",
+        "image": "/lessons/l16/words/seal.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/seal.mp3"
+      },
+      {
+        "id": "gorilla",
+        "en": "gorilla",
+        "zh": "大猩猩",
+        "emoji": "🦍",
+        "image": "/lessons/l16/words/gorilla.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/gorilla.mp3"
+      },
+      {
+        "id": "cat",
+        "en": "cat",
+        "zh": "猫",
+        "emoji": "🐱",
+        "image": "/lessons/l16/words/cat.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/cat.mp3"
+      },
+      {
+        "id": "crocodile",
+        "en": "crocodile",
+        "zh": "鳄鱼",
+        "emoji": "🐊",
+        "image": "/lessons/l16/words/crocodile.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/crocodile.mp3"
+      },
+      {
+        "id": "camel",
+        "en": "camel",
+        "zh": "骆驼",
+        "emoji": "🐫",
+        "image": "/lessons/l16/words/camel.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/camel.mp3"
+      },
+      {
+        "id": "donkey",
+        "en": "donkey",
+        "zh": "驴子",
+        "emoji": "🫏",
+        "image": "/lessons/l16/words/donkey.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/donkey.mp3"
+      },
+      {
+        "id": "elephant",
+        "en": "elephant",
+        "zh": "大象",
+        "emoji": "🐘",
+        "image": "/lessons/l16/words/elephant.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/elephant.mp3"
+      },
+      {
+        "id": "parrot",
+        "en": "parrot",
+        "zh": "鹦鹉",
+        "emoji": "🦜",
+        "image": "/lessons/l16/words/parrot.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/parrot.mp3"
+      }
+    ],
+    "phrases": [
+      {
+        "en": "Can you turn your head like a penguin?",
+        "zh": "你能像企鹅一样转头吗？",
+        "audio": "/lessons/l16/audio/ph-1.mp3"
+      },
+      {
+        "en": "I am a penguin. I can turn my head!",
+        "zh": "我是企鹅，我会转头！",
+        "audio": "/lessons/l16/audio/ph-2.mp3"
+      },
+      {
+        "en": "Can you bend your neck like a giraffe?",
+        "zh": "你能像长颈鹿一样弯下脖子吗？",
+        "audio": "/lessons/l16/audio/ph-3.mp3"
+      },
+      {
+        "en": "I am a giraffe. I can bend my neck!",
+        "zh": "我是长颈鹿，我会弯下脖子！",
+        "audio": "/lessons/l16/audio/ph-4.mp3"
+      },
+      {
+        "en": "Can you raise your shoulders like a buffalo?",
+        "zh": "你能像野牛一样耸起肩膀吗？",
+        "audio": "/lessons/l16/audio/ph-5.mp3"
+      },
+      {
+        "en": "I am a buffalo. I can raise my shoulders!",
+        "zh": "我是野牛，我会耸起肩膀！",
+        "audio": "/lessons/l16/audio/ph-6.mp3"
+      },
+      {
+        "en": "Can you wave your arms like a monkey?",
+        "zh": "你能像猴子一样挥动手臂吗？",
+        "audio": "/lessons/l16/audio/ph-7.mp3"
+      },
+      {
+        "en": "I am a monkey. I can wave my arms!",
+        "zh": "我是猴子，我会挥动手臂！",
+        "audio": "/lessons/l16/audio/ph-8.mp3"
+      },
+      {
+        "en": "Can you clap your hands like a seal?",
+        "zh": "你能像海豹一样拍拍手吗？",
+        "audio": "/lessons/l16/audio/ph-9.mp3"
+      },
+      {
+        "en": "I am a seal. I can clap my hands!",
+        "zh": "我是海豹，我会拍拍手！",
+        "audio": "/lessons/l16/audio/ph-10.mp3"
+      },
+      {
+        "en": "Can you thump your chest like a gorilla?",
+        "zh": "你能像大猩猩一样捶捶胸吗？",
+        "audio": "/lessons/l16/audio/ph-11.mp3"
+      },
+      {
+        "en": "I am a gorilla. I can thump my chest!",
+        "zh": "我是大猩猩，我会捶捶胸！",
+        "audio": "/lessons/l16/audio/ph-12.mp3"
+      },
+      {
+        "en": "Can you arch your back like a cat?",
+        "zh": "你能像猫咪一样拱起背吗？",
+        "audio": "/lessons/l16/audio/ph-13.mp3"
+      },
+      {
+        "en": "I am a cat. I can arch my back!",
+        "zh": "我是猫咪，我会拱起背！",
+        "audio": "/lessons/l16/audio/ph-14.mp3"
+      },
+      {
+        "en": "Can you wriggle your hips like a crocodile?",
+        "zh": "你能像鳄鱼一样扭扭屁股吗？",
+        "audio": "/lessons/l16/audio/ph-15.mp3"
+      },
+      {
+        "en": "I am a crocodile. I can wriggle my hips!",
+        "zh": "我是鳄鱼，我会扭扭屁股！",
+        "audio": "/lessons/l16/audio/ph-16.mp3"
+      },
+      {
+        "en": "Can you bend your knees like a camel?",
+        "zh": "你能像骆驼一样弯下膝盖吗？",
+        "audio": "/lessons/l16/audio/ph-17.mp3"
+      },
+      {
+        "en": "I am a camel. I can bend my knees!",
+        "zh": "我是骆驼，我会弯下膝盖！",
+        "audio": "/lessons/l16/audio/ph-18.mp3"
+      },
+      {
+        "en": "Can you kick your legs like a donkey?",
+        "zh": "你能像驴子一样踢踢腿吗？",
+        "audio": "/lessons/l16/audio/ph-19.mp3"
+      },
+      {
+        "en": "I am a donkey. I can kick my legs!",
+        "zh": "我是驴子，我会踢踢腿！",
+        "audio": "/lessons/l16/audio/ph-20.mp3"
+      },
+      {
+        "en": "Can you stomp your foot like an elephant?",
+        "zh": "你能像大象一样跺跺脚吗？",
+        "audio": "/lessons/l16/audio/ph-21.mp3"
+      },
+      {
+        "en": "I am an elephant. I can stomp my foot!",
+        "zh": "我是大象，我会跺跺脚！",
+        "audio": "/lessons/l16/audio/ph-22.mp3"
+      },
+      {
+        "en": "Can you wiggle your toe?",
+        "zh": "你能动动脚趾吗？",
+        "audio": "/lessons/l16/audio/ph-23.mp3"
+      },
+      {
+        "en": "Yes! I can do it!",
+        "zh": "可以！我能做到！",
+        "audio": "/lessons/l16/audio/ph-24.mp3"
+      }
+    ]
   }
 ]

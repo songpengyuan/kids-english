@@ -51,6 +51,7 @@
 | l13 晚安，大猩猩 | `spinner: true`（转盘复习）+ phrases ×9（解锁 order 拼句子 + talk 亲子对话） |
 | l14 亲爱的动物园 | `spinner: true`（转盘复习）+ phrases ×8（解锁 order 拼句子 + talk 亲子对话） |
 | l15 袋鼠也有妈妈吗 | `song.pending`（歌声未到，唱童谣页显示准备中）+ `spinner: true` + phrases ×24（11 种动物一问一答 + 结尾「动物妈妈爱宝宝」，解锁 order 拼句子 + talk 亲子对话）；**因为没有封面，不出 puzzle 关卡** |
+| l16 从头到脚 | `spinner: true`（转盘复习，12 词）+ phrases ×24（12 组「Can you … like a X? / I am a X. I can …」一问一答，每词各命中自己那组，解锁 order 拼句子 + talk 亲子对话） |
 
 > 全部课都带 `pop`（选项 2）；除 l15 外都带 `puzzle`（收尾）。这两关由 `activityKeys` 自动追加，无需课时数据。
 
