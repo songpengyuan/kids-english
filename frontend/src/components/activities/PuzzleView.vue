@@ -264,6 +264,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .puzzle {
+  position: relative;
   align-items: stretch;
   gap: 0;
   padding: 0;
@@ -271,8 +272,22 @@ onBeforeUnmount(() => {
    * 孩子拿起一块就知道"正好放进那个格子"。竖屏放不下时按高度折半收。 */
   --pz-size: max(150px, min(calc(100vw - 32px), calc((100dvh - 300px) / 2), 340px));
 }
+
+/* 整屏铺一张手工纸桌面（四角纸雕云/叶）。压到半透明当"纹理"用：
+ * 原图直接铺，星星会顶到 HUD、叶子会压住托盘右下角，抢拼图本身的注意力 */
+.puzzle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/games/puzzle/desk.webp") center / cover no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
 /* 沉浸式：题面行 + 底板 + 托盘一起铺满整屏 */
 .pz-hud {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -336,6 +351,8 @@ onBeforeUnmount(() => {
  * 词图是 1:1 的透明贴纸，所以底板也做成正方形：竖屏按宽度撑满，
  * 横屏高度不够时按高度收（见文件末尾的矮屏/横屏覆盖），保证四块不被拉变形。 */
 .pz-stage {
+  position: relative;
+  z-index: 1;
   /* flex-basis 0 + min-height 0：底板只能吃"剩下的高度"，永远挤不掉托盘。 */
   flex: 1 1 0;
   min-height: 0;
