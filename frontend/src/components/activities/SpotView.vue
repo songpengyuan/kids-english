@@ -15,7 +15,9 @@ import { speak } from "../../services/speech";
 import { sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useEchoSay } from "../../composables/useEchoSay";
 import type { Word } from "../../data/lessons";
+import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import StageHead from "./StageHead.vue";
 
@@ -45,6 +47,13 @@ function later(fn: () => void, ms: number) {
   timers.add(t);
 }
 
+/** 回声：找到之后请孩子把这个词跟着说一遍；设备不支持识别时整段跳过 */
+const echo = useEchoSay({
+  onAttempt: () => progress.addSpeakAttempt(),
+  onSettle: () => later(advance, 700),
+});
+const ECHO_SAFETY_MS = 5200;
+
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
@@ -52,9 +61,11 @@ const session = useQuizSession<Word>(() => props.words, {
     sfxMatch();
     found.value = w.id;
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
-    void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    // 找到后停 0.9s：让孩子看清楚"就是这一张"
-    later(advance, 900);
+    // 先让孩子听清标准音（回声自己会播，别重复播两遍），再请他跟着说
+    const started = echo.say(w);
+    if (!started) void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
+    // 不支持识别：停 0.9s 让孩子看清"就是这一张"；支持则等回声落定再走
+    later(advance, started ? ECHO_SAFETY_MS : 900);
   },
   onWrong: (picked) => {
     sfxWrong();
@@ -76,6 +87,9 @@ const { q, total, wrongPicks, locked, idx } = session;
 watch(total, () => emit("total", total.value), { immediate: true });
 
 function advance() {
+  // 回声落定与兜底计时器可能都到点：只有"这一题还没翻页"才推进
+  if (!found.value) return;
+  echo.cancel();
   found.value = null;
   shaken.value = null;
   const r = session.next();
@@ -124,6 +138,8 @@ function onCard(w: Word) {
   if (locked.value) return;
   if (wrongPicks.value.has(w.id)) return;
   if (found.value) return;
+  // 回声正在收音时先别接新的一拍（否则会把孩子自己的声音当成答题）
+  if (echo.phase.value === "listening") return;
   session.pick(w);
 }
 
@@ -161,6 +177,16 @@ onBeforeUnmount(() => {
       <span class="sprig s1" aria-hidden="true">🌿</span>
       <span class="sprig s2" aria-hidden="true">🌼</span>
       <span class="sprig s3" aria-hidden="true">🍃</span>
+
+      <!-- 回声：找到之后请孩子说一遍（识别不可用时整块不渲染） -->
+      <Transition name="echo">
+        <EchoBubble
+          v-if="echo.visible.value && echo.phase.value !== 'idle'"
+          class="echo-slot"
+          :phase="echo.phase.value"
+          :word="echo.target.value"
+        />
+      </Transition>
 
       <button
         v-for="(w, i) in sceneWords"
@@ -232,6 +258,24 @@ onBeforeUnmount(() => {
 }
 
 /* 藏宝图：固定浅面插画（同池塘/草地/天空口径） */
+/* 回声气泡：贴在场地下沿居中 */
+.echo-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 6;
+  transform: translateX(-50%);
+}
+.echo-enter-active,
+.echo-leave-active {
+  transition: transform 0.2s, opacity 0.2s;
+}
+.echo-enter-from,
+.echo-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
 .board {
   position: relative;
   width: 100%;
