@@ -234,6 +234,22 @@
   --pop-shard: #bfe8f7; /* 破裂碎片 */
   --pop-wob: #c9d4d8; /* 戳错时的灰瘪色 */
 
+  /* —— 试点游戏关（2026-12-13，首例 l16）：打地鼠 / 接果子 / 找一找 ——
+   * 三个玩法都是**固定浅面插画**（草地 / 天空 / 藏宝图地），两套主题下都保持浅色，
+   * 所以卡片里的词用固定深墨色，不能用 --ink（暗色主题下会变浅 → 浅底浅字）。
+   * 与 --pop-* / --talk-ink / --chest-ink 同一处理方式。 */
+  --whack-turf: radial-gradient(120% 90% at 50% 0%, #d9f2b8 0%, #b6e08a 52%, #8fca63 100%);
+  --whack-hole: radial-gradient(60% 100% at 50% 30%, #4b3a24 0%, #6b5334 100%);
+  --whack-ink: #3f4a22; /* 地鼠名签的字：深草墨 */
+  --whack-label: #f4ffe2; /* 地鼠名签底：浅草白 */
+  --catch-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 58%, #a8d4f2 100%);
+  --catch-cloud: #ffffff;
+  --catch-card: linear-gradient(180deg, #ffffff, #eef8ff);
+  --catch-ink: #1f4f66;
+  --spot-ground: radial-gradient(120% 88% at 50% 100%, #f6e7c4 0%, #efd9a9 60%, #e4c98d 100%);
+  --spot-card: linear-gradient(180deg, #fffdf6, #fdf3dd);
+  --spot-ink: #5a4620;
+
   /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
    * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */
   --pz-board: #f0e6d2;

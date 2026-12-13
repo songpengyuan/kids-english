@@ -13,6 +13,9 @@ import LearnStage from "../../components/activities/LearnStage.vue";
 import QuizView from "../../components/activities/QuizView.vue";
 import PopView from "../../components/activities/PopView.vue";
 import PuzzleView from "../../components/activities/PuzzleView.vue";
+import WhackView from "../../components/activities/WhackView.vue";
+import CatchView from "../../components/activities/CatchView.vue";
+import SpotView from "../../components/activities/SpotView.vue";
 import MemoryView from "../../components/activities/MemoryView.vue";
 import OrderView from "../../components/activities/OrderView.vue";
 import MatchView from "../../components/activities/MatchView.vue";
@@ -37,7 +40,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useViewport } from "../../composables/useViewport";
 import { useQuest, type QuestAct } from "../../composables/useQuest";
 import { useLessonFlow, type LessonStage } from "../../composables/useLessonFlow";
-import { BookOpen, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Sparkles, Puzzle } from "@lucide/vue";
+import { Apple, BookOpen, Hammer, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Search, Sparkles, Puzzle } from "@lucide/vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -95,6 +98,12 @@ const ACT_META: Record<string, Omit<QuestAct, "key">> = {
   // puzzle 拼的是这一课歌谣的封面，与唱童谣同族，用 green。
   pop: { name: "戳泡泡", icon: Sparkles, tone: "blue", game: "pop", desc: "听声音戳破对的泡泡" },
   puzzle: { name: "拼一拼", icon: Puzzle, tone: "green", game: "puzzle", desc: "把这一课的歌谣封面拼回来" },
+  // 试点游戏关（2026-12-13，首例 l16）：三个都沿用"同族复用 hue"的口径 ——
+  // 打地鼠与戳泡泡同族（听音拍中）用 blue；接果子是"接住"动作、偏热闹，用 orange；
+  // 找一找是视觉搜索、偏静，用 purple。
+  whack: { name: "打地鼠", icon: Hammer, tone: "blue", game: "whack", desc: "听声音拍中冒出来的动物" },
+  catch: { name: "接果子", icon: Apple, tone: "orange", game: "catch", desc: "听声音接住落下来的那一颗" },
+  spot: { name: "找一找", icon: Search, tone: "purple", game: "spot", desc: "在藏宝图里找出听到的词" },
 };
 const activities = computed<QuestAct[]>(() => {
   const l = lesson.value;
@@ -318,7 +327,10 @@ const GROUP_REMOUNT: ReadonlySet<string> = new Set([
   "song",
   "talk",
   "pop",
-  "puzzle"
+  "puzzle",
+  "whack",
+  "catch",
+  "spot"
 ]);
 const STAGE_BINDINGS: Record<
   PlayStage,
@@ -337,6 +349,10 @@ const STAGE_BINDINGS: Record<
   // puzzle 需要课时（封面切块）+ 词表（六块各对应一个词）。
   pop: { component: PopView, props: (c) => ({ words: c.words }) },
   puzzle: { component: PuzzleView, props: (c) => ({ lesson: c.lesson, words: c.words }) },
+  // 试点游戏关（2026-12-13）：三个都只吃词表（听音拍/接/找），不碰课时结构。
+  whack: { component: WhackView, props: (c) => ({ words: c.words }) },
+  catch: { component: CatchView, props: (c) => ({ words: c.words }) },
+  spot: { component: SpotView, props: (c) => ({ words: c.words }) },
 };
 /** 当前玩法的渲染描述（menu/result 阶段为 null，模板据此落到菜单/结算分支） */
 const playStage = computed(() => {

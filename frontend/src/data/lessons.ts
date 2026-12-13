@@ -156,6 +156,12 @@ export interface RawLesson {
   /** 转盘复习玩法：开启后追加一个随机点读转盘——指针随机停到本课某词，自动朗读
    *  图+英文，一轮遍历全部词后结算给星；不判对错。缺省 = 不启用（ADR-007 可缺省回退） */
   spinner?: boolean;
+  /** 额外的「游戏关」：按 `LESSON_GAMES` 白名单勾选，勾到哪个就多一关。
+   *  缺省 = 只有全课都有的戳泡泡/拼一拼。
+   *  为什么要按课开关：三个玩法（打地鼠/接果子/找一找）都在试点期（首例 l16），
+   *  先进一课让真孩子试，反馈好再整体打开——而不是一上来给 10 课各加 3 关。
+   *  关卡顺序固定（见 activityKeys），不随数组书写顺序变。 */
+  games?: string[];
 }
 
 /** 单词（映射后：补课时归属 + 资源路径化） */
@@ -223,8 +229,21 @@ export interface Lesson {
   wordGroups?: { key: string; name: string; nameZh?: string }[];
   /** 转盘复习玩法（随机点读一轮后结算；见 RawLesson.spinner） */
   spinner?: boolean;
+  /** 额外的游戏关（数据里按白名单勾选，缺省 = 全课默认的两关） */
+  games?: LessonGameKey[];
 }
 
+
+/** 可选游戏关白名单 + 固定出场顺序（数据里怎么写都不影响顺序）。 */
+export const LESSON_GAMES = ["whack", "catch", "spot"] as const;
+export type LessonGameKey = (typeof LESSON_GAMES)[number];
+
+/** 把课时上的 games 洗成「白名单内 + 去重 + 固定顺序」，非法值直接丢弃。
+ *  校验器（validate-data）会把非法值报成错误，这里只做兜底，不让脏数据炸页面。 */
+export function lessonGameKeys(lesson: Pick<Lesson, "games">): LessonGameKey[] {
+  const want = new Set(lesson.games ?? []);
+  return LESSON_GAMES.filter((k) => want.has(k));
+}
 
 /**
  * 课时数据本体在 lessons.json（本文件只留类型、normalize 与查询函数）。
@@ -250,6 +269,8 @@ export const lessons: Lesson[] = rawLessons.map((lesson) => ({
   stageStyle: lesson.stageStyle ?? "cards",
   // 缺失时兜底成蓝色，避免 class 变成 tone-undefined 导致卡片没有底色
   tone: lesson.tone || "blue",
+  // 试点游戏关：数据里写了什么键都先过一遍白名单（脏值丢弃，不让页面炸）
+  games: lesson.games ? lessonGameKeys({ games: lesson.games as LessonGameKey[] }) : undefined,
   song: {
     pending: lesson.song.pending,
     title: lesson.song.title,
@@ -311,7 +332,10 @@ const ORDER_ACTIVITY_ENABLED = true;
 const GAME_ACTIVITIES_ENABLED = true;
 
 /** activityKeys 的入参：玩法编排只依赖这几个能力字段 + 歌谣是否已到（决定有无封面拼图） */
-export type ActivitySubject = Pick<Lesson, "phrases" | "words" | "wordGroups" | "spinner" | "song">;
+export type ActivitySubject = Pick<
+  Lesson,
+  "phrases" | "words" | "wordGroups" | "spinner" | "song" | "games"
+>;
 
 export function activityKeys(lesson: ActivitySubject): string[] {
   const base = ["song"];
@@ -325,6 +349,9 @@ export function activityKeys(lesson: ActivitySubject): string[] {
   }
   // 转盘复习（spinner）：随机点读收尾，放在序列最后；不按词群拆分（一轮遍历全词表）
   if (lesson.spinner) base.push("spinner");
+  // 试点游戏关（2026-12-13）：按课时数据勾选，顺序固定 whack → catch → spot。
+  // 放在「基础玩法都过完之后」——它们是奖励关，不插到学单词前面抢注意力。
+  base.push(...lessonGameKeys(lesson));
   // 拼图收尾：把这一课歌谣的封面拼回来（拼图底图 = /lessons/<id>/song.jpg）。
   // 素材未到的课（song.pending，如 l15）没有封面 → 不出这一关。
   if (GAME_ACTIVITIES_ENABLED && lesson.song?.pending !== true) base.push("puzzle");
@@ -357,7 +384,12 @@ export function activityKeys(lesson: ActivitySubject): string[] {
  * 加乐趣反而变成惩罚。所以：**只增加可玩内容，不改通关判定。**
  * 以后再加纯娱乐玩法，登记到这里即可，其余代码不用动。
  */
-export const BONUS_ACTIVITIES: ReadonlySet<string> = new Set(["pop", "puzzle"]);
+export const BONUS_ACTIVITIES: ReadonlySet<string> = new Set([
+  "pop",
+  "puzzle",
+  // 试点游戏关（2026-12-13，首例 l16）：同样不进「全部通关」口径
+  ...LESSON_GAMES,
+]);
 
 /** 是不是游戏关（复合键 pop:colors 也认） */
 export function isBonusActivity(actKey: string): boolean {
@@ -438,6 +470,9 @@ export const ACT_NAMES: Record<string, string> = {
   song: "学童谣", // 菜单/地图既有 UI 口径（曾独立写"学童谣"，入口统一后从 ACT_NAMES 来，保持一致）
   pop: "戳泡泡", // 游戏关：听音戳破对的泡泡
   puzzle: "拼一拼", // 游戏关：把本课封面拼回来
+  whack: "打地鼠", // 试点游戏关：听音拍中冒头的动物
+  catch: "接果子", // 试点游戏关：听音接住落下来的那张
+  spot: "找一找", // 试点游戏关：在藏宝图里找出听到的词
   chest: "开宝箱",
 };
 

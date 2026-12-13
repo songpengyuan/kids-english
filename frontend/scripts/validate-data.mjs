@@ -110,6 +110,25 @@ try {
       check(typeof l.spinner === "boolean", `课时 ${l.id} spinner 非法：${l.spinner}（须布尔或缺省）`);
       check(l.spinner === false || l.words.length >= 2, `课时 ${l.id} 开启转盘但词表不足 2 个词（无法成局）`);
     }
+    // 试点游戏关（games）：白名单 + 不重复 + 词表够开四选一。
+    // 写错一个 key 的后果是"数据里配了、菜单里没有"——静默少一关，孩子不会报错，
+    // 家长只会觉得"怎么少了个游戏"，所以这里必须硬校验。
+    if (l.games !== undefined) {
+      check(Array.isArray(l.games), `课时 ${l.id} games 非法：${JSON.stringify(l.games)}（须字符串数组或缺省）`);
+      const GAMES = ["whack", "catch", "spot"];
+      const seenGames = new Set();
+      for (const g of l.games || []) {
+        check(GAMES.includes(g), `课时 ${l.id} games 含未知玩法：${g}（可选 ${GAMES.join(" / ")}）`);
+        check(!seenGames.has(g), `课时 ${l.id} games 重复登记：${g}`);
+        seenGames.add(g);
+      }
+      if (seenGames.size) {
+        check(
+          (l.words || []).length >= 4,
+          `课时 ${l.id} 开了游戏关但词表不足 4 个词（听音四选一出不了题）`
+        );
+      }
+    }
     // 颜色词的色值格式（WordCard 色点 / 连一连色圆都靠它渲染，错值静默变 #ccc）
     for (const w of l.words || []) {
       if (w.color) check(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(w.color), `课时 ${l.id} 单词 ${w.id} 的 color 不是合法色值：${w.color}（须 #rgb / #rrggbb）`);

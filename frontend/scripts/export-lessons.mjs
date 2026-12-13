@@ -38,6 +38,8 @@ try {
     stageStyle: l.stageStyle ?? "cards",
     // 转盘复习玩法开关（spinner）；非转盘课为 undefined，JSON.stringify 自动省略
     spinner: l.spinner,
+    // 动作类游戏关（games）；只有试点课带，其余 undefined 自动省略
+    games: l.games,
     song: {
       // 前端会给音频拼 CDN 版本号（?v=…）击穿缓存，那是播放细节；
       // 后端种子存干净的媒体路径，版本号每次换音频都会变，进种子只会制造无意义漂移。

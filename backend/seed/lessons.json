@@ -2151,6 +2151,11 @@
     "intro": "《From Head to Toe》是艾瑞·卡尔（Eric Carle）的经典拼贴绘本：一页一种动物，动物先亮出自己的招牌动作——企鹅转头、长颈鹿弯脖、野牛耸肩、猴子挥手、海豹拍手、大猩猩捶胸、猫咪拱背、鳄鱼扭屁股、骆驼弯膝、驴踢腿、大象跺脚——再问一句「Can you do it?」，孩子跟着做，回答「I can do it!」。最后一页轮到「我」，动动脚趾收尾。整本书只有两个句式，孩子听几遍就能一边念一边动。\n\n重点单词：penguin 企鹅｜giraffe 长颈鹿｜buffalo 野牛｜monkey 猴子｜seal 海豹｜gorilla 大猩猩｜cat 猫｜crocodile 鳄鱼｜camel 骆驼｜donkey 驴子｜elephant 大象｜parrot 鹦鹉\n\n动作词组：turn my head 转头｜bend my neck 弯脖子｜raise my shoulders 耸肩膀｜wave my arms 挥手臂｜clap my hands 拍手｜thump my chest 捶胸｜arch my back 拱背｜wriggle my hips 扭屁股｜bend my knees 弯膝盖｜kick my legs 踢腿｜stomp my foot 跺脚｜wiggle my toe 动脚趾\n\n核心句型：I am a ... and I .... Can you do it? / I can do it!\n\n小提示：每念完一句就和孩子一起做动作，做到了再一起喊 I can do it!",
     "stageStyle": "cards",
     "spinner": true,
+    "games": [
+      "whack",
+      "catch",
+      "spot"
+    ],
     "song": {
       "audio": "/lessons/l16/song.mp3",
       "video": "/lessons/l16/song.mp4",

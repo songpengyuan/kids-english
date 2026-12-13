@@ -45,6 +45,10 @@ export type LessonStage =
   | "pop"
   /** 游戏关：拼一拼（把本课封面拼回来） */
   | "puzzle"
+  /** 试点游戏关（2026-12-13，首例 l16）：打地鼠 / 接果子 / 找一找 */
+  | "whack"
+  | "catch"
+  | "spot"
   | "result";
 
 /**

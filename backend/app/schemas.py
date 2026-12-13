@@ -212,6 +212,8 @@ class LessonOut(BaseModel):
     wordGroups: list[WordGroupOut] | None = None
     # 转盘复习玩法（随机点读一轮后结算、不判对错）；其他课为 null
     spinner: bool | None = None
+    # 动作类游戏关白名单（whack 打地鼠 / catch 接果子 / spot 找一找）；没开的课为 null
+    games: list[str] | None = None
 
 
 class LessonSummaryOut(BaseModel):
