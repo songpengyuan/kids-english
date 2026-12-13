@@ -148,6 +148,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
+      <!-- 两朵慢慢飘的纸云：横屏天空很宽，果子只有 4 颗时全靠这点动静撑住"天空" -->
+      <span class="cloud cloud--a" aria-hidden="true"></span>
+      <span class="cloud cloud--b" aria-hidden="true"></span>
+
       <button
         v-for="(opt, i) in q.options"
         :key="`${opt.id}-${idx}`"
@@ -263,6 +267,65 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 /* 果子：一条道一颗，匀速往下；走到底从顶上回来，没有"漏接"这回事 */
+/* 纸云：两层奶油白椭圆叠在一起做剪纸质感的云，飘得比果子慢很多 */
+.cloud {
+  /* 只在横屏出现：竖屏的天空贴图自己带云，再叠一层会变成"双份云"糊在一起 */
+  display: none;
+  position: absolute;
+  z-index: 0;
+  width: clamp(120px, 26vmin, 260px);
+  aspect-ratio: 2.4;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 8px 16px rgba(90, 120, 150, 0.12),
+    inset 0 -6px 10px rgba(190, 215, 235, 0.35);
+  pointer-events: none;
+  animation: cloud-drift 46s linear infinite;
+}
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.cloud::before {
+  width: 52%;
+  aspect-ratio: 1;
+  left: 6%;
+  top: -46%;
+}
+.cloud::after {
+  width: 38%;
+  aspect-ratio: 1;
+  right: 12%;
+  top: -32%;
+}
+.cloud--a {
+  left: 9%;
+  top: 46%;
+}
+.cloud--b {
+  right: 7%;
+  top: 26%;
+  width: clamp(90px, 18vmin, 190px);
+  opacity: 0.8;
+  animation-duration: 62s;
+  animation-direction: reverse;
+}
+@keyframes cloud-drift {
+  from {
+    translate: -4% 0;
+  }
+  50% {
+    translate: 6% 0;
+  }
+  to {
+    translate: -4% 0;
+  }
+}
+
 .fruit {
   position: absolute;
   top: -28%;
@@ -405,8 +468,8 @@ onBeforeUnmount(() => {
 
 /* 横屏：顶栏+听音条占掉大半屏高，压缩听音条把高度让给天空；篮子放大一点更好认 */
 @media (max-height: 480px) {
-  .catch-head {
-    margin-bottom: 0;
+  .cloud {
+    display: block;
   }
   .tip {
     display: none;
