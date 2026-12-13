@@ -11,18 +11,18 @@
  * 新玩法 = 新动作，逻辑层能复用就不重写）。答对后**自动**进下一题，不设"继续"按钮：
  * 戳破即走，节奏比点按钮连贯（5 岁孩子也少一次决策）。
  */
-import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Sparkles, Volume2 } from "@lucide/vue";
+import { onBeforeUnmount, ref, watch } from "vue";
+import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
 import type { Word } from "../../data/lessons";
 import SpeakWave from "../ui/SpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import GameHud from "./GameHud.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -91,9 +91,6 @@ function advance() {
   if (r.done) emit("done", r.stars);
 }
 
-/** 头部进度文本：与其它玩法同构（左「N / M」右玩法标签） */
-const progressText = computed(() => `${Math.min(idx.value + 1, total.value)} / ${total.value}`);
-
 /** 统一读题入口：置 speaking → speak → finally 清（被打断也走 finally） */
 async function playTarget() {
   const t = q.value?.target;
@@ -142,18 +139,25 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="pop view">
-    <StageHead class="pop-head" :text="progressText" tag="戳泡泡" :icon="Sparkles" />
-
-    <div class="pond-row">
-      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-        <Volume2 class="k-ico" />
-        <SpeakWave v-if="speaking" size="lg" />
-      </button>
-      <p class="tip">听一听，戳破对的泡泡</p>
+  <div class="pop view view--game">
+    <!-- 场景内 HUD：进度种子 + 玩法木牌压在池塘上，页面顶栏整条让位 -->
+    <div class="pop-hud">
+      <GameHud :done="idx" :total="total" label="戳泡泡" @home="emit('home')" />
+      <div class="pond-row">
+        <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+          <Volume2 class="k-ico" />
+          <SpeakWave v-if="speaking" size="lg" />
+        </button>
+        <p class="tip">听一听，戳破对的泡泡</p>
+      </div>
     </div>
 
     <div v-if="q" class="pond view-body">
+      <!-- 环境小气泡：池塘空处慢慢往上冒，纯装饰、点不到（答案泡泡才是可点的圆） -->
+      <span class="ripples" aria-hidden="true">
+        <i v-for="n in 6" :key="n"></i>
+      </span>
+
       <button
         v-for="(opt, i) in q.options"
         :key="opt.id"
@@ -191,13 +195,28 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 池塘：泡泡的容器。背景是固定浅色插画（见 tokens 的 --pop-pond），
- * 深色主题下也不反转 —— 和童谣舞台同一处理，避免"暗色池塘里浮着亮泡泡"的割裂。 */
+/* 整屏池塘：纸艺水面铺满屏幕（固定浅色，不随暗色主题反转 ——
+ * 和童谣舞台同一处理，避免"暗色池塘里浮着亮泡泡"的割裂）。 */
 .pop {
-  align-items: center;
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: url("/games/pop/pond.webp") center / cover no-repeat;
+  overflow: hidden;
 }
-.pop-head {
-  margin-bottom: var(--gap-s);
+/* HUD 独占顶部一条：.pond 在它下面 flex:1，泡泡的百分比坐标因此永远不会
+ * 落进 HUD 区域（接果子是绝对定位叠上去，果子会从木牌后面穿过） */
+.pop-hud {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    0
+    max(12px, env(safe-area-inset-left));
 }
 .pond-row {
   display: flex;
@@ -224,29 +243,107 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--press) - 1px));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
+/* 提示做成奶油小木牌：浅蓝水面上直接排深色字会糊掉（对比度不够），
+ * 与打地鼠/接果子的提示同一形态 */
 .tip {
   margin: 0;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
+  border-radius: 999px;
+  background: var(--game-hud-face);
+  box-shadow: 0 3px 0 var(--game-hud-edge);
+  color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
-  color: var(--ink-soft);
   font-size: var(--fs-small);
+  line-height: 1.25;
   text-align: center;
 }
 
 .pond {
   position: relative;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  border-radius: var(--radius);
-  background: var(--pop-pond);
-  box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+}
+
+/* 环境气泡：6 颗小的、半透明，从池底慢慢升到水面（只做背景动静，不可点） */
+.ripples {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ripples i {
+  position: absolute;
+  bottom: -12%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.22);
+  animation: ripple-rise 14s linear infinite;
+}
+.ripples i:nth-child(1) {
+  left: 12%;
+  animation-duration: 15s;
+  animation-delay: -1s;
+}
+.ripples i:nth-child(2) {
+  left: 28%;
+  width: 6px;
+  height: 6px;
+  animation-duration: 19s;
+  animation-delay: -7s;
+}
+.ripples i:nth-child(3) {
+  left: 46%;
+  width: 14px;
+  height: 14px;
+  animation-duration: 17s;
+  animation-delay: -11s;
+}
+.ripples i:nth-child(4) {
+  left: 62%;
+  width: 8px;
+  height: 8px;
+  animation-duration: 21s;
+  animation-delay: -4s;
+}
+.ripples i:nth-child(5) {
+  left: 78%;
+  animation-duration: 16s;
+  animation-delay: -13s;
+}
+.ripples i:nth-child(6) {
+  left: 90%;
+  width: 7px;
+  height: 7px;
+  animation-duration: 23s;
+  animation-delay: -9s;
+}
+@keyframes ripple-rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    translate: 0 -108vh;
+    opacity: 0;
+  }
 }
 
 /* 泡泡：圆形浅面，尺寸锚 vmin —— 横竖屏都不至于挤出池塘 */
 .bubble {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: clamp(84px, min(24vh, 36vmin), 168px);
-  height: clamp(84px, min(24vh, 36vmin), 168px);
+  width: clamp(96px, min(25vh, 34vmin), 190px);
+  height: clamp(96px, min(25vh, 34vmin), 190px);
   border-radius: 50%;
   border: 3px solid var(--pop-rim);
   background: var(--pop-bubble);
@@ -417,9 +514,23 @@ onBeforeUnmount(() => {
 }
 
 /* 低端机/省电模式：停掉浮动与碎片飞行，保留"胀大消失"这一下（信息还在，只是不飞） */
+@media (max-height: 480px) {
+  .big-speaker {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+  .pond-row {
+    gap: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bubble {
     animation: none;
+  }
+  .ripples {
+    display: none;
   }
   .shards {
     display: none;

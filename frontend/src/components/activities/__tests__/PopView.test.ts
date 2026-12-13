@@ -9,6 +9,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 
 vi.mock("../../../services/speech", () => ({ speak: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("../../../services/effects", () => ({
@@ -64,13 +65,20 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** 进度改成 HUD 里的种子点（点亮数 = 已答对题数），不再有 "1 / 5" 文本 */
+function expectSeeds(w: VueWrapper, done: number) {
+  const seeds = w.findAll(".ghud-seeds i");
+  expect(seeds).toHaveLength(5);
+  expect(seeds.filter((n) => n.classes("on"))).toHaveLength(done);
+}
+
 describe("PopView 戳泡泡", () => {
   it("题目一进来就朗读，4 颗泡泡对应 4 个选项", async () => {
     const w = mountPop(5);
     await vi.advanceTimersByTimeAsync(400);
     expect(w.findAll(".bubble")).toHaveLength(4);
     expect(speak).toHaveBeenCalled();
-    expect(w.find(".pop-head").text()).toContain("1 / 5");
+    expectSeeds(w, 0);
   });
 
   it("戳对 → 泡泡炸开，820ms 后自动进下一题（没有「继续」按钮）", async () => {
@@ -86,10 +94,10 @@ describe("PopView 戳泡泡", () => {
     expect(sfxPop).toHaveBeenCalled();
     // 不设"继续"：戳破即走，孩子在这一点上不用做第二次决定
     expect(w.findAll("button").some((x) => x.text().includes("继续"))).toBe(false);
-    expect(w.find(".pop-head").text()).toContain("1 / 5");
+    expectSeeds(w, 0);
 
     await vi.advanceTimersByTimeAsync(830);
-    expect(w.find(".pop-head").text()).toContain("2 / 5");
+    expectSeeds(w, 1);
   });
 
   it("戳错 → 只瘪一下（.wob）不消失、不换题，也不揭示答案", async () => {
@@ -105,12 +113,12 @@ describe("PopView 戳泡泡", () => {
     expect(wrong.classes()).not.toContain("popped");
     // 泡泡还在，选项也没减少（排除法在这里不成立）
     expect(w.findAll(".bubble")).toHaveLength(4);
-    expect(w.find(".pop-head").text()).toContain("1 / 5");
+    expectSeeds(w, 0);
 
     // 620ms 后恢复原状，可以再戳
     await vi.advanceTimersByTimeAsync(700);
     expect(wrong.classes()).not.toContain("wob");
-    expect(w.find(".pop-head").text()).toContain("1 / 5");
+    expectSeeds(w, 0);
   });
 
   it("全部戳完 → emit done，一遍过 3 星", async () => {

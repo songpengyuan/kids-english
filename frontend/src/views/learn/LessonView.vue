@@ -211,7 +211,7 @@ function claimChest() {
  *  由玩法自己画场景内 HUD（GameHud：回家 + 本局进度种子 + 玩法木牌）。
  *  名单式开关而不是"所有 PlayStage 都沉浸"：其余玩法是页面型（卡片列表/歌词/朗读），
  *  场景就是奶油纸背景，硬铺全屏反而空。 */
-const IMMERSIVE_STAGES: ReadonlySet<string> = new Set(["whack", "spot", "catch", "puzzle"]);
+const IMMERSIVE_STAGES: ReadonlySet<string> = new Set(["whack", "spot", "catch", "puzzle", "pop"]);
 const immersivePlay = ref(false);
 /** 玩法页（答题中）：顶部按钮用"关闭"（✕）而非返回箭头（多邻国式）。
  *  除 menu/result 外都是玩法页——别再手写玩法 key 列表（新增 memory/order 时漏项，
