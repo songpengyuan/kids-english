@@ -17,10 +17,10 @@ import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
 import type { Word } from "../../data/lessons";
 import SpeakWave from "../ui/SpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import GameHud from "./GameHud.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -134,18 +134,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="catch view">
-    <StageHead class="catch-head" :text="progressText" tag="接果子" :icon="Apple" />
+  <div class="catch view view--game">
+    <div v-if="q" class="sky">
+      <!-- 场景内 HUD：整片天空铺满屏幕 -->
+      <div class="sky-hud">
+        <GameHud :done="idx" :total="total" label="接果子" @home="emit('home')" />
+        <div class="prompt">
+          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+            <Volume2 class="k-ico" />
+            <SpeakWave v-if="speaking" size="lg" />
+          </button>
+          <p class="tip">听一听，接住落下来的那一颗</p>
+        </div>
+      </div>
 
-    <div class="listen-row">
-      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-        <Volume2 class="k-ico" />
-        <SpeakWave v-if="speaking" size="lg" />
-      </button>
-      <p class="tip">听一听，接住落下来的那一颗</p>
-    </div>
-
-    <div v-if="q" class="sky view-body">
       <button
         v-for="(opt, i) in q.options"
         :key="`${opt.id}-${idx}`"
@@ -185,18 +187,35 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 沉浸式：整片天空当页面 */
 .catch {
-  align-items: center;
+  gap: 0;
+  padding: 0;
 }
-.catch-head {
-  margin-bottom: var(--gap-s);
+.sky-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  padding:
+    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
+    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
+    0
+    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
+  pointer-events: none;
 }
-.listen-row {
+.sky-hud > * {
+  pointer-events: auto;
+}
+.prompt {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-m);
-  flex: none;
+  gap: clamp(8px, 2vw, 18px);
 }
 .big-speaker {
   width: clamp(56px, min(13vh, 11vw), 104px);
@@ -216,21 +235,31 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--press) - 1px));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
+/* 提示语：挂在云上的小木牌 */
 .tip {
   margin: 0;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
+  border-radius: 999px;
   font-weight: var(--fw-mid);
-  color: var(--ink-soft);
   font-size: var(--fs-small);
+  color: var(--game-hud-ink);
+  background: var(--game-hud-face);
+  box-shadow:
+    0 2px 0 var(--game-hud-edge),
+    0 4px 10px rgba(0, 0, 0, 0.16);
   text-align: center;
 }
 
 /* 天空：固定浅面插画（同池塘/草地口径） */
 .sky {
   position: relative;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  border-radius: var(--radius);
-  background: var(--catch-sky);
-  box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.07);
+  border-radius: 0;
+  background:
+    url("/games/catch/sky.webp") center 45% / cover no-repeat,
+    var(--catch-sky);
   overflow: hidden;
 }
 /* 果子：一条道一颗，匀速往下；走到底从顶上回来，没有"漏接"这回事 */
@@ -238,7 +267,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: -28%;
   transform: translate(-50%, 0);
-  width: clamp(76px, min(21vh, 30vmin), 132px);
+  width: clamp(68px, min(17vh, 25vmin), 118px);
   display: flex;
   flex-direction: column;
   align-items: center;

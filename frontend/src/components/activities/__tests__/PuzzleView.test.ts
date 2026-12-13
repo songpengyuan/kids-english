@@ -11,6 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 
 vi.mock("../../../services/speech", () => ({ speak: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("../../../services/effects", () => ({
@@ -93,14 +94,21 @@ afterEach(() => {
   delete (document as unknown as { elementFromPoint?: unknown }).elementFromPoint;
 });
 
+/** 进度现在是 HUD 里的种子点（已点亮 = 已拼完的只数 + 1），不再有 "1 / 6" 文本 */
+function expectSeeds(w: VueWrapper, done: number) {
+  const seeds = w.findAll(".ghud-seeds i");
+  expect(seeds).toHaveLength(PUZZLE_WORD_COUNT);
+  expect(seeds.filter((n) => n.classes("on"))).toHaveLength(done);
+}
+
 describe("PuzzleView 拼一拼", () => {
-  it("底板 4 格 + 托盘 4 块，只有一格/一块发光，进度从 1 / 6 开始", () => {
+  it("底板 4 格 + 托盘 4 块，只有一格/一块发光，进度种子从 0 颗点亮开始", () => {
     const w = mountPuzzle();
     expect(w.findAll(".pz-slot")).toHaveLength(4);
     expect(w.findAll(".pz-piece")).toHaveLength(4);
     expect(w.findAll(".pz-slot.target")).toHaveLength(1);
     expect(w.findAll(".pz-piece.isNext")).toHaveLength(1);
-    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+    expectSeeds(w, 0);
     // 题面读的就是当前这只动物（不再是封面/无关整图）
     const en = nextPiece(w).attributes("aria-label");
     expect(w.find(".pz-en").text()).toBe(en);
@@ -112,7 +120,7 @@ describe("PuzzleView 拼一拼", () => {
     await tapNext(w);
 
     expect(w.findAll(".pz-slot.filled")).toHaveLength(1);
-    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+    expectSeeds(w, 0);
     expect(speak).toHaveBeenCalledWith(en, expect.objectContaining({ lessonId: "l-test" }));
   });
 
@@ -131,7 +139,7 @@ describe("PuzzleView 拼一拼", () => {
     firePointer(window as unknown as Element, "pointerup", 60, 60);
     await w.vm.$nextTick();
 
-    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+    expectSeeds(w, 0);
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-stars").text()).toBe("⭐⭐");
   });
@@ -150,7 +158,7 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.find(".pz-stars").text()).toBe("⭐⭐⭐");
   });
 
-  it("四块拼完停在完整图上（不给下一块），1.2s 后自动换下一只", async () => {
+  it("四块拼完停在完整图上（不给下一块），1.2s 后自动换下一只（种子点亮 +1）", async () => {
     const w = mountPuzzle();
     for (let i = 0; i < 4; i++) await tapNext(w);
 
@@ -159,7 +167,7 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.find(".pz-tray").classes()).toContain("hidden");
     expect(w.findAll(".pz-piece.isNext")).toHaveLength(0);
     expect(w.find(".pz-done").exists()).toBe(true);
-    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+    expectSeeds(w, 0);
 
     vi.advanceTimersByTime(1300);
     await w.vm.$nextTick();
@@ -167,7 +175,7 @@ describe("PuzzleView 拼一拼", () => {
     // 换到第 2 只：板子清空、托盘回来
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-tray").classes()).not.toContain("hidden");
-    expect(w.find(".pz-head").text()).toContain(`2 / ${PUZZLE_WORD_COUNT}`);
+    expectSeeds(w, 1);
   });
 
   it("六只动物拼完 → emit done（3 星）并撒花", async () => {

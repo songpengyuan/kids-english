@@ -207,6 +207,12 @@ const chestReady = computed(() => {
 function claimChest() {
   if (lessonId.value) progress.markChest(lessonId.value);
 }
+/** 沉浸式游戏关（2026-12-13 试点 l16）：整屏就是游戏世界，不挂全局顶栏，
+ *  由玩法自己画场景内 HUD（GameHud：回家 + 本局进度种子 + 玩法木牌）。
+ *  名单式开关而不是"所有 PlayStage 都沉浸"：其余玩法是页面型（卡片列表/歌词/朗读），
+ *  场景就是奶油纸背景，硬铺全屏反而空。 */
+const IMMERSIVE_STAGES: ReadonlySet<string> = new Set(["whack", "spot", "catch", "puzzle"]);
+const immersivePlay = ref(false);
 /** 玩法页（答题中）：顶部按钮用"关闭"（✕）而非返回箭头（多邻国式）。
  *  除 menu/result 外都是玩法页——别再手写玩法 key 列表（新增 memory/order 时漏项，
  *  会把它们误当菜单页：顶栏没有进度、左上角还是返回箭头）。 */
@@ -222,6 +228,17 @@ function onBack() {
     return;
   }
   back();
+}
+watch(
+  [isPlay, stage],
+  ([play, s]) => {
+    immersivePlay.value = play && IMMERSIVE_STAGES.has(s);
+  },
+  { immediate: true }
+);
+/** 游戏关回家：走与顶栏"关闭"同一条确认流程（孩子误触不至于丢掉半局） */
+function onGameHome() {
+  onBack();
 }
 /** 玩法进度（0-100），由 Learn/Quiz/Match/Speak 上报到顶栏进度条（多邻国式） */
 const playPct = ref(0);
@@ -369,10 +386,11 @@ const playStage = computed(() => {
 
 
 <template>
-  <div v-if="lesson" class="lesson view">
+  <div v-if="lesson" class="lesson view" :class="{ 'lesson--game': immersivePlay }">
     <!-- 玩法局不挂星/贝壳/火焰徽章（2026-11 口径：数据看「我的」页，局内顶栏只留本局进度，
          避免抢注意力；菜单 menu 与结算 result 仍保留徽章做奖励反馈） -->
     <HeaderBar
+      v-if="!immersivePlay"
       show-back
       :close="isPlay"
       :show-badges="!isPlay"
@@ -456,6 +474,7 @@ const playStage = computed(() => {
       @progress="playPct = $event"
       @total="playTotal = $event"
       @song-done="afterSong"
+      @home="onGameHome"
       @back="toMenu"
     />
 
@@ -495,6 +514,20 @@ const playStage = computed(() => {
 </template>
 
 <style scoped>
+/* ---------- 沉浸式游戏关 ----------
+ * 整屏交给场景：去掉页面左右留白，游戏自己占满 100dvh（草地纹理一直铺到屏幕四边），
+ * 顶栏让位给场景内 HUD，孩子看到的是"一整个世界"，而不是"一张卡片嵌在网页里"。 */
+.lesson--game {
+  /* fixed 而不是 height:100%：#app 在桌面上限宽 1180px，游戏世界要铺到屏幕四边，
+     只有脱离文档流才能越过外壳的宽度上限（弹窗 z-index 更高，不受影响） */
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
 /* ---------- 每课主题条 ----------
  * 为什么不做"整页背景装饰"：课时目录是一屏铺满的卡片列表，卡片不透明、几乎盖满，
  * 四角的大号淡 emoji 实测只剩一条边能透出来（走查截图确认），等于白做。

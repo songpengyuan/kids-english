@@ -12,7 +12,7 @@
  * 设备不支持语音识别时整段跳过，玩法与旧版一致。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Sparkles, Volume2 } from "@lucide/vue";
+import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
@@ -21,10 +21,10 @@ import { useEchoSay } from "../../composables/useEchoSay";
 import type { Word } from "../../data/lessons";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import GameHud from "./GameHud.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -99,8 +99,6 @@ function advance() {
   if (r.done) emit("done", r.stars);
 }
 
-const progressText = computed(() => `${Math.min(idx.value + 1, total.value)} / ${total.value}`);
-
 async function playTarget() {
   const t = q.value?.target;
   if (!t) return;
@@ -165,22 +163,28 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="whack view">
-    <StageHead class="whack-head" :text="progressText" tag="打地鼠" :icon="Sparkles" />
-
-    <div class="listen-row">
-      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-        <Volume2 class="k-ico" />
-        <SpeakWave v-if="speaking" size="lg" />
-      </button>
-      <p class="tip">听一听，拍中钻出来的那一只</p>
-    </div>
-
-    <div v-if="q" class="field view-body" :class="{ hit: Boolean(bonked) }">
-      <!-- 场景：纸艺草地纹理 + 边角草叶（纯装饰，屏读忽略） -->
+  <div class="whack view view--game">
+    <div v-if="q" class="field" :class="{ hit: Boolean(bonked) }">
+      <!-- 场景：纸艺草地纹理铺满整屏 + 边角草叶（纯装饰，屏读忽略） -->
       <span class="tuft t1" aria-hidden="true"></span>
       <span class="tuft t2" aria-hidden="true"></span>
 
+      <!-- 飘在草地上的花粉小点：给静止的场景一点呼吸感（纯装饰） -->
+      <span class="motes" aria-hidden="true"><i v-for="m in 7" :key="m"></i></span>
+
+      <!-- 场景内 HUD：回家 + 本局种子进度 + 玩法木牌；提示与喇叭也长在草地上 -->
+      <div class="field-hud">
+        <GameHud :done="idx" :total="total" label="打地鼠" @home="emit('home')" />
+        <div class="prompt">
+          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+            <Volume2 class="k-ico" />
+            <SpeakWave v-if="speaking" size="lg" />
+          </button>
+          <p class="tip">听一听，拍中钻出来的那一只</p>
+        </div>
+      </div>
+
+      <div class="field-grid">
       <div
         v-for="n in HOLE_COUNT"
         :key="n"
@@ -225,6 +229,7 @@ onBeforeUnmount(() => {
           <span class="stars" aria-hidden="true"><i v-for="s in 8" :key="s"></i></span>
         </span>
       </div>
+      </div>
 
       <!-- 连中徽章：只在 ≥2 连时出现，别一上来就吵 -->
       <Transition name="combo">
@@ -245,18 +250,22 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 沉浸式：整屏都是草地，页面不留白、不进卡片 */
 .whack {
-  align-items: center;
+  gap: 0;
+  padding: 0;
 }
-.whack-head {
-  margin-bottom: var(--gap-s);
+.field-hud {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
 }
-.listen-row {
+.prompt {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-m);
-  flex: none;
+  gap: clamp(8px, 2vw, 18px);
 }
 .big-speaker {
   width: clamp(56px, min(13vh, 11vw), 104px);
@@ -276,36 +285,64 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--press) - 1px));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
+/* 提示语做成插在草地上的一块小木牌：草地纹理太碎，白字直接压上去读不清 */
 .tip {
   margin: 0;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
+  border-radius: 999px;
   font-weight: var(--fw-mid);
-  color: var(--ink-soft);
   font-size: var(--fs-small);
+  color: var(--game-hud-ink);
+  background: var(--game-hud-face);
+  box-shadow:
+    0 2px 0 var(--game-hud-edge),
+    0 4px 10px rgba(0, 0, 0, 0.16);
   text-align: center;
 }
 
-/* —— 草地：纸艺纹理贴图 + 顶部光 + 暗角 —— */
+/* —— 草地：纸艺纹理铺满整屏 + 顶部光 + 暗角 —— */
 .field {
   position: relative;
+  flex: 1;
+  min-height: 0;
   isolation: isolate;
   width: 100%;
-  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.2vh, 14px);
+  padding:
+    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
+    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
+    calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px))
+    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
+  border-radius: 0;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 34%),
     url("/games/whack/turf.webp") center / cover no-repeat,
     var(--whack-turf);
-  box-shadow:
-    inset 0 6px 22px rgba(0, 0, 0, 0.16),
-    inset 0 -10px 26px rgba(30, 50, 16, 0.18),
-    0 6px 0 rgba(0, 0, 0, 0.05);
-  display: grid;
-  /* minmax(0,1fr)：横屏时格子高度不足，不能让行被地鼠撑开（否则三行叠在一起） */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: clamp(4px, 1.2vh, 14px);
-  padding: clamp(6px, 1.6vh, 18px);
+  box-shadow: inset 0 -14px 40px rgba(30, 50, 16, 0.2);
   overflow: hidden;
   animation: none;
+}
+/* 九个洞：占满 HUD 以下的全部高度。
+ * minmax(0,1fr)：横屏时格子高度不足，不能让行被地鼠撑开（否则三行叠在一起） */
+.field-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(2px, 1vh, 12px);
+}
+/* 顶部一层很淡的暗角：HUD 元件是奶油色，压在亮草地上需要一点对比才立得住 */
+.field::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(38, 58, 22, 0.16), rgba(38, 58, 22, 0));
+  pointer-events: none;
 }
 .field.hit {
   animation: field-hit 0.22s ease-out;
@@ -323,6 +360,49 @@ onBeforeUnmount(() => {
   }
   80% {
     transform: translate(1px, 0);
+  }
+}
+
+/* 花粉：几颗极慢上浮的小光点，只做气氛，不抢注意力 */
+.motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.motes i {
+  position: absolute;
+  bottom: -6%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 250, 214, 0.9);
+  box-shadow: 0 0 6px rgba(255, 246, 190, 0.8);
+  opacity: 0;
+  animation: mote-float 18s linear infinite;
+}
+.motes i:nth-child(1) { left: 8%; animation-delay: 0s; }
+.motes i:nth-child(2) { left: 27%; animation-delay: 4.5s; }
+.motes i:nth-child(3) { left: 46%; animation-delay: 9s; width: 4px; height: 4px; }
+.motes i:nth-child(4) { left: 63%; animation-delay: 2s; }
+.motes i:nth-child(5) { left: 78%; animation-delay: 12s; width: 6px; height: 6px; }
+.motes i:nth-child(6) { left: 90%; animation-delay: 6.5s; }
+.motes i:nth-child(7) { left: 35%; animation-delay: 15s; width: 4px; height: 4px; }
+@keyframes mote-float {
+  0% {
+    transform: translate(0, 0) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(14px, -88vh) scale(1.1);
+    opacity: 0;
   }
 }
 
@@ -354,12 +434,16 @@ onBeforeUnmount(() => {
   min-height: 0;
   container-type: size;
 }
+/* 洞占格子的短边再放 24%：整屏之后每格又高又窄，只按短边算洞会显得很小、
+   三排之间空得发慌；放大到 124% 相邻土堆刚好轻轻压边，像一整片连着的地鼠田 */
 .pit {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 100cqmin;
-  height: 100cqmin;
+  bottom: 4%;
+  /* 桌面上格子很宽，124cqmin 会把土堆撑到 300px+，压成一整块泥；
+     上限 240px，大屏留出草地纵深 */
+  width: clamp(88px, 124cqmin, 240px);
+  height: clamp(88px, 124cqmin, 240px);
   transform: translateX(-50%);
 }
 /* 土堆：贴图自带土粒与深坑，比纯椭圆有厚度 */
@@ -703,18 +787,21 @@ onBeforeUnmount(() => {
    3×3 在 195px 高的场地里每格只有 60px，地鼠缩到 27px 孩子认不出，
    所以整体改成「一排九个洞口」，格子宽高比反过来，动物能保持 70-100px */
 @media (max-height: 480px) {
-  .whack-head {
-    margin-bottom: 0;
+  .field-hud {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--gap-s);
   }
-  .tip {
-    display: none;
+  .prompt {
+    margin-left: auto;
+    gap: 8px;
   }
   .big-speaker {
-    width: 52px;
-    height: 52px;
-    font-size: 24px;
+    width: 44px;
+    height: 44px;
+    font-size: 21px;
   }
-  .field {
+  .field-grid {
     grid-template-columns: repeat(9, minmax(0, 1fr));
     grid-template-rows: 1fr;
   }
@@ -738,7 +825,17 @@ onBeforeUnmount(() => {
 
 /* 低端机/省电模式：去掉升起、抖动、星屑与呼吸，只留拍中那一下缩放 */
 @media (prefers-reduced-motion: reduce) {
-  .field.hit {
+  /* 顶部一层很淡的暗角：HUD 元件是奶油色，压在亮草地上需要一点对比才立得住 */
+.field::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(38, 58, 22, 0.16), rgba(38, 58, 22, 0));
+  pointer-events: none;
+}
+.field.hit {
     animation: none;
   }
   .mole-body,

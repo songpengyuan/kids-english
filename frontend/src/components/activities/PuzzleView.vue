@@ -25,10 +25,10 @@ import { celebrate, sfxMatch, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
 import SpeakWave from "../ui/SpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import GameHud from "./GameHud.vue";
 
 const props = defineProps<{ lesson: Lesson; words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -73,12 +73,6 @@ watch(percent, (p) => emit("progress", p), { immediate: true });
 
 /** 当前要拼的词（展示态 = 刚拼完的那只） */
 const word = currentWord;
-
-/** 头部进度：第几只 / 共几只 */
-const progressText = computed(() => {
-  const n = Math.min(roundIndex.value + 1, Math.max(1, roundCount.value));
-  return `${n} / ${roundCount.value}`;
-});
 
 /** 某一格的图块样式：把这只动物的词图按 2×2 切开取对应区（sprite 方式，零额外素材） */
 function cellStyle(cell: number) {
@@ -205,10 +199,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="puzzle view">
-    <StageHead class="pz-head" :text="progressText" tag="拼一拼" :icon="Puzzle" />
-
-    <div class="pz-prompt">
+  <div class="puzzle view view--game">
+    <div class="pz-hud">
+      <GameHud :done="roundIndex" :total="roundCount" label="拼一拼" @home="emit('home')" />
+      <div class="pz-prompt">
       <button class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
         <Volume2 class="k-ico" />
         <SpeakWave v-if="speaking" size="sm" />
@@ -218,6 +212,7 @@ onBeforeUnmount(() => {
         <span class="pz-zh">{{ word?.zh }}</span>
       </div>
       <span class="pz-stars" :aria-label="`${stars} 星`">{{ "⭐".repeat(stars) }}</span>
+      </div>
     </div>
 
     <!-- 底板 + 托盘同尺寸上下叠：托盘里每块 = 底板上的一格 -->
@@ -269,13 +264,24 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .puzzle {
-  align-items: center;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
   /* 底板和托盘共用同一个边长：托盘里每一块 = 底板上一格的尺寸，
    * 孩子拿起一块就知道"正好放进那个格子"。竖屏放不下时按高度折半收。 */
-  --pz-size: max(150px, min(calc(100vw - 40px), calc((100vh - 300px) / 2), 320px));
+  --pz-size: max(150px, min(calc(100vw - 32px), calc((100dvh - 300px) / 2), 340px));
 }
-.pz-head {
-  margin-bottom: var(--gap-s);
+/* 沉浸式：题面行 + 底板 + 托盘一起铺满整屏 */
+.pz-hud {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  padding:
+    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
+    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
+    0
+    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
 }
 
 /* —— 题面行：喇叭 + 当前词 + 星 —— */

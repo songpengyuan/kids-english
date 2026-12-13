@@ -245,6 +245,12 @@
   --whack-sign: #f6e4bf; /* 精修后的小木牌底色（代替旧白胶囊） */
   --whack-sign-edge: #b8894c; /* 木牌边框 + 钉子 */
   --whack-card: linear-gradient(180deg, #fffdf6 0%, #fdf3dd 100%); /* 动物背卡：奶油纸，和 spot 的卡片同一质感 */
+  /* 游戏关场景内 HUD（GameHud）：回家圆钮、进度种子、玩法木牌 */
+  --game-hud-face: linear-gradient(180deg, #fffdf6 0%, #f7e8c9 100%);
+  --game-hud-edge: #c69a5e;
+  --game-hud-ink: #6b4a25;
+  --game-dot: #fff8e6;
+  --game-dot-on: #f2a33a;
   --catch-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 58%, #a8d4f2 100%);
   --catch-cloud: #ffffff;
   --catch-card: linear-gradient(180deg, #ffffff, #eef8ff);

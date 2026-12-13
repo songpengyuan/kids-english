@@ -19,10 +19,10 @@ import { useEchoSay } from "../../composables/useEchoSay";
 import type { Word } from "../../data/lessons";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import GameHud from "./GameHud.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -162,21 +162,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="spot view">
-    <StageHead class="spot-head" :text="progressText" tag="找一找" :icon="Search" />
-
-    <div class="listen-row">
-      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-        <Volume2 class="k-ico" />
-        <SpeakWave v-if="speaking" size="lg" />
-      </button>
-      <p class="tip">听一听，在藏宝图里把它找出来</p>
-    </div>
-
-    <div v-if="q" class="board view-body" :class="{ solved: Boolean(found) }">
-      <span class="sprig s1" aria-hidden="true">🌿</span>
-      <span class="sprig s2" aria-hidden="true">🌼</span>
-      <span class="sprig s3" aria-hidden="true">🍃</span>
+  <div class="spot view view--game">
+    <div v-if="q" class="board" :class="{ solved: Boolean(found) }">
+      <!-- 场景内 HUD：整张藏宝图铺满屏幕，回家/进度/提示都长在图上 -->
+      <div class="board-hud">
+        <GameHud :done="idx" :total="total" label="找一找" @home="emit('home')" />
+        <div class="prompt">
+          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+            <Volume2 class="k-ico" />
+            <SpeakWave v-if="speaking" size="lg" />
+          </button>
+          <p class="tip">听一听，在藏宝图里把它找出来</p>
+        </div>
+      </div>
 
       <!-- 回声：找到之后请孩子说一遍（识别不可用时整块不渲染） -->
       <Transition name="echo">
@@ -188,6 +186,7 @@ onBeforeUnmount(() => {
         />
       </Transition>
 
+      <div class="board-grid">
       <button
         v-for="(w, i) in sceneWords"
         :key="`${w.id}-${idx}`"
@@ -213,23 +212,30 @@ onBeforeUnmount(() => {
         <span class="en">{{ w.en }}</span>
         <span class="ring" aria-hidden="true"></span>
       </button>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+/* 沉浸式：藏宝图铺满整屏 */
 .spot {
-  align-items: center;
+  gap: 0;
+  padding: 0;
 }
-.spot-head {
-  margin-bottom: var(--gap-s);
+.board-hud {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
 }
-.listen-row {
+.prompt {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-m);
-  flex: none;
+  gap: clamp(8px, 2vw, 18px);
 }
 .big-speaker {
   width: clamp(56px, min(13vh, 11vw), 104px);
@@ -249,11 +255,18 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--press) - 1px));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
+/* 提示语：藏在图上的小木牌（藏宝图底色是浅绿，白字压不住） */
 .tip {
   margin: 0;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
+  border-radius: 999px;
   font-weight: var(--fw-mid);
-  color: var(--ink-soft);
   font-size: var(--fs-small);
+  color: var(--game-hud-ink);
+  background: var(--game-hud-face);
+  box-shadow:
+    0 2px 0 var(--game-hud-edge),
+    0 4px 10px rgba(0, 0, 0, 0.16);
   text-align: center;
 }
 
@@ -278,34 +291,32 @@ onBeforeUnmount(() => {
 
 .board {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
   width: 100%;
-  border-radius: var(--radius);
-  background: var(--spot-ground);
-  box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.08);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 1fr;
-  gap: clamp(4px, 1.1vh, 12px);
-  padding: clamp(8px, 2vh, 20px);
+  border-radius: 0;
+  background:
+    url("/games/spot/map.webp") center / cover no-repeat,
+    var(--spot-ground);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.2vh, 14px);
+  padding:
+    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
+    calc(env(safe-area-inset-right) + clamp(8px, 1.8vw, 20px))
+    calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px))
+    calc(env(safe-area-inset-left) + clamp(8px, 1.8vw, 20px));
   overflow: hidden;
 }
-.sprig {
-  position: absolute;
-  font-size: clamp(18px, 4vh, 32px);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.sprig.s1 {
-  left: 3%;
-  top: 4%;
-}
-.sprig.s2 {
-  right: 5%;
-  top: 8%;
-}
-.sprig.s3 {
-  right: 8%;
-  bottom: 4%;
+/* 卡片区：占满 HUD 以下的全部高度 */
+.board-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(4px, 1.1vh, 12px);
 }
 
 .card {
@@ -451,14 +462,11 @@ onBeforeUnmount(() => {
     height: 52px;
     font-size: 24px;
   }
-  .board {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
-  }
-  .card {
-    aspect-ratio: auto;
-    width: 100%;
-    height: 100%;
+  /* 12 张卡：6 列 × 2 行。让卡片按 aspect-ratio 自己定高（原来 height:100%
+   * 把卡片压成一条薄片，动物缩成小点、留白一大片） */
+  .board-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 }
 
