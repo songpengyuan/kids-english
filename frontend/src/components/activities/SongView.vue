@@ -702,7 +702,10 @@ function onVideoError() {
   gap: var(--gap-xs);
   justify-content: center;
   flex: none;
-  max-height: min(18vh, 96px);
+  /* 词条多时最多三行：l14/l16 这类 12+ 词的课按原 96px 会把第三行切一半
+     （chip 底边被 overflow 吃掉），这里放宽到能容 3 行；歌词区是 flex:1，
+     让出的高度从它身上扣，短词表的课（1~2 行）高度仍由内容决定、观感不变 */
+  max-height: min(24vh, 132px);
   overflow: hidden;
   width: 100%;
 }

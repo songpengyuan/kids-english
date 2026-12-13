@@ -40,8 +40,10 @@ const progress = useProgressStore();
 
 const total = computed(() => props.words.length);
 watch(total, () => emit("total", total.value), { immediate: true });
-/** 词数较多时只保留双色扇区，避免 19 词在小圆盘上图文挤成一团；当前词卡承担详情 */
-const dense = computed(() => total.value > 12);
+/** 词数较多时只保留双色扇区，避免 12 词起（每扇区 30°）在小圆盘上图文挤成一团；
+ *  当前词卡承担详情。l16 的 12 词正好卡在 30°/扇区，图片和单词会互相压住，
+ *  所以边界从「> 12」收到「>= 12」 */
+const dense = computed(() => total.value >= 12);
 
 /** 一轮访问队列（洗牌：同一轮内每个词只出现一次）；扇区视觉顺序仍按 words 原始顺序 */
 const queue = ref<Word[]>(shuffleWith(props.words));
@@ -229,7 +231,7 @@ const micLabel = computed(() => {
             <div class="sector-pos">
               <span class="sector-label" :class="{ hit: visited.has(w.id) }" :style="labelStyle(i)">
                 <img
-                  v-if="!imgFail[w.id] && w.image"
+                  v-if="!dense && !imgFail[w.id] && w.image"
                   class="sector-img"
                   loading="lazy"
                   decoding="async"
