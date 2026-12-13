@@ -84,6 +84,10 @@ async function submit() {
 <template>
   <PageShell bare center>
     <div class="gate">
+      <!-- 背景单独铺一层 fixed 层：门禁页必须整屏一块深空底。
+           直接画在 .gate 上会被 #app 的 max-width(1180) 和 .view 的左右 padding
+           裁成一条窄带，两侧/四周露出 App 主题的米色底（桌面最明显） -->
+      <div class="gate-bg" aria-hidden="true"></div>
       <div class="gate__inner">
       <!-- 品牌区（与落地页顶栏一致：巨嘴鸟 mark + 中性站名，不出现孩子真名） -->
       <div class="gate__brand">
@@ -157,13 +161,27 @@ async function submit() {
 /* 深空夜色：与落地页 .bg 同族——深海军蓝渐变 + 星点 + 青绿/紫极光。
    gate 是备案门面，固定深色，不跟随亮/暗主题（与落地页保持一致）。 */
 .gate {
+  position: relative;
   width: 100%;
-  min-height: 100dvh;
+  /* 背景已是 fixed 层，这里只要吃满内容区即可；写 100dvh 会连同父级
+     padding 一起顶出去（走查报 .gate 上边界越界） */
+  flex: 1 1 auto;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: var(--gap-l) var(--gap-m) calc(var(--gap-l) + env(safe-area-inset-bottom));
+  color: var(--night-ink);
+  box-sizing: border-box;
+}
+/* 整屏铺满：fixed 相对视口，不受 #app 宽度/内边距约束，也不受父级 overflow 影响。
+   竖向多给 1px 兜住 iOS 地址栏收放时的 100dvh 抖动，避免底部露一条亮边 */
+.gate-bg {
+  position: fixed;
+  inset: -1px 0;
+  z-index: 0;
+  pointer-events: none;
   background:
     radial-gradient(1.5px 1.5px at 22% 18%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
     radial-gradient(1px 1px at 68% 9%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
@@ -173,10 +191,10 @@ async function submit() {
     radial-gradient(ellipse 70% 55% at 85% -10%, rgba(139, 92, 246, 0.22), transparent 70%),
     radial-gradient(ellipse 60% 50% at 8% 0%, rgba(45, 212, 191, 0.16), transparent 70%),
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 52%, var(--night) 100%);
-  color: var(--night-ink);
-  box-sizing: border-box;
 }
 .gate__inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 340px;
   display: flex;
