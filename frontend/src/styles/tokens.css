@@ -231,7 +231,7 @@
   --pop-bubble: radial-gradient(circle at 32% 26%, #ffffff 0%, #eaf9ff 40%, #c2e9fb 70%, #8fd2f0 100%);
   --pop-rim: #ffffff; /* 泡泡高光描边（绝对白，只做线条，不承载文字） */
   --pop-ink: #1f5f7a; /* 泡泡里的英文：深青墨 */
-  --pop-shard: #bfe8f7; /* 破裂碎片 */
+  --pop-shard: #ffffff; /* 破裂碎片：白水滴（浅蓝水面上比淡蓝可见） */
   --pop-wob: #c9d4d8; /* 戳错时的灰瘪色 */
 
   /* —— 试点游戏关（2026-12-13，首例 l16）：打地鼠 / 接果子 / 找一找 ——

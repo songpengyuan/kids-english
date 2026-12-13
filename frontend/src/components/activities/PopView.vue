@@ -186,6 +186,7 @@ onBeforeUnmount(() => {
           <span v-else class="ph">{{ opt.emoji }}</span>
         </span>
         <span class="en">{{ opt.en }}</span>
+        <span class="ring" aria-hidden="true"></span>
         <span class="shards" aria-hidden="true">
           <i v-for="n in 8" :key="n"></i>
         </span>
@@ -410,6 +411,9 @@ onBeforeUnmount(() => {
 /* 戳错：瘪一下变灰再恢复（不消失、不揭示答案） */
 .bubble.wob {
   animation: bub-wob 0.5s ease;
+  /* 行内 animationDelay 是给"浮动"用的负值（-0.7s/-1.4s…），换到戳破/瘪一下
+   * 的动画上会让它一上来就播完 —— 必须归零，否则四颗里有几颗是"瞬间消失" */
+  animation-delay: 0s !important;
   filter: saturate(0.25) brightness(0.94);
 }
 @keyframes bub-wob {
@@ -430,6 +434,7 @@ onBeforeUnmount(() => {
 /* 戳对：胀一下再炸开 */
 .bubble.popped {
   animation: bub-pop 0.42s ease-out forwards;
+  animation-delay: 0s !important;
   pointer-events: none;
 }
 @keyframes bub-pop {
@@ -443,6 +448,29 @@ onBeforeUnmount(() => {
   }
   100% {
     transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* 破裂水环：白色细环向外扩一圆再消失，给"啵"一下一个明确的边界 */
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  opacity: 0;
+  pointer-events: none;
+}
+.bubble.popped .ring {
+  animation: ring-out 0.46s ease-out forwards;
+}
+@keyframes ring-out {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.75);
     opacity: 0;
   }
 }
@@ -461,10 +489,13 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14%;
-  height: 14%;
+  width: 11%;
+  height: 11%;
   border-radius: 50%;
+  /* 白水滴 + 淡蓝投影：原来的 #bfe8f7 在浅蓝水面上等于隐形，
+   * 孩子只看到泡泡变大消失，感觉不到"炸开" */
   background: var(--pop-shard);
+  box-shadow: 0 0 0 1px rgba(120, 195, 225, 0.55), 0 2px 4px rgba(60, 140, 180, 0.35);
   transform: translate(-50%, -50%);
 }
 .bubble.popped .shards i {
@@ -508,7 +539,7 @@ onBeforeUnmount(() => {
     opacity: 1;
   }
   100% {
-    transform: translate(calc(-50% + var(--dx) * 90px), calc(-50% + var(--dy) * 90px)) scale(0.35);
+    transform: translate(calc(-50% + var(--dx) * 108px), calc(-50% + var(--dy) * 108px)) scale(0.25);
     opacity: 0;
   }
 }
