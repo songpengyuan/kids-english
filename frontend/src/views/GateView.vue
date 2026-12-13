@@ -17,6 +17,34 @@ import { useContentStore } from "../stores/content";
 import { useProgressStore } from "../stores/progress";
 import PageShell from "../components/ui/PageShell.vue";
 
+/**
+ * 背景星场：用黄金比例散点，均匀又不规则（等距网格会被一眼看出「一排排」）。
+ * 只在模块初始化算一次，不进响应式；数值范围刻意避开正中的口令卡区域
+ * （卡片 max-width:340px 居中），星星只做四周点缀，不干扰输入。
+ */
+const GOLDEN = 0.6180339887;
+const gateStars = Array.from({ length: 46 }, (_, i) => {
+  const x = ((i * GOLDEN + 0.11) % 1) * 100;
+  const y = ((i * 0.7548776662 + 0.07) % 1) * 100;
+  return {
+    x: `${x.toFixed(2)}%`,
+    y: `${y.toFixed(2)}%`,
+    size: `${(1.4 + ((i * 5) % 4) * 0.55).toFixed(2)}px`,
+    delay: `${((i * 7) % 11) * 0.42}s`,
+    dur: `${(3.4 + ((i * 3) % 5) * 0.8).toFixed(1)}s`,
+  };
+});
+
+/**
+ * 流星：三条，起点偏左上、斜向右下划过，间隔错开（9s / 15s / 23s），
+ * 保证屏幕上大多数时间是安静的星空，偶尔一颗划过——连成串就成下雨了。
+ */
+const gateMeteors = [
+  { top: "6%", left: "8%", len: "132px", dist: 300, dur: "9s", delay: "1.5s" },
+  { top: "2%", left: "46%", len: "96px", dist: 240, dur: "15s", delay: "6s" },
+  { top: "14%", left: "68%", len: "168px", dist: 380, dur: "23s", delay: "12s" },
+];
+
 const router = useRouter();
 const gate = useGateStore();
 const auth = useAuthStore();
@@ -87,7 +115,30 @@ async function submit() {
       <!-- 背景单独铺一层 fixed 层：门禁页必须整屏一块深空底。
            直接画在 .gate 上会被 #app 的 max-width(1180) 和 .view 的左右 padding
            裁成一条窄带，两侧/四周露出 App 主题的米色底（桌面最明显） -->
-      <div class="gate-bg" aria-hidden="true"></div>
+      <div class="gate-bg" aria-hidden="true">
+        <span class="gb-nebula n1"></span>
+        <span class="gb-nebula n2"></span>
+        <span
+          v-for="(st, i) in gateStars"
+          :key="'gs' + i"
+          class="gb-star"
+          :style="{ left: st.x, top: st.y, '--sz': st.size, '--d': st.delay, '--dur': st.dur }"
+        ></span>
+        <span
+          v-for="(mt, i) in gateMeteors"
+          :key="'gm' + i"
+          class="gb-meteor"
+          :style="{
+            top: mt.top,
+            left: mt.left,
+            '--len': mt.len,
+            '--dx': mt.dist * 0.883 + 'px',
+            '--dy': mt.dist * 0.469 + 'px',
+            '--dur': mt.dur,
+            '--d': mt.delay,
+          }"
+        ></span>
+      </div>
       <div class="gate__inner">
       <!-- 品牌区（与落地页顶栏一致：巨嘴鸟 mark + 中性站名，不出现孩子真名） -->
       <div class="gate__brand">
@@ -191,6 +242,74 @@ async function submit() {
     radial-gradient(ellipse 70% 55% at 85% -10%, rgba(139, 92, 246, 0.22), transparent 70%),
     radial-gradient(ellipse 60% 50% at 8% 0%, rgba(45, 212, 191, 0.16), transparent 70%),
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 52%, var(--night) 100%);
+}
+/* 星云：两团极慢漂移的柔光，给纯渐变加一点"厚度"，避免大面积死平 */
+.gb-nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.5;
+  animation: gb-drift 34s ease-in-out infinite alternate;
+}
+.gb-nebula.n1 {
+  top: -14%;
+  left: -8%;
+  width: 62vmax;
+  height: 44vmax;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.24), transparent 68%);
+}
+.gb-nebula.n2 {
+  right: -12%;
+  bottom: -18%;
+  width: 54vmax;
+  height: 40vmax;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.26), transparent 70%);
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+@keyframes gb-drift {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 3% 4%; scale: 1.08; }
+}
+/* 星点：一颗一颗闪烁，周期/相位都错开，不做整片同步呼吸 */
+.gb-star {
+  position: absolute;
+  width: var(--sz, 2px);
+  height: var(--sz, 2px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 6px rgba(210, 232, 255, 0.85);
+  opacity: 0.25;
+  animation: gb-twinkle var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes gb-twinkle {
+  0%, 100% { opacity: 0.16; scale: 0.85; }
+  45% { opacity: 0.95; scale: 1.15; }
+  60% { opacity: 0.55; }
+}
+/* 流星：头部（渐变亮端）朝运动方向，尾迹拖在身后；
+   三条的起点/时长/延迟各不相同，避免同时出现像"下雨" */
+.gb-meteor {
+  position: absolute;
+  width: var(--len, 130px);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(219, 240, 255, 0.9));
+  box-shadow: 0 0 10px rgba(180, 220, 255, 0.55);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) rotate(28deg);
+  transform-origin: 100% 50%;
+  animation: gb-shoot var(--dur, 12s) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes gb-shoot {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(28deg); }
+  6% { opacity: 0; }
+  9% { opacity: 1; }
+  20% { opacity: 0.9; }
+  24% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(28deg); }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(28deg); }
 }
 .gate__inner {
   position: relative;
@@ -336,5 +455,15 @@ async function submit() {
 .gate__beian:hover {
   color: var(--night-ink-soft);
   text-decoration: underline;
+}
+/* 尊重系统「减少动态效果」：星点/流星/星云全部定格，只留静态星空 */
+@media (prefers-reduced-motion: reduce) {
+  .gb-nebula,
+  .gb-star,
+  .gb-meteor {
+    animation: none;
+  }
+  .gb-star { opacity: 0.6; }
+  .gb-meteor { opacity: 0; }
 }
 </style>
