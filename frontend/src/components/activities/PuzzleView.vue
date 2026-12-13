@@ -2,9 +2,12 @@
 /**
  * 拼图拼一拼（puzzle）—— 游戏关②：建造系玩法。
  *
- * 玩法：这一课童谣的封面被切成 6 块扣在相框上。听到一个词，就把托盘里
- * **发亮的那一块**拖到相框里**发亮的那一格** —— 咔哒吸住、读一遍词、图多露一块。
- * 六块拼完，整幅图出现，撒花。
+ * 玩法（2026-12-10 改版）：**一只动物一题**。听到哪个词，就把那只动物的词图
+ * （透明底拼贴贴纸）切成 2×2 的四块，一块块拖回底板；四块到位先停在完整图上
+ * 让孩子看一眼（showcase），再换下一只。一局 6 只动物、24 块。
+ *
+ * 为什么不再用"整张绘本封面切 6 块"：封面是一整幅插画，词和块对不上 ——
+ * 听到 penguin，手上那块可能只是天空；拼完孩子也不知道自己拼的是什么。
  *
  * 为什么是"拖"而不是"点"：孩子一周里已经点了太多下（学单词/听音选图/翻牌/连一连
  * 全是点选），换一种**手部动作**才是真正的新鲜感 —— 这是这批游戏关的设计前提。
@@ -16,12 +19,11 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Puzzle, Volume2 } from "@lucide/vue";
-import { asset, revAsset } from "../../data/lessons";
 import type { Lesson, Word } from "../../data/lessons";
 import { speak } from "../../services/speech";
 import { celebrate, sfxMatch, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
-import { usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
+import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
 import SpeakWave from "../ui/SpeakWave.vue";
 import StageHead from "./StageHead.vue";
 
@@ -30,61 +32,71 @@ const emit = defineEmits(["done", "progress", "total"]);
 
 const progress = useProgressStore();
 
-/** 拼图底图 = 本课歌谣封面（lessonReadyForChest 之外由 activityKeys 保证：song.pending 的课不出这一关） */
-const cover = computed(() => revAsset(asset(`/lessons/${props.lesson.id}/song.jpg`)));
-
 const speaking = ref(false);
 const dragCell = ref<number | null>(null);
 const dragPos = ref({ x: 0, y: 0 });
 const overSlot = ref<number | null>(null);
+/** 拼完一只的展示时长：够孩子看清自己拼出了什么，又不至于等得发困 */
+const SHOWCASE_MS = 1200;
+let showcaseTimer: ReturnType<typeof setTimeout> | null = null;
 
-const session = usePuzzleSession(
-  () => props.words,
-  {
-    onPlace: (p) => {
-      sfxMatch();
-      progress.recordWord(p.word.lessonId, p.word.id, { correct: 1 });
-      void speak(p.word.en, { lessonId: p.word.lessonId, wordId: p.word.id });
-    },
-    onMiss: () => {
-      sfxWrong();
-    },
-    onComplete: () => {
-      celebrate();
-      emit("done", session.stars.value);
-    },
-  }
-);
+const session = usePuzzleSession(() => props.words, {
+  onPlace: (p) => {
+    sfxMatch();
+    progress.recordWord(p.word.lessonId, p.word.id, { correct: 1 });
+  },
+  onMiss: () => {
+    sfxWrong();
+  },
+  onRound: () => {
+    // 拼完一只：停在完整图上 1.2s（showcase），够孩子看清再换下一只
+    celebrationTick();
+  },
+  onComplete: () => {
+    celebrate();
+    emit("done", session.stars.value);
+  },
+});
 
-const { layout, placed, total, doneCount, targetCell, stars, percent, place } = session;
+function celebrationTick() {
+  if (showcaseTimer) clearTimeout(showcaseTimer);
+  showcaseTimer = setTimeout(() => {
+    showcaseTimer = null;
+    session.next();
+  }, SHOWCASE_MS);
+}
 
-watch(total, () => emit("total", total.value), { immediate: true });
+const { layout, placed, total, targetCell, stars, percent, roundIndex, roundCount, currentWord, showcase } = session;
+
+watch(total, () => emit("total", roundCount.value), { immediate: true });
 watch(percent, (p) => emit("progress", p), { immediate: true });
 
-/** 当前要拼的词（发亮那一块的词）—— 顶部读它 */
-const targetPiece = computed<PuzzlePiece | null>(
-  () => layout.value.pieces.find((p) => p.cell === targetCell.value) ?? null
-);
+/** 当前要拼的词（展示态 = 刚拼完的那只） */
+const word = currentWord;
 
-/** 头部进度：已拼 / 总数 */
-const progressText = computed(() => `${doneCount.value} / ${total.value}`);
+/** 头部进度：第几只 / 共几只 */
+const progressText = computed(() => {
+  const n = Math.min(roundIndex.value + 1, Math.max(1, roundCount.value));
+  return `${n} / ${roundCount.value}`;
+});
 
-/** 某一格的图块样式：把整张封面按 grid 切开取对应区（sprite 方式，零额外素材） */
+/** 某一格的图块样式：把这只动物的词图按 2×2 切开取对应区（sprite 方式，零额外素材） */
 function cellStyle(cell: number) {
   const { cols, rows } = layout.value;
+  const img = word.value?.image;
   const col = cell % cols;
   const row = Math.floor(cell / cols);
   const x = cols > 1 ? (col / (cols - 1)) * 100 : 0;
   const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
   return {
-    backgroundImage: cover.value ? `url(${cover.value})` : "none",
+    backgroundImage: img ? `url(${img})` : "none",
     backgroundSize: `${cols * 100}% ${rows * 100}%`,
     backgroundPosition: `${x}% ${y}%`,
   };
 }
 
 async function playTarget() {
-  const w = targetPiece.value?.word;
+  const w = word.value;
   if (!w) return;
   speaking.value = true;
   try {
@@ -93,6 +105,9 @@ async function playTarget() {
     speaking.value = false;
   }
 }
+
+/* 换题自动读一遍这个词（不用孩子先找喇叭）；首题 immediate */
+watch(roundIndex, () => void playTarget(), { immediate: true });
 
 /* ---------- 拖拽（参照 OrderView 的 window 捕获阶段跟踪） ----------
  * 不用 setPointerCapture：触摸指针的捕获在部分环境不可靠，手指拖出块后收不到 up，
@@ -134,6 +149,7 @@ function endGrab() {
 }
 
 function onDown(e: PointerEvent, piece: PuzzlePiece) {
+  if (showcase.value) return;
   if (placed.value.has(piece.cell)) return;
   if (grabPointerId !== null) return; // 已有手指按着：多指/手掌误触不算新手势
   grabPointerId = e.pointerId ?? 0;
@@ -179,11 +195,12 @@ function onCancel(e: PointerEvent) {
 }
 
 function attemptPlace(cell: number, dropAt: number = cell) {
-  place(cell, dropAt);
+  session.place(cell, dropAt);
 }
 
 onBeforeUnmount(() => {
   endGrab();
+  if (showcaseTimer) clearTimeout(showcaseTimer);
 });
 </script>
 
@@ -197,45 +214,47 @@ onBeforeUnmount(() => {
         <SpeakWave v-if="speaking" size="sm" />
       </button>
       <div class="pz-word">
-        <span class="pz-emoji">{{ targetPiece?.word.emoji }}</span>
-        <span class="pz-en">{{ targetPiece?.word.en }}</span>
-        <span class="pz-zh">{{ targetPiece?.word.zh }}</span>
+        <span class="pz-en">{{ word?.en }}</span>
+        <span class="pz-zh">{{ word?.zh }}</span>
       </div>
       <span class="pz-stars" :aria-label="`${stars} 星`">{{ "⭐".repeat(stars) }}</span>
     </div>
 
-    <!-- 相框：拼图底板。空格是"洞"，落位后显示对应图块 -->
+    <!-- 底板 + 托盘同尺寸上下叠：托盘里每块 = 底板上的一格 -->
     <div class="pz-stage view-body">
-      <div class="pz-board" :style="{ gridTemplateColumns: `repeat(${layout.cols}, 1fr)` }">
-        <div
-          v-for="cell in total"
-          :key="cell - 1"
-          class="pz-slot"
-          :class="{
-            filled: placed.has(cell - 1),
-            target: cell - 1 === targetCell,
-            hot: overSlot === cell - 1 && cell - 1 === targetCell
-          }"
-          :data-cell="cell - 1"
-          :style="placed.has(cell - 1) ? cellStyle(cell - 1) : undefined"
-        ></div>
-      </div>
-    </div>
+      <div class="pz-play">
+        <div class="pz-board" :class="{ solved: Boolean(showcase) }">
+          <div
+            v-for="cell in PUZZLE_CELLS"
+            :key="cell - 1"
+            class="pz-slot"
+            :class="{
+              filled: placed.has(cell - 1),
+              target: cell - 1 === targetCell,
+              hot: overSlot === cell - 1 && cell - 1 === targetCell
+            }"
+            :data-cell="cell - 1"
+            :style="placed.has(cell - 1) || showcase ? cellStyle(cell - 1) : undefined"
+          ></div>
+          <p v-if="showcase" class="pz-done">
+            <span class="pz-done-emoji">{{ showcase.emoji }}</span> {{ showcase.en }} 拼好啦！
+          </p>
+        </div>
 
-    <!-- 托盘：洗过牌，避免"从左往右依次拖"白拿。
-         不用"按列等分宽度"的网格 —— 横屏下每块会被拉成 260×195，两行就把屏幕顶爆；
-         改成定高缩略块 + 换行：高度只跟一个 --pz-piece-h 走，竖屏自然 3 个一行、横屏 6 个一行。 -->
-    <div class="pz-tray">
-      <button
-        v-for="p in layout.pieces"
-        :key="p.word.id"
-        class="pz-piece"
-        :class="{ isNext: p.cell === targetCell, gone: placed.has(p.cell) }"
-        :style="cellStyle(p.cell)"
-        :aria-label="p.word.en"
-        :data-haptic="p.cell === targetCell ? true : undefined"
-        @pointerdown="onDown($event, p)"
-      ></button>
+        <!-- 托盘：四块洗过牌，避免"从左往右依次拖"白拿 -->
+        <div class="pz-tray" :class="{ hidden: Boolean(showcase) }">
+          <button
+            v-for="p in layout.rounds[roundIndex]?.pieces ?? []"
+            :key="`${roundIndex}-${p.cell}`"
+            class="pz-piece"
+            :class="{ isNext: p.cell === targetCell, gone: placed.has(p.cell) }"
+            :style="cellStyle(p.cell)"
+            :aria-label="p.word.en"
+            :data-haptic="p.cell === targetCell ? true : undefined"
+            @pointerdown="onDown($event, p)"
+          ></button>
+        </div>
+      </div>
     </div>
 
     <!-- 拖动中的跟手影子（跟随手指，略高于指腹，不被手指挡住） -->
@@ -251,6 +270,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .puzzle {
   align-items: center;
+  /* 底板和托盘共用同一个边长：托盘里每一块 = 底板上一格的尺寸，
+   * 孩子拿起一块就知道"正好放进那个格子"。竖屏放不下时按高度折半收。 */
+  --pz-size: max(150px, min(calc(100vw - 40px), calc((100vh - 300px) / 2), 320px));
 }
 .pz-head {
   margin-bottom: var(--gap-s);
@@ -263,7 +285,7 @@ onBeforeUnmount(() => {
   gap: var(--gap-m);
   width: 100%;
   flex: none;
-  color: var(--pz-ink);
+  color: var(--ink);
 }
 .pz-say {
   width: clamp(44px, min(9vh, 9vw), 72px);
@@ -289,10 +311,6 @@ onBeforeUnmount(() => {
   align-items: baseline;
   gap: var(--gap-s);
 }
-.pz-emoji {
-  font-size: clamp(22px, min(4.4vh, 4vw), 38px);
-  line-height: 1;
-}
 .pz-en {
   font-weight: var(--fw-strong);
   font-size: clamp(17px, min(3.2vh, 2.8vw), 30px);
@@ -308,30 +326,46 @@ onBeforeUnmount(() => {
   letter-spacing: 1px;
 }
 
-/* —— 相框底板 ——
- * 舞台占满剩余高度，板子铺满舞台：封面图按 3×2 切开铺进格子，
- * 高度跟着屏幕走（竖屏板子偏方、横屏偏宽），不做等比锁定 ——
- * 锁定比例在"一屏不滚动"的约束下必然和可用高度打架，宁可让卡通封面轻微拉伸。 */
+/* —— 底板 ——
+ * 词图是 1:1 的透明贴纸，所以底板也做成正方形：竖屏按宽度撑满，
+ * 横屏高度不够时按高度收（见文件末尾的矮屏/横屏覆盖），保证四块不被拉变形。 */
 .pz-stage {
-  /* flex-basis 0 + min-height 0：底板只能吃"剩下的高度"，永远挤不掉托盘。
-   * 用 flex:1（basis auto）时，横屏短高度下底板的 100% 高度会参与内容尺寸计算，
-   * 整列撑出屏幕、托盘被顶到可视区外（布局走查 2026-12-09 实测溢出 193px）。 */
+  /* flex-basis 0 + min-height 0：底板只能吃"剩下的高度"，永远挤不掉托盘。 */
   flex: 1 1 0;
   min-height: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 14px);
+  position: relative;
   overflow: hidden;
 }
+.pz-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.6vh, 16px);
+  max-height: 100%;
+}
 .pz-board {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  position: relative;
+  width: var(--pz-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  max-height: 100%;
   display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   gap: 3px;
   padding: 6px;
   border-radius: var(--radius);
   background: var(--pz-board);
   box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.12);
+  transition: box-shadow 0.25s;
+}
+.pz-board.solved {
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.12), 0 0 0 4px var(--star-gold);
 }
 .pz-slot {
   border-radius: var(--radius-s);
@@ -374,28 +408,62 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 拼完这一只的提示条：压在底板下缘，不挡图 */
+.pz-done {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--pz-board);
+  color: var(--pz-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+  animation: pz-done-in 0.28s ease-out both;
+}
+.pz-done-emoji {
+  font-size: 1.15em;
+}
+@keyframes pz-done-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 /* —— 托盘 ——
- * 定高缩略块：高度只有 --pz-piece-h 一个自由度，宽按 4:3 推出来。
- * 这样托盘总高 ≤ 2 行 × --pz-piece-h（含换行间距），横屏短高度也不会把底板挤没；
- * 一行放得下几个由宽度决定（竖屏 3 个、横屏 6 个），顺序不变、不重排已拼走的块。 */
+ * 和底板同尺寸的 2×2：每块 = 底板一格大，拖起来"刚好填满"。
+ * 展示态整条淡出，别抢"拼好了"的注意力。 */
 .pz-tray {
-  --pz-piece-h: clamp(44px, 11vh, 92px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  width: 100%;
+  width: var(--pz-size);
+  max-width: 100%;
   flex: none;
   padding: 6px;
   border-radius: var(--radius-s);
   background: var(--card-bg);
   box-shadow: var(--shadow-soft);
+  transition: opacity 0.2s;
+}
+.pz-tray.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 .pz-piece {
-  height: var(--pz-piece-h);
-  width: calc(var(--pz-piece-h) * 4 / 3);
-  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
   border-radius: 8px;
   background-color: var(--pz-hole);
   background-repeat: no-repeat;
@@ -430,7 +498,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 50;
   width: clamp(56px, 16vmin, 110px);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(1.12);
   border-radius: 8px;
   background-repeat: no-repeat;
@@ -439,10 +507,41 @@ onBeforeUnmount(() => {
   opacity: 0.94;
 }
 
+/* 矮屏横屏：底板上限是高度，按高度收方，否则正方形会被 max-height 压扁 */
+@media (max-height: 480px) {
+  /* 矮屏：底板和托盘并肩一行，都按高度收方 */
+  .pz-play {
+    flex-direction: row;
+    gap: 14px;
+    height: 100%;
+  }
+  .pz-board,
+  .pz-tray {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+  }
+}
+/* iPad 横屏（高度超过 480 但依旧矮于宽度）：同样并肩按高度收 */
+@media (min-width: 768px) and (orientation: landscape) {
+  .pz-play {
+    flex-direction: row;
+    gap: 18px;
+    height: 100%;
+  }
+  .pz-board,
+  .pz-tray {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pz-piece.isNext,
   .pz-slot.target,
-  .pz-slot.filled {
+  .pz-slot.filled,
+  .pz-done {
     animation: none;
   }
 }

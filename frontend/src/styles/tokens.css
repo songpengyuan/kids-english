@@ -429,6 +429,12 @@
   --ink-faint: #7f7a70;
   --line: #39415a;
 
+  /* 拼图底板：暗色下不保留米色纸感，改深蓝灰，词图透明底直接落在洞上 */
+  --pz-board: #2b3348;
+  --pz-hole: #222a3d;
+  --pz-slot: #7a6a44; /* 目标格子的虚线（暗底下要压暗，否则刺眼） */
+  --pz-ink: #efe7d6;
+
   /* 品牌色（水蓝）：亮度约 -20%，饱和度约 -25%；--green 为历史别名 */
   --green: var(--brand);
   --green-dark: var(--brand-dark);

@@ -15,7 +15,7 @@
 | `song.tracks[]` + `group` | 一课多轨音视频：学童谣/磨耳朵按轨切换；`track.group` 把轨道分给对应词群 | 单轨 = 顶层 `song.audio/video/lyrics` | 轨道须有 title + audio/video 至少其一；group 须在 wordGroups 登记；文件真实存在 |
 | `word.color`（十六进制） | 词卡显示**小色点**替代大图（WordCard），连一连色圆的取色来源（MatchView.hexById） | 无 color = 正常显示词图 | 色值格式 `#rgb/#rrggbb` |
 | `song.pending: true` | 素材未到（新课刚录数据、歌还没来）：唱童谣页显示「这首歌还在准备中，先去别的小游戏吧」且不给星，磨耳朵首页不列该课（避免点进去是空播放器） | 缺省 = 正常要求 `song.audio/video` 至少其一 | pending 时跳过「第一轨缺 audio/video」与文件存在性检查；其余课时字段照常校验 |
-| `song.pending: true`（另一处影响） | **「拼一拼 puzzle」需要本课封面 `song.jpg` 作底图**：`pending` 的课不出这一关（`activityKeys` 末尾按 `song?.pending !== true` 判定）；其余课只要有歌就有封面 | 有歌 = 出拼图关 | 见上（pending 课跳过） |
+| `song.pending: true`（另一处影响） | **「拼一拼 puzzle」历史上靠本课封面 `song.jpg` 作底图**，`pending` 的课因此不出这一关（`activityKeys` 末尾按 `song?.pending !== true` 判定）。2026-12 改版后拼图改拼**词图**、不再依赖封面，这条 gating 只是没动（l15 仍不出） | 有歌 = 出拼图关 | 见上（pending 课跳过） |
 | `games[]`（`["whack","catch","spot"]` 的子集） | 追加「动作类游戏关」：`whack` 打地鼠 / `catch` 接果子 / `spot` 找一找。三者都复用 `useQuizSession`（出题、错题加赛、星级同一套），只换「答案怎么出现 + 动作反馈」；都**不设倒计时与失败**，答错只瘪一下/晃一下，不消失、不揭示答案；`lessonGameKeys()` 做白名单清洗 + 去重 + 固定顺序（whack→catch→spot），`activityKeys` 里排在 spinner 之后、puzzle 之前 | 缺省 = 不出这三关（老课仍只有 pop/puzzle 两个游戏关） | 必须是数组；键必须在白名单；不得重复；开启时词表 ≥4（四选一要有干扰项） |
 | `spinner: true` | 追加「转盘 spinner」收尾玩法：点按钮转盘旋转，顶部指针停到本课某词后**不自动朗读**，先让孩子点麦克风自己发音；完成一次录音后才进入下一词，一轮遍历全词表后结算；**不判对错**，每词记 `seen`，录音计一次今日开口尝试；喇叭仅作自愿示范 | 缺省/`false` = 不启用转盘 | 必须为布尔；开启时词表非空 |
 
@@ -36,7 +36,7 @@
 | catch 接果子（**游戏关，bonus**，`games` 含 `catch`） | `words[]`（≥4） | —（`useQuizSession` 出题；4 条 `LANES`，x=15/38/62/82%，周期 8.0/8.6/7.6/9.0s 均匀错开） | 听音点中往下掉的那一张卡：点中胀一下飞进篮子，点错左右晃一下继续掉（不消失）；**没有"漏接"概念**，果子落到底从顶上再下来 |
 | spot 找一找（**游戏关，bonus**，`games` 含 `spot`） | `words[]`（≥4，最多取 9 张候选） | `SCENE_MAX = 9`：候选从 4 扩到 9 张（`session.pick` 只比 id，候选集大小由组件决定），比听音选图更接近「在书页里找动物」；找到后其余卡片 dim 到 0.4，仍是同屏全图 | 听音在藏宝图里找出那张卡：找到亮起 + 金圈，点错卡片晃一下；横屏（≤480px 高）改 5 列 2 行 |
 | pop 戳泡泡（**游戏关，bonus**） | `words[]` | —（出题/错题加赛/星级复用 `useQuizSession`，只换视觉与动作：答案是池塘里的泡泡，戳对炸开、戳错瘪一下不消失） | 听音 4 选 1，**答对 820ms 自动进下一题**（无「继续」按钮）；位置是 4 个固定泡泡位按题号轮换，不随机 |
-| puzzle 拼一拼（**游戏关，bonus**） | `words[]`（取前 6 个）+ 本课 `song.jpg` | `PUZZLE_MAX_PIECES = 6`（3×2）；≤3 词时列数跟着词数走；只洗牌托盘顺序，**格子序 = 课内词序** | 听词把发亮那块拖到发亮那格：点一下也能放（手抖兜底）；**拖到空白处只弹回不算错**，拖进错格子才算一次错（0 错 3 星 / ≤2 错 2 星，与连一连同口径）；拼完撒花 |
+| puzzle 拼一拼（**游戏关，bonus**） | `words[]` 里**有词图 `image` 的前 6 个**（一只动物一题，不再用封面底图） | `PUZZLE_WORD_COUNT = 6`、`PUZZLE_GRID = 2`（每题 2×2 四块）；四块洗牌进托盘，**格子序固定 0→1→2→3（左上→右上→左下→右下）**；末块落位进 `showcase` 停 1.2s 展示完整动物，再 `next()` 换下一只 | 听词拼这只动物：点发亮那块、或拖进发亮那格（点一下也能放，手抖兜底）；**拖到空白处只弹回不算错**，拖进错格子才算一次错（0 错 3 星 / ≤2 错 2 星，与连一连同口径）；**不给完整图提示**（只留喇叭 + 英文 + 中文）；最后一只撒花结算 |
 
 > **游戏关（bonus）口径（2026-12-09，2026-11 补 `whack`/`catch`/`spot`）**：`pop` / `puzzle` / `whack` / `catch` / `spot` 只**增加可玩内容**，不进「全部通关」与宝箱解锁
 > （`isBonusActivity` 过滤，`lessonReadyForChest` / `isCompleted` 都不看它们）。原因：若计入，所有老课会从
@@ -54,7 +54,7 @@
 | l12 公交车轮子 | `spinner: true`（转盘复习）+ phrases（解锁 order 拼句子 + talk 亲子对话） |
 | l13 晚安，大猩猩 | `spinner: true`（转盘复习）+ phrases ×9（解锁 order 拼句子 + talk 亲子对话） |
 | l14 亲爱的动物园 | `spinner: true`（转盘复习）+ phrases ×8（解锁 order 拼句子 + talk 亲子对话） |
-| l15 袋鼠也有妈妈吗 | `song.pending`（歌声未到，唱童谣页显示准备中）+ `spinner: true` + phrases ×24（11 种动物一问一答 + 结尾「动物妈妈爱宝宝」，解锁 order 拼句子 + talk 亲子对话）；**因为没有封面，不出 puzzle 关卡** |
+| l15 袋鼠也有妈妈吗 | `song.pending`（歌声未到，唱童谣页显示准备中）+ `spinner: true` + phrases ×24（11 种动物一问一答 + 结尾「动物妈妈爱宝宝」，解锁 order 拼句子 + talk 亲子对话）；**`pending` 的课仍不出 puzzle 关卡**（历史 gating，拼图改版后已不依赖封面） |
 | l16 从头到脚 | `spinner: true`（转盘复习，12 词）+ `games: ["whack","catch","spot"]`（动作类游戏三关试点，14 关）+ phrases ×24（12 组「Can you … like a X? / I am a X. I can …」一问一答，每词各命中自己那组，解锁 order 拼句子 + talk 亲子对话） |
 
 > 全部课都带 `pop`（选项 2）；除 l15 外都带 `puzzle`（收尾）。这两关由 `activityKeys` 自动追加，无需课时数据。

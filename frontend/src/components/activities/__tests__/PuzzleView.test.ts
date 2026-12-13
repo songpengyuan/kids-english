@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 /**
- * 拼一拼 PuzzleView（2026-12-09 游戏关）行为回归。
+ * 拼一拼 PuzzleView 行为回归（2026-12-10 改版：一只动物一题、2×2 四块）。
  *
  * 测的是"拖"这套动手反馈的兜底，不是再测一遍落位算法（那个在 usePuzzleSession 里）：
- *  1. 底板格数 = 托盘块数 = 6，只有一格发光、只有一块发光（目标可预期）；
+ *  1. 底板 4 格 = 托盘 4 块，只有一格发光、只有一块发光；题面读当前这只动物；
  *  2. 点一下发亮的块也能放进去（5 岁手抖的兜底，不强迫拖）；
- *  3. 拖进错格子才算错：图不推进、星从 3 掉到 2；拖到空白处不算错（这里用"点"路径验证不误伤）；
- *  4. 六块拼完 → emit done，0 次错 = 3 星。
+ *  3. 拖进错格子才算错：图不推进、星从 3 掉到 2；拖到空白处不算错；
+ *  4. 四块落位 → 停 1.2s 展示完整动物（showcase），随后自动换下一只；
+ *  5. 六只动物拼完 → emit done（0 错 = 3 星）并撒花。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
@@ -24,6 +25,7 @@ vi.mock("../../../stores/progress", () => ({
 import { speak } from "../../../services/speech";
 import { celebrate } from "../../../services/effects";
 import PuzzleView from "../PuzzleView.vue";
+import { PUZZLE_WORD_COUNT } from "../../../composables/usePuzzleSession";
 import type { Lesson, Word } from "../../../data/lessons";
 
 function makeWords(n: number): Word[] {
@@ -73,43 +75,51 @@ async function tapNext(w: ReturnType<typeof mount>) {
   return p;
 }
 
+/** 拼完当前这只（四块）并推进展示态，进入下一只 */
+async function finishRound(w: ReturnType<typeof mount>) {
+  for (let i = 0; i < 4; i++) await tapNext(w);
+  vi.advanceTimersByTime(1300);
+  await w.vm.$nextTick();
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers();
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   // 测试里 stub 过 elementFromPoint，别漏到下一个用例
   delete (document as unknown as { elementFromPoint?: unknown }).elementFromPoint;
 });
 
 describe("PuzzleView 拼一拼", () => {
-  it("底板 6 格 + 托盘 6 块，只有一格/一块发光，进度从 0 开始", () => {
+  it("底板 4 格 + 托盘 4 块，只有一格/一块发光，进度从 1 / 6 开始", () => {
     const w = mountPuzzle();
-    expect(w.findAll(".pz-slot")).toHaveLength(6);
-    expect(w.findAll(".pz-piece")).toHaveLength(6);
+    expect(w.findAll(".pz-slot")).toHaveLength(4);
+    expect(w.findAll(".pz-piece")).toHaveLength(4);
     expect(w.findAll(".pz-slot.target")).toHaveLength(1);
     expect(w.findAll(".pz-piece.isNext")).toHaveLength(1);
-    expect(w.find(".pz-head").text()).toContain("0 / 6");
-    // 题面读的是"发亮那一块"的词
+    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+    // 题面读的就是当前这只动物（不再是封面/无关整图）
     const en = nextPiece(w).attributes("aria-label");
     expect(w.find(".pz-en").text()).toBe(en);
   });
 
-  it("点一下发亮的块就能落位（不必拖）：格子被填上、读这个词、进度 +1", async () => {
+  it("点一下发亮的块就能落位（不必拖）：格子被填上、读这个词", async () => {
     const w = mountPuzzle();
     const en = nextPiece(w).attributes("aria-label")!;
     await tapNext(w);
 
-    const slots = w.findAll(".pz-slot");
-    expect(slots[0].classes()).toContain("filled");
-    expect(w.find(".pz-head").text()).toContain("1 / 6");
+    expect(w.findAll(".pz-slot.filled")).toHaveLength(1);
+    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
     expect(speak).toHaveBeenCalledWith(en, expect.objectContaining({ lessonId: "l-test" }));
   });
 
   it("拖进错的格子 = 一次错：图不推进、星从 3 掉到 2", async () => {
     const w = mountPuzzle();
-    // 让 elementFromPoint 指到第 5 格（当前目标是第 0 格）
-    const wrongSlot = w.findAll(".pz-slot")[4];
+    // 让 elementFromPoint 指到第 3 格（当前目标是第 0 格）
+    const wrongSlot = w.findAll(".pz-slot")[2];
     (document as unknown as { elementFromPoint: () => Element }).elementFromPoint = () => wrongSlot.element;
 
     const p = nextPiece(w);
@@ -121,7 +131,7 @@ describe("PuzzleView 拼一拼", () => {
     firePointer(window as unknown as Element, "pointerup", 60, 60);
     await w.vm.$nextTick();
 
-    expect(w.find(".pz-head").text()).toContain("0 / 6");
+    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-stars").text()).toBe("⭐⭐");
   });
@@ -140,11 +150,30 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.find(".pz-stars").text()).toBe("⭐⭐⭐");
   });
 
-  it("六块拼完 → emit done（3 星）并撒花", async () => {
+  it("四块拼完停在完整图上（不给下一块），1.2s 后自动换下一只", async () => {
     const w = mountPuzzle();
-    for (let i = 0; i < 6; i++) await tapNext(w);
+    for (let i = 0; i < 4; i++) await tapNext(w);
 
-    expect(w.findAll(".pz-slot.filled")).toHaveLength(6);
+    // 展示态：四格都填上、托盘淡出、没有下一块可点
+    expect(w.findAll(".pz-slot.filled")).toHaveLength(4);
+    expect(w.find(".pz-tray").classes()).toContain("hidden");
+    expect(w.findAll(".pz-piece.isNext")).toHaveLength(0);
+    expect(w.find(".pz-done").exists()).toBe(true);
+    expect(w.find(".pz-head").text()).toContain(`1 / ${PUZZLE_WORD_COUNT}`);
+
+    vi.advanceTimersByTime(1300);
+    await w.vm.$nextTick();
+
+    // 换到第 2 只：板子清空、托盘回来
+    expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
+    expect(w.find(".pz-tray").classes()).not.toContain("hidden");
+    expect(w.find(".pz-head").text()).toContain(`2 / ${PUZZLE_WORD_COUNT}`);
+  });
+
+  it("六只动物拼完 → emit done（3 星）并撒花", async () => {
+    const w = mountPuzzle();
+    for (let i = 0; i < PUZZLE_WORD_COUNT; i++) await finishRound(w);
+
     const done = w.emitted("done");
     expect(done).toBeTruthy();
     expect(done![0][0]).toBe(3);
