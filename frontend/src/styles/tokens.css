@@ -258,6 +258,22 @@
   --spot-ground: radial-gradient(120% 88% at 50% 100%, #f6e7c4 0%, #efd9a9 60%, #e4c98d 100%);
   --spot-card: linear-gradient(180deg, #fffdf6, #fdf3dd);
   --spot-ink: #5a4620;
+  /* 听音选图 / 翻牌记忆（2026-12-13 第二批游戏化）：答对时撒的纸叶。
+     场景是固定浅面插画，两套主题都用同一个暖叶色（暗色下也要在米色空地上看得见）。 */
+  --leaf-warm: #d98a3f;
+  --leaf-cool: #6fae4f;
+  /* 这两关的卡片也是"固定浅面道具"（贴在林间空地上的纸卡），
+     不能用 --card-bg / --ink —— 暗色主题下会变成深蓝卡、浅字，整块像洞。
+     与 --whack-card / --spot-card 同一处理方式。 */
+  --game-card-line: #e6d5b2;
+  --quiz-card: linear-gradient(180deg, #fffdf6 0%, #fdf3dd 100%);
+  --quiz-label: #f6e8cb;
+  --quiz-pic: #fffdf6;
+  --quiz-ink: #4a3c28;
+  --quiz-bad: #fdecea;
+  --memory-card: linear-gradient(180deg, #fffdf8 0%, #fbf0da 100%);
+  --memory-ink: #3f4a22;
+  --memory-ok: #eaf7dd;
 
   /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
    * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */

@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, computed, ref, watch } from "vue";
+/**
+ * 听音选图（quiz）—— 2026-12-13 第二批游戏化：从「奶油页面里一张卡片」
+ * 改成整屏林间空地，四张动物卡钉在空地上，乐乐鸟站在木牌旁等喂。
+ *
+ * 逻辑层没动（useQuizSession 出题/错题加赛/星级），换的是舞台与节奏：
+ *  - 场景由 GameScene 统一铺（底图 + HUD + 提示木牌），页面顶栏让位；
+ *  - 答对：图卡飞进鸟嘴（原「喂乐乐鸟」保留）→ 卡片弹起撒落叶 → 自动进下一题，
+ *    不再要求孩子再点一次 "Next!"（与戳泡泡同节奏，5 岁孩子少一次决策）；
+ *  - 答错：卡片抖一下、不发红消失，仍读他点的那张（错误不惩罚）。
+ */
+import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
@@ -7,14 +17,13 @@ import { useQuizSession } from "../../composables/useQuizSession";
 import { useMascot } from "../../composables/useMascot";
 import { useFlyToEl } from "../../composables/useFlyToEl";
 import type { Word } from "../../data/lessons";
-import { Headphones, Volume2 } from "@lucide/vue";
+import { Volume2 } from "@lucide/vue";
 import SpeakWave from "../ui/SpeakWave.vue";
-import LessonFooter from "./LessonFooter.vue";
-import StageHead from "./StageHead.vue";
 import QuizFeedBird from "./QuizFeedBird.vue";
+import GameScene from "./GameScene.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 const mascot = useMascot();
@@ -30,6 +39,17 @@ const flyEl = ref<HTMLElement | null>(null);
 const flyOne = useFlyToEl(flyEl);
 let moodTimer: number | null = null;
 let pressedEl: HTMLElement | null = null;
+
+/** 组件卸载后不再推进（定时器统一登记，卸载时清掉） */
+let disposed = false;
+const timers = new Set<number>();
+function later(fn: () => void, ms: number) {
+  const t = window.setTimeout(() => {
+    timers.delete(t);
+    if (!disposed) fn();
+  }, ms);
+  timers.add(t);
+}
 
 function birdCenter(): { x: number; y: number } | null {
   const el = bird.value?.root;
@@ -63,8 +83,10 @@ const session = useQuizSession<Word>(() => props.words, {
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 图卡飞入鸟嘴 → 鸟嚼 → 播单词音 → "太棒了"（串行不互相打断）
     await feedBird(w);
-    await speak(w.en, { lessonId: w.lessonId, wordId: w.id });
+    void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
     mascot.cheerEn();
+    // 喂完再留一拍让孩子看清"卡片弹起 + 落叶"，然后自动下一题
+    later(advance, 950);
   },
   onWrong: async (picked) => {
     sfxWrong();
@@ -79,20 +101,21 @@ const session = useQuizSession<Word>(() => props.words, {
   },
   onExplore: (w) => {
     sfxTap();
-    speak(w.en, { lessonId: w.lessonId, wordId: w.id });
+    void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
     progress.recordWord(w.lessonId, w.id, { seen: 1 });
   },
 });
 
-const { q, total, picked, wrongPicks, locked, stars, pick, next: gotoNext, cleanup, inCatchUp } = session;
+const { q, total, wrongPicks, locked, pick, cleanup, inCatchUp, idx } = session;
 
-/** 题目总数上报 → 顶栏显示"x/y"（孩子知道一共要做几题） */
+/** 题目总数上报 → HUD 种子数（孩子知道一共要做几题） */
 watch(total, () => emit("total", total.value), { immediate: true });
 
-const selectedKey = ref<string | null>(null);
-
-/** 头部行进度文本：与其它玩法的 StageHead 同构（左「N / M」右玩法标签） */
-const progressText = computed(() => `${Math.min(session.idx.value + 1, total.value)} / ${total.value}`);
+/** 收尾当前题并进下一题；最后一题则结算 */
+function advance() {
+  const r = session.next();
+  if (r.done) emit("done", r.stars);
+}
 
 /** 顶部大喇叭正在发音：朗读期间显示声波动效（样式参考宝藏详情页） */
 const speaking = ref(false);
@@ -110,7 +133,7 @@ async function playTarget() {
 }
 
 function replay() {
-  playTarget();
+  void playTarget();
 }
 
 function onPick(e: Event, opt: Word) {
@@ -122,26 +145,21 @@ function onPick(e: Event, opt: Word) {
   pick(opt);
 }
 
-function onFooterButton() {
-  if (!locked.value) return;
-  selectedKey.value = null;
-  const r = gotoNext();
-  if (r.done) emit("done", r.stars);
-}
-
 watch(
-  () => session.idx.value,
+  () => idx.value,
   () => {
-    selectedKey.value = null;
     birdMood.value = "idle"; // 新题：鸟回到待喂
     const t = q.value?.target;
     if (!t) return;
-    setTimeout(playTarget, 350);
+    later(() => void playTarget(), 350);
   },
   { immediate: true }
 );
 
 onBeforeUnmount(() => {
+  disposed = true;
+  timers.forEach((t) => clearTimeout(t));
+  timers.clear();
   speaking.value = false;
   cleanup();
   if (moodTimer !== null) clearTimeout(moodTimer);
@@ -149,17 +167,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="quiz view">
-    <StageHead class="quiz-head" :text="progressText" tag="听音选图" :icon="Headphones" />
-    <div class="feeder-row">
-      <button class="big-speaker anim-float" @click="replay" aria-label="再听一遍" title="再听一遍">
+  <GameScene
+    class="quiz"
+    label="听音选图"
+    :done="idx"
+    :total="total"
+    scene="/games/quiz/clearing.webp"
+    :hint="inCatchUp ? '刚才卡住的词，再来挑战一次！' : '听一听，点正确的图片'"
+    @home="emit('home')"
+  >
+    <template #bar>
+      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
         <Volume2 class="k-ico" />
         <SpeakWave v-if="speaking" size="lg" />
       </button>
       <!-- 喂乐乐鸟：答对的图卡飞进鸟嘴（2026-11-15 杠杆③ 皮肤首例） -->
       <QuizFeedBird ref="bird" :mood="birdMood" />
-    </div>
-    <p class="tip">{{ inCatchUp ? "刚才卡住的词，再来挑战一次！" : "听一听，点正确的图片" }}</p>
+    </template>
 
     <!-- 飞行食物：所点图卡的迷你克隆，抛物线飞进鸟嘴（useFlyToEl 驱动） -->
     <div v-if="flyWord" ref="flyEl" class="fly-food" aria-hidden="true">
@@ -167,7 +191,7 @@ onBeforeUnmount(() => {
       <span v-else>{{ flyWord.emoji }}</span>
     </div>
 
-    <div class="options view-body">
+    <div v-if="q" class="options">
       <div
         v-for="opt in q.options"
         :key="opt.id"
@@ -179,6 +203,8 @@ onBeforeUnmount(() => {
         }"
         @click="onPick($event, opt)"
       >
+        <!-- 手作感：卡顶一小条和纸胶带，四张卡按位置轻微旋转 -->
+        <span class="tape" aria-hidden="true"></span>
         <div class="pic">
           <!-- 颜色词（l11 听音选图等）：统一显示颜色圆圈，不用 emoji/图片
                （2026-10-26：颜色词的 emoji 有的是水果🍊不是圆，孩子易误解成"看图选水果"） -->
@@ -194,37 +220,187 @@ onBeforeUnmount(() => {
           <span v-else class="ph">{{ opt.emoji }}</span>
         </div>
         <div class="w">{{ opt.en }}</div>
+        <!-- 答对：六片纸叶从卡片里撒出来（只做庆祝，不提示答案） -->
+        <span class="spark" aria-hidden="true">
+          <i v-for="n in 6" :key="n"></i>
+        </span>
       </div>
     </div>
-
-    <LessonFooter
-      v-if="locked"
-      :feedback="null"
-      button-text="Next!"
-      :show-arrow="true"
-      @button="onFooterButton"
-    />
-  </div>
+  </GameScene>
 </template>
 
 <style scoped>
-.quiz {
+/* 舞台铺满：四张卡占住整块空地，横屏一排四张。
+   宽高都按"两行 4:5 纸卡"反推，避免手机竖屏把卡拉成两条窄长板。 */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.6vh, 20px);
+  width: 100%;
+  max-width: min(100%, 900px, calc((100dvh - 270px) * 0.8));
+}
+.opt {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  background: var(--quiz-card);
+  box-shadow: var(--shadow-hard);
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  border: 5px solid transparent;
+  transition: border-color 0.2s, transform 0.14s;
+  min-height: 0;
+  min-width: 0;
+  /* 手作纸卡：四张各歪一点点，像孩子贴在桌上的卡片 */
+  transform: rotate(-0.8deg);
 }
-.quiz-head {
-  margin-bottom: var(--gap-s);
+.opt:nth-child(2n) {
+  transform: rotate(0.7deg);
 }
-/* 喂鸟行：喇叭 + 乐乐鸟并排（鸟答对吃图、答错垂头） */
-.feeder-row {
+.opt:nth-child(3n) {
+  transform: rotate(0.3deg);
+}
+.tape {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: clamp(44px, 34%, 96px);
+  height: 14px;
+  translate: -50% 0;
+  rotate: -2deg;
+  border-radius: 2px;
+  background: rgba(255, 244, 214, 0.72);
+  box-shadow: 0 1px 2px rgba(120, 92, 50, 0.22);
+  pointer-events: none;
+}
+.pic {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-m);
-  flex: none;
+  /* 图片解码完成前的暖底占位：否则首帧是深色空卡，弱网真机上孩子看到"图片时有时无" */
+  background: var(--quiz-pic);
+  border-radius: var(--radius-s);
+  padding: clamp(4px, 1vh, 10px);
 }
+.pic img {
+  max-width: 88%;
+  max-height: 88%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* 颜色词选项：色圆（与 WordCard/连一一连一致，颜色即"图片"） */
+.quiz-color-dot {
+  width: clamp(44px, 22cqmin, 96px);
+  height: clamp(44px, 22cqmin, 96px);
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+.pic .ph {
+  font-size: var(--fs-emoji-xl);
+  line-height: 1;
+}
+.w {
+  flex: none;
+  width: 100%;
+  text-align: center;
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.5px;
+  font-size: clamp(14px, min(2.6vh, 2vw), 24px);
+  color: var(--quiz-ink);
+  background: var(--quiz-label);
+  padding: clamp(3px, 0.8vh, 7px) 4px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 答对：卡片弹起、绿边亮一下（不再变整块绿底，保持纸卡质感） */
+.opt.right {
+  border-color: var(--ok);
+  animation: ocard-lift 0.45s ease-out;
+  box-shadow:
+    0 0 0 3px rgba(88, 204, 2, 0.28),
+    var(--shadow-hard);
+}
+.opt.right .w,
+.opt.wrong .w {
+  background: transparent;
+}
+/* 答错：抖一下、淡淡发红，不消失（错误不惩罚，也不靠排除法白拿答案） */
+.opt.wrong {
+  border-color: var(--red);
+  background: var(--quiz-bad);
+  animation: shake-x 0.45s ease;
+  opacity: 0.82;
+}
+@keyframes ocard-lift {
+  0% {
+    transform: rotate(-0.8deg) translateY(0) scale(1);
+  }
+  35% {
+    transform: rotate(0deg) translateY(-10px) scale(1.04);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0) scale(1);
+  }
+}
+
+/* 落叶：答对瞬间从卡片下沿撒出，0.7s 后消失 */
+.spark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.opt.right .spark {
+  opacity: 1;
+}
+.spark i {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px 10px 2px 10px;
+  background: var(--leaf-warm);
+  box-shadow: 0 1px 2px rgba(120, 80, 30, 0.3);
+  transform: translate(-50%, -50%);
+}
+.opt.right .spark i {
+  animation: leaf-out 0.72s ease-out forwards;
+}
+.spark i:nth-child(1) { --dx: -1; --dy: -0.9; }
+.spark i:nth-child(2) { --dx: 0.2; --dy: -1.2; }
+.spark i:nth-child(3) { --dx: 1; --dy: -0.8; }
+.spark i:nth-child(4) { --dx: -0.8; --dy: 0.5; }
+.spark i:nth-child(5) { --dx: 0.9; --dy: 0.6; }
+.spark i:nth-child(6) { --dx: 0; --dy: 0.9; }
+@keyframes leaf-out {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx) * 92px), calc(-50% + var(--dy) * 92px)) rotate(220deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* 飞行食物（喂鸟）：屏幕坐标，层级压在所有场景元素之上 */
 .fly-food {
   position: fixed;
-  z-index: 45;
+  z-index: 30;
   width: 56px;
   height: 56px;
   left: -9999px; /* 首帧藏在屏外，flyOne 接管后再上屏 */
@@ -247,12 +423,13 @@ onBeforeUnmount(() => {
   justify-content: center;
   filter: drop-shadow(var(--shadow-chip));
 }
+
 .big-speaker {
-  width: clamp(64px, min(15vh, 12vw), 120px);
-  height: clamp(64px, min(15vh, 12vw), 120px);
+  width: clamp(56px, min(13vh, 11vw), 104px);
+  height: clamp(56px, min(13vh, 11vw), 104px);
   flex: none;
   border-radius: 50%;
-  font-size: clamp(28px, min(7vh, 5.5vw), 56px);
+  font-size: clamp(26px, min(6vh, 5vw), 48px);
   background: var(--blue);
   color: var(--on-tone);
   box-shadow: 0 var(--press) 0 var(--blue-dark);
@@ -265,116 +442,38 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--press) - 1px));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
-.tip {
-  margin: 0;
-  font-weight: var(--fw-mid);
-  color: var(--ink-soft);
-  font-size: var(--fs-small);
-  flex: none;
-  text-align: center;
-}
 
-.options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: minmax(0, 1fr);
-  gap: var(--gap-m);
-}
-.opt {
-  border-radius: var(--radius);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-hard);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  overflow: hidden;
-  border: 5px solid transparent;
-  transition: border-color 0.2s, transform 0.12s;
-  min-height: 0;
-  min-width: 0;
-}
-.pic {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 图片解码完成前的暖底占位：否则首帧是深色空卡，弱网真机上孩子看到"图片时有时无" */
-  background: var(--media-bg);
-  border-radius: var(--radius-s);
-}
-.pic img {
-  width: 78%;
-  height: 78%;
-  object-fit: contain;
-  pointer-events: none;
-}
-/* 颜色词选项：色圆（与 WordCard/连一一连一致，颜色即"图片"） */
-.quiz-color-dot {
-  width: clamp(44px, 11vh, 84px);
-  height: clamp(44px, 11vh, 84px);
-  border-radius: 50%;
-  border: 3px solid var(--line);
-  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.15);
-  pointer-events: none;
-}
-.pic .ph {
-  font-size: var(--fs-emoji-xl);
-  line-height: 1;
-}
-.w {
-  flex: none;
-  width: 100%;
-  text-align: center;
-  font-weight: var(--fw-strong);
-  letter-spacing: 0.5px;
-  font-size: clamp(13px, min(2.6vh, 2vw), 22px);
-  color: var(--ink);
-  background: var(--tint-cream);
-  padding: clamp(2px, 0.8vh, 6px) 4px;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.opt.selected {
-  border-color: var(--blue);
-  background: rgba(28, 176, 246, 0.08);
-}
-.opt.right {
-  border-color: var(--ok);
-  background: var(--state-ok-bg);
-}
-.opt.wrong {
-  border-color: var(--red);
-  background: var(--state-bad-bg);
-  animation: shake-x 0.45s ease;
-}
-.opt.right .w,
-.opt.wrong .w,
-.opt.selected .w {
-  background: transparent;
-}
-
+/* 手机横屏（≤480px 高）：四张卡一排，竖向空间全给卡片 */
 @media (max-height: 480px) {
   .options {
     grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: minmax(0, 1fr);
     gap: var(--gap-s);
+    /* 四张一排后高度成为约束：按视口高度反推网格宽度，
+       否则 4:5 卡会顶出底边、词条被裁掉（844×390 实测） */
+    max-width: min(100%, calc((100dvh - 165px) * 2.95));
   }
   .big-speaker {
     width: 52px;
     height: 52px;
     font-size: 24px;
   }
-  .tip {
-    display: none;
-  }
   .w {
     font-size: 12px;
-    padding: 1px 2px;
+    padding: 2px 2px;
+  }
+  .tape {
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt,
+  .opt:nth-child(2n),
+  .opt:nth-child(3n) {
+    transform: none;
+  }
+  .spark {
+    display: none;
   }
 }
 </style>
