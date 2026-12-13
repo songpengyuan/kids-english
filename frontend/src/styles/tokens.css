@@ -244,6 +244,7 @@
   --whack-label: #f4ffe2; /* 地鼠名签底：浅草白 */
   --whack-sign: #f6e4bf; /* 精修后的小木牌底色（代替旧白胶囊） */
   --whack-sign-edge: #b8894c; /* 木牌边框 + 钉子 */
+  --whack-card: linear-gradient(180deg, #fffdf6 0%, #fdf3dd 100%); /* 动物背卡：奶油纸，和 spot 的卡片同一质感 */
   --catch-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 58%, #a8d4f2 100%);
   --catch-cloud: #ffffff;
   --catch-card: linear-gradient(180deg, #ffffff, #eef8ff);

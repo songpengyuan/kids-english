@@ -205,15 +205,17 @@ onBeforeUnmount(() => {
             @click="onHole(n - 1)"
           >
             <span class="mole-body">
-              <img
-                v-if="!imgFail[wordAt(n - 1)!.id] && wordAt(n - 1)!.image"
-                loading="lazy"
-                decoding="async"
-                :src="wordAt(n - 1)!.image || undefined"
-                :alt="wordAt(n - 1)!.en"
-                @error="imgFail[wordAt(n - 1)!.id] = true"
-              />
-              <span v-else class="mole-emoji">{{ wordAt(n - 1)!.emoji }}</span>
+              <span class="mole-card">
+                <img
+                  v-if="!imgFail[wordAt(n - 1)!.id] && wordAt(n - 1)!.image"
+                  loading="lazy"
+                  decoding="async"
+                  :src="wordAt(n - 1)!.image || undefined"
+                  :alt="wordAt(n - 1)!.en"
+                  @error="imgFail[wordAt(n - 1)!.id] = true"
+                />
+                <span v-else class="mole-emoji">{{ wordAt(n - 1)!.emoji }}</span>
+              </span>
             </span>
             <span class="mole-en">{{ wordAt(n - 1)!.en }}</span>
           </button>
@@ -401,6 +403,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
+  isolation: isolate;
   animation: mole-rise 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes mole-rise {
@@ -413,16 +416,35 @@ onBeforeUnmount(() => {
     opacity: 1;
   }
 }
-.mole-body img {
-  /* 高度跟洞走：桌面宽屏洞穴大，动物也放大到 18vh；手机上仍是 ~90-116px */
+/* 背卡：每只动物贴在一张奶油纸卡上（和 spot 的卡片同一质感）。
+   草地纹理太花，灰调动物（海豹/驴/大象）直接躺在草上会糊；垫张卡，
+   一眼就能分出"这是四只里的一只"。卡片恰好包住动物，随动物一起从洞里冒出来。 */
+.mole-card {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7%;
+  border-radius: 22%;
+  background: var(--whack-card);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.1),
+    0 7px 12px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+}
+.mole-card img {
+  /* 尺寸跟洞走：手机 ~90px，桌面 ~150px；卡片再往外扩 7% 留白 */
   height: auto;
-  max-height: min(calc(100% - 26px), 18vh);
+  max-height: min(calc(100% - 12px), 76cqmin);
   width: auto;
-  max-width: 104%;
+  max-width: 76cqmin;
   aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.24));
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.16));
 }
 .mole-emoji {
   font-size: clamp(30px, min(7vh, 12vw), 56px);
