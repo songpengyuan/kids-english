@@ -514,11 +514,13 @@ onBeforeUnmount(() => {
     flex-direction: row;
     gap: 14px;
     height: 100%;
+    max-height: 340px;
   }
   .pz-board,
   .pz-tray {
     width: auto;
     height: 100%;
+    max-height: 100%;
     aspect-ratio: 1;
   }
 }
@@ -528,11 +530,14 @@ onBeforeUnmount(() => {
     flex-direction: row;
     gap: 18px;
     height: 100%;
+    /* 桌面大窗口下光按高度收会撑到 550px+，把内容顶出屏幕：封顶 380 */
+    max-height: 380px;
   }
   .pz-board,
   .pz-tray {
     width: auto;
     height: 100%;
+    max-height: 100%;
     aspect-ratio: 1;
   }
 }
