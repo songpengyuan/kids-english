@@ -266,6 +266,20 @@ else
     fi
   fi
 
+  # ---------- 5.5) 公开页 SEO（口令门禁之前的页面）----------
+  # 站点是手写 HTML，没有模板兜底：加文章时漏掉 canonical / JSON-LD 不会有任何
+  # 报错，只会在三个月后表现为「这篇怎么搜不到」。sitemap 和 /posts/ 归档是
+  # 从文章里的结构化数据生成的，这里同时校验生成物没过期。
+  if [ -z "$FAILED_STEP" ]; then
+    step "公开页 SEO  ·  gen-seo --check + seo-audit"
+    if (cd "$FE" && node scripts/gen-seo.mjs --check && node scripts/seo-audit.mjs); then
+      ok "canonical / OG / JSON-LD / 内链 / sitemap / robots 齐全，产物未过期"
+    else
+      bad "SEO 检查未通过 —— 复现：cd frontend && pnpm seo"
+      fail "公开页 SEO"
+    fi
+  fi
+
   # ---------- 6) 生产构建 ----------
   BUILD_DIR="${CI_LOCAL_DIST:-}"
   if [ -z "$BUILD_DIR" ]; then

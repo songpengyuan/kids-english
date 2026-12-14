@@ -104,6 +104,15 @@ jobs:
           # 相对当前目录的写法在这里会匹配不到文件、git diff 恒返回 0，校验等于空转。
           git diff --exit-code -- backend/seed/lessons.json
 
+      # 公开页 SEO 检查（口令门禁之前的页面）：canonical / OG / JSON-LD / 内链 /
+      # sitemap / robots 齐全，且 sitemap.xml 与 /posts/ 归档没有落后于文章本身。
+      # 站点是手写 HTML，漏标签不会有任何报错，只会在几个月后表现为「搜不到」。
+      - name: SEO check (public pages)
+        run: |
+          cd frontend
+          node scripts/gen-seo.mjs --check
+          node scripts/seo-audit.mjs
+
       - name: Build
         # BASE_PATH=/：华为云把站点服务在 zelab.cn 根路径（/app/ 是 SPA 内路由），
         # rsync 上传的就是这份产物；Pages 旁路发同一份（CNAME 已删、不绑自定义域名，
