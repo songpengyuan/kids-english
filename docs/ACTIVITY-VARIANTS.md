@@ -38,7 +38,7 @@
 | pop 戳泡泡（**游戏关，bonus**） | `words[]` | —（出题/错题加赛/星级复用 `useQuizSession`，只换视觉与动作：答案是池塘里的泡泡，戳对炸开、戳错瘪一下不消失） | 听音 4 选 1，**答对 820ms 自动进下一题**（无「继续」按钮）；位置是 4 个固定泡泡位按题号轮换，不随机；整屏纸艺池塘底（`public/games/pop/pond.webp`）+ 顶上 HUD，泡泡区从 HUD 之下开始算坐标，另有 6 颗环境小气泡缓慢上浮（纯装饰、不可点） |
 | puzzle 拼一拼（**游戏关，bonus**） | `words[]` 里**有词图 `image` 的前 6 个**（一只动物一题，不再用封面底图） | `PUZZLE_WORD_COUNT = 6`、`PUZZLE_GRID = 2`（每题 2×2 四块）；四块洗牌进托盘，**格子序固定 0→1→2→3（左上→右上→左下→右下）**；末块落位进 `showcase` 停 1.2s 展示完整动物，再 `next()` 换下一只 | 听词拼这只动物：点发亮那块、或拖进发亮那格（点一下也能放，手抖兜底）；**拖到空白处只弹回不算错**，拖进错格子才算一次错（0 错 3 星 / ≤2 错 2 星，与连一连同口径）；**不给完整图提示**（只留喇叭 + 英文 + 中文）；最后一只撒花结算 |
 
-> **沉浸式玩法局口径（2026-12-13，2026-12-13 第二批补 quiz/memory）**：`whack`/`catch`/`spot`/`puzzle`/`pop`/`quiz`/`memory`
+> **沉浸式玩法局口径（2026-12-13，2026-12-14 第三批补 order）**：`whack`/`catch`/`spot`/`puzzle`/`pop`/`quiz`/`memory`/`order`
 > 进局即「整屏游戏世界」——玩法组件自身 `position:fixed; inset:0` 铺满屏幕（`LessonView` 用
 > `IMMERSIVE_STAGES` 判定，同时隐藏 `HeaderBar`），页面顶栏让位给场景内 HUD
 > （`components/activities/GameHud.vue`：回家圆钮 + 种子式进度 + 玩法木牌），回家走 `@home` →
@@ -50,8 +50,10 @@
 > 别在沉浸页里再塞页面级卡片/大标题。
 > **卡片配色**：场景是固定浅面插画，卡面/文字必须用固定浅色 token（`--quiz-card`/`--memory-card`/
 > `--spot-card` 这类），不能用 `--card-bg`/`--ink`——暗色主题下会变成深蓝卡、浅字，整块像洞。
-> **首批试点**：`quiz`（林间空地，答对自动进下一题，保留喂乐乐鸟）、`memory`（林地翻牌，配对盖章）。
-> 其余关（learn/song/speak/order/talk/spinner/match）按第二节的分档意见逐步推进。
+> **试点**：`quiz`（林间空地，答对自动进下一题，保留喂乐乐鸟）、`memory`（林地翻牌，配对盖章）、
+> `order`（纸艺桌面：句子纸摊在纸上、词图卡散在木纹桌面，答对后纸边泛绿 + Next）。
+> 其余关（learn/song/speak/talk/spinner/match）按第二节的分档意见逐步推进。
+> **口径提醒**：quiz/memory/order 都是全局重绘（老课也跟着变），不是课时级开关。
 
 > **游戏关（bonus）口径（2026-12-09，2026-11 补 `whack`/`catch`/`spot`）**：`pop` / `puzzle` / `whack` / `catch` / `spot` 只**增加可玩内容**，不进「全部通关」与宝箱解锁
 > （`isBonusActivity` 过滤，`lessonReadyForChest` / `isCompleted` 都不看它们）。原因：若计入，所有老课会从

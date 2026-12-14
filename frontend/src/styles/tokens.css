@@ -274,6 +274,14 @@
   --memory-card: linear-gradient(180deg, #fffdf8 0%, #fbf0da 100%);
   --memory-ink: #3f4a22;
   --memory-ok: #eaf7dd;
+  /* 拼句子（2026-12-14 第三批）：纸艺阅读角里的「句子纸」与地板上摊的词图卡，
+     同样是固定浅面道具，暗色主题下不跟随 --card-bg / --ink。 */
+  --order-paper: linear-gradient(180deg, #fffef7 0%, #fbf1dc 100%);
+  --order-ink: #4a3c28;
+  --order-line: #e8d7b6;
+  --order-slot: #f4e8ce;
+  --order-ok: #eaf7dd;
+  --order-card: linear-gradient(180deg, #fffef9 0%, #faf0d9 100%);
 
   /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
    * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */

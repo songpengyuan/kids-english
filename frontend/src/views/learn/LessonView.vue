@@ -220,6 +220,8 @@ const IMMERSIVE_STAGES: ReadonlySet<string> = new Set([
   // 第二批（2026-12-13）：听音选图 / 翻牌记忆，场景底走 GameScene
   "quiz",
   "memory",
+  // 第三批（2026-12-14）：拼句子，纸艺阅读角
+  "order",
 ]);
 const immersivePlay = ref(false);
 /** 玩法页（答题中）：顶部按钮用"关闭"（✕）而非返回箭头（多邻国式）。

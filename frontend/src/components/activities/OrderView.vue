@@ -5,11 +5,11 @@ import { useMascot } from "../../composables/useMascot";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import type { Lesson, Word } from "../../data/lessons";
 import { orderSentences } from "../../utils/orderSentences";
-import StageHead from "./StageHead.vue";
+import GameScene from "./GameScene.vue";
 
 const props = defineProps<{ lesson: Lesson }>();
 const mascot = useMascot();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 /**
  * 题目 = 看图填空（2026-11-05，参考孩子的 The Wheels on the Bus 安静书）：
@@ -256,79 +256,103 @@ function finishEmpty() {
 </script>
 
 <template>
-  <div class="order view">
-    <StageHead class="order-head" :right-text="`${idx + 1} / ${total}`">
-      <template #tip>
-        <span class="tip-ico">🧩</span>
-        点一下图卡，或把它拖进空槽
-      </template>
-    </StageHead>
-
-    <div v-if="cur" class="board view-body">
-      <button class="listen-btn" @click="playSentence" aria-label="Listen">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        <span>Listen</span>
+  <!-- 整屏纸艺阅读角（2026-12-14）：句子纸贴在软木板上，词图卡摊在地板上，
+       答对后空槽里长出图来、整句被念一遍，再按 Next 换下一句。 -->
+  <GameScene
+    class="order"
+    label="拼句子"
+    :done="idx"
+    :total="total"
+    scene="/games/order/desk.webp"
+    :hint="solved ? '听一听整句，再点 Next' : '点一下图卡，或把它拖进空槽'"
+    flush
+    @home="emit('home')"
+  >
+    <template #bar>
+      <button class="big-speaker anim-float" data-haptic aria-label="Listen" @click="playSentence">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <span class="bs-label">Listen</span>
       </button>
+    </template>
 
-      <!-- 句子：框架文字 + 中间一个图空槽（l12 安静书走 segments：句中嵌校车图、
-           拟声以彩色图形呈现——与实拍书页同构） -->
-      <div class="sentence">
-        <template v-if="cur.segments">
-          <template v-for="(seg, i) in cur.segments" :key="i">
-            <span v-if="seg.type === 'text'" class="frame">{{ seg.text }}</span>
-            <span
-              v-else-if="seg.type === 'pic' && seg.word.id === cur.target.id"
-              class="pic-slot"
-              :class="{ filled: solved, hot: dropHot && !solved }"
-            >
-              <template v-if="solved">
+    <div v-if="cur" class="board" :class="{ solved }">
+      <!-- 句子纸：两块和纸胶带钉在软木板上，答对后纸边泛绿、轻晃一下 -->
+      <div class="paper" :class="{ ok: solved }">
+        <span class="tape tape-l" aria-hidden="true"></span>
+        <span class="tape tape-r" aria-hidden="true"></span>
+
+        <div class="sentence">
+          <template v-if="cur.segments">
+            <template v-for="(seg, i) in cur.segments" :key="i">
+              <span v-if="seg.type === 'text'" class="frame">{{ seg.text }}</span>
+              <span
+                v-else-if="seg.type === 'pic' && seg.word.id === cur.target.id"
+                class="pic-slot"
+                :class="{ filled: solved, hot: dropHot && !solved }"
+              >
+                <template v-if="solved">
+                  <img :src="seg.word.image!" :alt="seg.word.en" />
+                  <span class="slot-word">{{ seg.word.en }}</span>
+                </template>
+              </span>
+              <span v-else-if="seg.type === 'pic'" class="pic-static">
                 <img :src="seg.word.image!" :alt="seg.word.en" />
-                <span class="slot-word">{{ seg.word.en }}</span>
+              </span>
+              <span v-else class="ono" :class="`ono-${seg.ono.tone}`">
+                <span class="ono-emoji">{{ seg.ono.emoji }}</span>
+                <span class="ono-text">{{ seg.ono.text }}</span>
+              </span>
+            </template>
+          </template>
+          <template v-else>
+            <span class="frame">{{ cur.before }}</span>
+            <span class="pic-slot" :class="{ filled: solved, hot: dropHot && !solved }">
+              <template v-if="solved">
+                <img :src="cur.target.image!" :alt="cur.target.en" />
+                <span class="slot-word">{{ cur.target.en }}</span>
               </template>
             </span>
-            <span v-else-if="seg.type === 'pic'" class="pic-static">
-              <img :src="seg.word.image!" :alt="seg.word.en" />
-            </span>
-            <span v-else class="ono" :class="`ono-${seg.ono.tone}`">
-              <span class="ono-emoji">{{ seg.ono.emoji }}</span>
-              <span class="ono-text">{{ seg.ono.text }}</span>
-            </span>
+            <span class="frame">{{ cur.after }}</span>
           </template>
-        </template>
-        <template v-else>
-          <span class="frame">{{ cur.before }}</span>
-          <span class="pic-slot" :class="{ filled: solved, hot: dropHot && !solved }">
-            <template v-if="solved">
-              <img :src="cur.target.image!" :alt="cur.target.en" />
-              <span class="slot-word">{{ cur.target.en }}</span>
-            </template>
-          </span>
-          <span class="frame">{{ cur.after }}</span>
-        </template>
+        </div>
+
+        <button
+          v-if="!solved"
+          class="answer-btn"
+          :disabled="lock"
+          data-haptic
+          aria-label="显示正确答案"
+          @click="revealAnswer"
+        >
+          看答案
+        </button>
       </div>
 
-      <button
-        v-if="!solved"
-        class="answer-btn"
-        :disabled="lock"
-        data-haptic
-        aria-label="显示正确答案"
-        @click="revealAnswer"
-      >
-        看答案
-      </button>
-
-      <!-- 底部词图卡：图 + 单词标签（混合卡），点击或拖到空槽都算作答 -->
+      <!-- 地板上的词图卡：图 + 单词（混合卡），点按或拖进空槽都算作答 -->
       <div v-if="!solved" class="bank">
         <button
-          v-for="o in options"
+          v-for="(o, i) in options"
           :key="o.id"
           class="pic-card"
-          :class="{ wrong: errKey === o.id }"
+          :class="[{ wrong: errKey === o.id }, `tilt-${i % 3}`]"
           data-haptic
           @pointerdown="onCardDown($event, o)"
           @click="onCardClick(o)"
         >
+          <span class="card-tape" aria-hidden="true"></span>
           <img :src="o.image!" :alt="o.en" />
           <span class="pic-word">{{ o.en }}</span>
         </button>
@@ -350,66 +374,143 @@ function finishEmpty() {
     </div>
 
     <!-- 本课没有可填空的图（词表没图）：直接放行，不白屏卡死 -->
-    <div v-else class="board view-body">
+    <div v-else class="board">
       <button class="next-btn" @click="finishEmpty" data-haptic>完成</button>
     </div>
-  </div>
+  </GameScene>
 </template>
 
 <style scoped>
-.order-head { margin-bottom: var(--gap-s); }
-.tip-ico { font-size: var(--fs-title); }
-
+/* 舞台铺满：句子纸居中偏上，词图卡在地板区一排 */
 .board {
+  position: relative;
   flex: 1;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--gap-l, 24px);
-  padding: var(--gap-s);
+  /* 上下分置：句子纸落在软木板上，词图卡散在地板区 —— 场景的分层才读得出来 */
+  justify-content: space-evenly;
+  gap: clamp(10px, 2.4vh, 26px);
+  /* 底部多留白：整组略微上移，句子纸的胶带正好压在软木板撕边上（"钉在板上"） */
+  padding: clamp(6px, 1.4vh, 16px) max(12px, env(safe-area-inset-right))
+    clamp(20px, 7vh, 64px) max(12px, env(safe-area-inset-left));
 }
 
-/* 句子条：框架文字大而居中，中间一个虚线方槽等图 */
+/* 答对后词图卡收走、只剩句子纸与 Next：改回居中，免得中间空出一大块 */
+.board.solved {
+  justify-content: center;
+}
+
+/* 顶部大喇叭：场景里的一枚木钮，比旧胶囊按钮更好按 */
+.big-speaker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--game-hud-face);
+  color: var(--order-ink);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  box-shadow: 0 4px 0 var(--game-hud-edge);
+  cursor: pointer;
+}
+.big-speaker:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--game-hud-edge);
+}
+.bs-label {
+  letter-spacing: 0.02em;
+}
+
+/* 句子纸：奶油纸 + 木边投影 + 两块胶带，像真的钉在软木板上 */
+.paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vh, 12px);
+  width: min(100%, 520px);
+  padding: clamp(16px, 3vh, 30px) clamp(18px, 4vw, 38px) clamp(12px, 2.2vh, 20px);
+  transform: rotate(-0.6deg);
+  background: var(--order-paper);
+  border: 2px solid var(--order-line);
+  border-radius: 6px;
+  box-shadow: 0 8px 0 rgba(122, 88, 46, 0.16), 0 16px 30px rgba(72, 50, 24, 0.14);
+  transition: box-shadow 0.25s, border-color 0.25s;
+}
+.paper.ok {
+  border-color: var(--leaf-cool);
+  box-shadow: 0 8px 0 rgba(111, 174, 79, 0.26), 0 16px 30px rgba(72, 50, 24, 0.14);
+  animation: paper-cheer 0.45s ease-out;
+}
+@keyframes paper-cheer {
+  0% { transform: rotate(-0.6deg) scale(1); }
+  40% { transform: rotate(-0.6deg) scale(1.02); }
+  100% { transform: rotate(-0.6deg) scale(1); }
+}
+.tape {
+  position: absolute;
+  top: -10px;
+  width: clamp(48px, 12vw, 74px);
+  height: clamp(18px, 4.4vw, 24px);
+  background: rgba(233, 205, 150, 0.85);
+  box-shadow: 0 1px 2px rgba(90, 64, 30, 0.18);
+}
+.tape-l { left: 8%; transform: rotate(-6deg); }
+.tape-r { right: 8%; transform: rotate(5deg); }
+
+/* 句子本体：框架文字大而居中，中间一个虚线方槽等图 */
 .sentence {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: clamp(6px, 1.2vw, 12px);
   max-width: 100%;
-  padding: var(--gap-m) var(--gap-l, 24px);
-  background: var(--card-bg);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
 }
 .frame {
-  font-size: var(--fs-title);
+  font-size: clamp(20px, 5.2vw, 38px);
   font-weight: var(--fw-mid);
-  color: var(--ink);
+  line-height: 1.15;
+  color: var(--order-ink);
 }
+
 .pic-slot {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  width: 84px;
-  height: 84px;
-  border: 3px dashed var(--ink-faint);
-  border-radius: var(--radius);
-  background: var(--card-bg);
-  transition: border-color 0.15s, background 0.15s;
+  width: clamp(64px, 18vw, 112px);
+  height: clamp(64px, 18vw, 112px);
+  border: 3px dashed var(--order-line);
+  border-radius: 8px;
+  background: var(--order-slot);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
 /* 拖动经过时的落点高亮：告诉孩子"松手就填这里" */
 .pic-slot.hot {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  border-color: var(--leaf-cool);
+  background: var(--order-ok);
+  transform: scale(1.06);
 }
 .pic-slot.filled {
   border-style: solid;
-  border-color: var(--ok);
-  background: var(--state-ok-bg);
+  border-color: var(--leaf-cool);
+  background: var(--order-ok);
+  animation: slot-grow 0.34s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes slot-grow {
+  0% { transform: scale(0.55); }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
 .pic-slot img {
   width: 100%;
@@ -419,10 +520,10 @@ function finishEmpty() {
   border-radius: var(--radius-s);
 }
 .slot-word {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
+  font-size: clamp(10px, 2.8vw, 16px);
+  font-weight: var(--fw-strong);
   line-height: 1;
-  color: var(--ink);
+  color: var(--order-ink);
 }
 
 /* 句中嵌图（校车）：与图卡同风格的小方图，恒定填充不参与填空 */
@@ -430,11 +531,11 @@ function finishEmpty() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--media-bg);
+  width: clamp(52px, 14vw, 88px);
+  height: clamp(52px, 14vw, 88px);
+  border: 2px solid var(--order-line);
+  border-radius: 6px;
+  background: rgba(255, 253, 246, 0.9);
   overflow: hidden;
 }
 .pic-static img {
@@ -443,48 +544,66 @@ function finishEmpty() {
   object-fit: contain;
 }
 
-/* 拟声图形段：彩色词 + 表情图形（对应安静书实拍页），不参与填空 */
+/* 拟声图形段：彩色词 + 表情图形，不参与填空 */
 .ono {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.ono-emoji { font-size: var(--fs-title); }
-.ono-text { font-size: var(--fs-title); font-weight: var(--fw-strong); }
+.ono-emoji { font-size: clamp(20px, 5vw, 38px); }
+.ono-text {
+  font-size: clamp(20px, 5vw, 38px);
+  font-weight: var(--fw-strong);
+}
 .ono-red { color: var(--red); }
 .ono-blue { color: var(--c-blue); }
 .ono-green { color: var(--c-green); }
 .ono-orange { color: var(--c-orange); }
 .ono-purple { color: var(--c-purple); }
 .ono-gold { color: var(--c-gold); }
-.ono-faint { color: var(--ink-soft); }
+.ono-faint { color: rgba(74, 60, 40, 0.6); }
 
-/* 底部词图卡（图 + 单词混合卡） */
+/* 地板上摊开的词图卡：三张一排，轻微歪斜 + 一条胶带 */
 .bank {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: clamp(10px, 3vw, 22px);
   justify-content: center;
   max-width: 100%;
 }
 .pic-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 112px;
-  height: 120px;
+  width: clamp(88px, 27vw, 156px);
+  height: clamp(96px, 29vw, 168px);
   padding: 6px 6px 4px;
-  background: var(--card-bg);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
+  background: var(--order-card);
+  border: 2px solid var(--order-line);
+  border-radius: 8px;
   cursor: pointer;
+  box-shadow: 0 5px 0 rgba(122, 88, 46, 0.16);
   /* 拖动判定需要 pointermove 不被浏览器拿去滚页面 */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.1s, border-color 0.1s;
+}
+.tilt-0 { transform: rotate(-2deg); }
+.tilt-1 { transform: rotate(1.5deg); }
+.tilt-2 { transform: rotate(-1deg); }
+.card-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 40%;
+  height: 14px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(233, 205, 150, 0.8);
+  box-shadow: 0 1px 2px rgba(90, 64, 30, 0.16);
 }
 .pic-card img {
   width: 100%;
@@ -495,10 +614,10 @@ function finishEmpty() {
   transition: transform 0.1s;
 }
 .pic-word {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
+  font-size: clamp(11px, 3.4vw, 17px);
+  font-weight: var(--fw-strong);
   line-height: 1.1;
-  color: var(--ink);
+  color: var(--order-ink);
   pointer-events: none;
   transition: transform 0.1s;
 }
@@ -511,7 +630,7 @@ function finishEmpty() {
 }
 .pic-card.wrong {
   border-color: var(--red);
-  background: var(--state-bad-bg);
+  background: var(--quiz-bad);
 }
 .pic-card.wrong img,
 .pic-card.wrong .pic-word {
@@ -520,20 +639,19 @@ function finishEmpty() {
 
 /* 拖动浮层：跟着手指，不拦截命中测试 */
 .drag-ghost {
-  /* --gh 由宽屏档放大，margin 恒取一半使浮层中心落在手指处 */
-  --gh: 88px;
+  --gh: 96px;
   position: fixed;
   z-index: 999;
   width: var(--gh);
   height: var(--gh);
   margin: calc(var(--gh) / -2) 0 0 calc(var(--gh) / -2);
   padding: 6px;
-  background: var(--card-bg);
-  border: 2px solid var(--brand);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-hard);
+  background: var(--game-hud-face);
+  border: 2px solid var(--leaf-cool);
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(72, 50, 24, 0.3);
   pointer-events: none;
-  opacity: 0.92;
+  opacity: 0.94;
 }
 .drag-ghost img {
   width: 100%;
@@ -546,120 +664,88 @@ function finishEmpty() {
   75% { transform: translateX(6px); }
 }
 
-.listen-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-weight: var(--fw-strong);
-  font-size: var(--fs-body);
-  cursor: pointer;
-}
-.listen-btn:active { transform: scale(0.95); }
-
 .answer-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 18px;
+  padding: 6px 16px;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--btn-plain-bg);
-  color: var(--ink-soft);
+  background: rgba(122, 88, 46, 0.1);
+  color: rgba(74, 60, 40, 0.72);
   font-weight: var(--fw-mid);
   font-size: var(--fs-small);
   cursor: pointer;
 }
 .answer-btn:active { transform: scale(0.95); }
 .answer-btn:disabled {
-  background: var(--btn-off-bg);
-  color: var(--btn-off-ink);
+  opacity: 0.5;
   cursor: default;
 }
 
 .next-btn {
   display: block;
   margin: 0 auto;
-  padding: 14px 40px;
+  padding: clamp(12px, 2vh, 18px) clamp(32px, 7vw, 56px);
   border: none;
   border-radius: 999px;
-  background: var(--brand);
-  color: var(--on-tone);
+  background: var(--leaf-cool);
+  color: rgba(255, 255, 255, 1);
   font-weight: var(--fw-strong);
-  font-size: var(--fs-body);
+  font-size: clamp(var(--fs-body), 2.4vh, 22px);
   cursor: pointer;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 35%, transparent);
+  box-shadow: 0 5px 0 rgba(72, 112, 44, 0.45);
 }
-.next-btn:active { transform: scale(0.95); }
+.next-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 rgba(72, 112, 44, 0.45);
+}
 
-/* 宽屏（iPad 竖/横屏、分屏、桌面）：拼句子元素随视口放大，不再是恒定小尺寸
- *  - 句子条放宽到 920px，框架文字/嵌图/空槽同步放大；词图卡放大到 ~170px，更好点按拖动
- *  - 尺寸用 min(vw,vh) 双侧约束：竖屏由宽度主导、矮横屏由高度主导，放大但不溢出
- *  - 只改「值」不改结构，符合 DESIGN_SYSTEM §11.4「改值用 600」；
- *    手机横屏（844×390 也 ≥600）由下方后置的 max-height:480px 档覆盖回原值 */
+/* 宽屏（iPad 竖/横屏、分屏、桌面）：句子纸与词图卡随视口放大，不再是小尺寸居中 */
 @media (min-width: 600px) {
-  .board { gap: clamp(20px, 2.4vmin, 34px); }
-  .sentence {
-    max-width: min(920px, 96%);
-    padding: clamp(14px, 2vmin, 26px) clamp(24px, 3vw, 44px);
-    gap: clamp(8px, 1.2vmin, 14px);
-  }
-  .frame, .ono-text { font-size: clamp(22px, min(3.4vh, 3vw), 38px); }
-  .ono-emoji { font-size: clamp(26px, min(4.2vh, 3.6vw), 44px); }
+  .paper { width: min(92%, 780px); }
+  /* 宽屏上句子按宽度长，不按高度缩：平板竖屏（768×1024）曾缩到 24px，纸大字小 */
+  .frame, .ono-text { font-size: clamp(24px, 4.4vw, 44px); }
+  .ono-emoji { font-size: clamp(28px, 4.8vw, 48px); }
   .pic-slot {
     width: clamp(92px, min(13vw, 12vh), 140px);
     height: clamp(92px, min(13vw, 12vh), 140px);
   }
-  .pic-slot .slot-word { font-size: clamp(12px, 1.6vh, 18px); }
   .pic-static {
     width: clamp(68px, min(9vw, 8vh), 100px);
     height: clamp(68px, min(9vw, 8vh), 100px);
   }
-  .bank { gap: clamp(14px, 2vmin, 22px); max-width: min(1000px, 96%); }
+  .bank { gap: clamp(16px, 2.4vmin, 26px); }
   .pic-card {
-    width: clamp(112px, min(15vw, 13vh), 170px);
-    height: clamp(120px, min(16vw, 14vh), 182px);
+    width: clamp(120px, min(16vw, 14vh), 178px);
+    height: clamp(132px, min(18vw, 16vh), 196px);
   }
-  .pic-word { font-size: clamp(12px, 1.5vh, 17px); }
-  .listen-btn {
-    padding: clamp(10px, 1.6vmin, 16px) clamp(20px, 2.6vw, 34px);
-    font-size: clamp(var(--fs-body), 2.2vh, 20px);
-  }
-  .answer-btn { padding: clamp(8px, 1.4vmin, 12px) clamp(18px, 2.2vw, 28px); }
-  .next-btn {
-    padding: clamp(14px, 2vmin, 20px) clamp(40px, 4vw, 64px);
-    font-size: clamp(var(--fs-body), 2.4vh, 22px);
-  }
-  /* 拖动浮层同步放大（--gh 变化时 margin 自动取一半保持手指居中） */
-  .drag-ghost { --gh: clamp(96px, 11vw, 128px); }
+  .pic-word { font-size: clamp(13px, 1.7vh, 18px); }
+  .big-speaker { height: 62px; }
+  .drag-ghost { --gh: clamp(104px, 11vw, 132px); }
 }
 
-/* 手机矮横屏（≤480px 高）：压缩纵向链条——槽与图卡缩小、间距收紧，
- * 头部 + Listen + 句子条 + 看答案 + 三张图卡要一屏装下
- * （layout-audit 实测 phone SE/14 横屏图卡被底边裁掉 40-48px）
- * 注：SE 横屏仍有 2px 的 #app 内部滚动，HEAD 旧版同样存在，与本轮混合卡无关 */
+/* 手机矮横屏（≤480px 高）：纵向链条压缩，句子纸 + 三张卡要一屏装下 */
 @media (max-height: 480px) {
-  .order-head { margin-bottom: var(--gap-xs); }
-  .board { gap: var(--gap-xs); padding: var(--gap-xs) var(--gap-s); }
-  .listen-btn { padding: 5px 12px; font-size: var(--fs-small); }
-  .sentence { padding: var(--gap-xs) var(--gap-m); }
-  .frame { font-size: var(--fs-body); }
-  .pic-slot { width: 60px; height: 60px; }
-  .pic-static { width: 56px; height: 56px; }
-  .ono-emoji { font-size: var(--fs-body); }
-  .ono-text { font-size: var(--fs-body); }
-  /* 混合卡带单词标签，矮横屏下压到 80×84 才能一屏装下
-     （88 时整列超视口 2px，词卡底部被 Home 条裁掉——2026-11-11 走查 #8） */
-  .pic-card { width: 80px; height: 84px; padding: 4px 4px 2px; gap: 0; }
+  .board {
+    gap: 8px;
+    justify-content: flex-start;
+    padding: 4px 12px 6px;
+  }
+  .paper { padding: 8px 16px 6px; gap: 4px; width: min(100%, 620px); }
+  .tape { top: -6px; height: 12px; width: 44px; }
+  .frame, .ono-text { font-size: 26px; }
+  .ono-emoji { font-size: 26px; }
+  .pic-slot { width: 54px; height: 54px; border-width: 2px; }
+  .slot-word { font-size: var(--fs-small); }
+  .pic-static { width: 46px; height: 46px; }
+  .answer-btn { padding: 3px 10px; font-size: var(--fs-small); }
+  .bank { gap: 10px; }
+  .pic-card { width: 96px; height: 104px; padding: 4px 4px 2px; gap: 0; }
   .pic-word { font-size: var(--fs-small); line-height: 1; }
-  .answer-btn { padding: 5px 12px; }
-  .next-btn { padding: 9px 28px; }
-  /* 覆盖上方 600 档的放大值，手机横屏空间紧 */
-  .bank { gap: 14px; max-width: 100%; }
-  .drag-ghost { --gh: 88px; }
+  .card-tape { top: -5px; height: 10px; }
+  .next-btn { padding: 8px 26px; font-size: var(--fs-body); }
+  .big-speaker { height: 44px; min-width: 44px; padding: 0 14px; font-size: var(--fs-small); }
+  .drag-ghost { --gh: 84px; }
 }
 </style>
