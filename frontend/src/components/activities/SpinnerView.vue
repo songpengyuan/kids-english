@@ -347,7 +347,7 @@ function playInvite() {
 </template>
 
 <style scoped>
-/* 嘉年华底：CSS 色带 + 木台感；不依赖整屏 fair.webp */
+/* 嘉年华底：奶油画布 + 两团柔光（取消高饱和竖条纹和木台，让圆盘成为唯一主角） */
 .spinner {
   position: relative;
   align-items: stretch;
@@ -355,30 +355,10 @@ function playInvite() {
   padding: 0;
   overflow: hidden;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 120, 120, 0.22) 0 18px,
-      rgba(255, 210, 90, 0.22) 18px 36px,
-      rgba(120, 190, 255, 0.2) 36px 54px,
-      rgba(160, 220, 140, 0.2) 54px 72px
-    ),
-    radial-gradient(90% 55% at 50% 0%, var(--spin-sky-a) 0%, transparent 58%),
-    linear-gradient(180deg, var(--spin-sky-b) 0%, var(--spin-sky-c) 38%, var(--spin-sky-d) 72%, var(--spin-sky-e) 100%);
-}
-.spinner::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 0;
-  height: min(22%, 140px);
-  border-radius: 24px 24px 0 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 40%),
-    var(--spin-stage);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2);
-  pointer-events: none;
-  z-index: 0;
+    radial-gradient(46% 40% at 14% 16%, color-mix(in srgb, var(--brand-bright) 36%, transparent) 0%, transparent 72%),
+    radial-gradient(40% 36% at 88% 22%, color-mix(in srgb, var(--orange) 24%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 60% at 50% 100%, color-mix(in srgb, var(--spin-sky-a) 70%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--spin-sky-b) 0%, var(--spin-sky-c) 50%, var(--spin-sky-d) 100%);
 }
 .spinner > * {
   position: relative;
@@ -411,7 +391,7 @@ function playInvite() {
   line-height: 1.25;
   text-align: center;
 }
-.tip-ico { color: var(--orange); flex: none; }
+.tip-ico { color: var(--brand); flex: none; }
 
 .board {
   flex: 1;
@@ -466,8 +446,12 @@ function playInvite() {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 3px solid var(--line);
   overflow: hidden;
+  /* 奶油外圈 + 细描边 + 悬浮投影：像一枚被托起来的转盘玩具 */
+  box-shadow:
+    0 0 0 clamp(5px, 1.2vh, 9px) var(--card-bg),
+    0 0 0 calc(clamp(5px, 1.2vh, 9px) + 2px) var(--line),
+    0 14px 30px rgba(60, 46, 30, 0.16);
   transition: transform 1.9s cubic-bezier(0.12, 0.82, 0.18, 1);
   will-change: transform;
 }
@@ -515,7 +499,7 @@ function playInvite() {
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-.sector-label.hit .sector-word { color: var(--ok); }
+.sector-label.hit .sector-word { color: var(--brand-deep); }
 
 /* 多词课时（如 19 词的 l11）：圆盘外沿只保留双色交替，图文详情由下方当前词卡展示 */
 .wheel-wrap.dense .sector-img,
@@ -533,12 +517,13 @@ function playInvite() {
   height: 58px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--sk-gloss), var(--orange);
-  color: var(--white);
+  background: var(--sk-gloss), var(--brand);
+  color: var(--on-tone);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid var(--card-bg);
+  border: 4px solid var(--card-bg);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--brand-dark);
   z-index: 2;
 }
 .hub-ico { width: 26px; height: 26px; }
@@ -799,8 +784,8 @@ function playInvite() {
   align-items: center;
   gap: var(--gap-s);
   border: none;
-  background: var(--sk-gloss), var(--orange);
-  color: var(--white);
+  background: var(--sk-gloss), var(--brand);
+  color: var(--on-tone);
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);
   border-radius: var(--radius-pill);
@@ -808,12 +793,12 @@ function playInvite() {
   min-height: 52px;
   padding: var(--gap-s) var(--gap-l);
   cursor: pointer;
-  box-shadow: 0 var(--press) 0 var(--orange-dark), var(--sk-shadow);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   transition: transform 0.1s, box-shadow 0.1s;
 }
 .spin-btn:active:not(:disabled) {
   transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--orange-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 .spin-btn:disabled {
   opacity: 0.55;
@@ -832,15 +817,16 @@ function playInvite() {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: clamp(20px, 4vw, 48px);
+    gap: clamp(28px, 5vw, 64px);
   }
   .wheel-wrap {
-    width: min(58vh, 44vw, 460px);
+    width: min(56vh, 42vw, 450px);
   }
   .say,
   .idle {
     width: min(380px, 36vw);
     flex: none;
+    justify-content: center;
   }
 }
 

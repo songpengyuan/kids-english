@@ -430,9 +430,9 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--blue);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
 }
 .big-speaker:active {
   transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 
 /* 手机横屏（≤480px 高）：四张卡一排，竖向空间全给卡片 */

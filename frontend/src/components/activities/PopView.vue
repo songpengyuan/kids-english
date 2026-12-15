@@ -232,9 +232,9 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--blue);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
 }
 .big-speaker:active {
   transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 /* 提示做成奶油小木牌：浅蓝水面上直接排深色字会糊掉（对比度不够），
  * 与打地鼠/接果子的提示同一形态 */

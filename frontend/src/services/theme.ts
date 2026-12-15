@@ -31,7 +31,7 @@ function apply(mode: ThemeMode) {
     meta.name = "theme-color";
     document.head.appendChild(meta);
   }
-  meta.content = mode === "dark" ? "#171c2b" : "#fdf6e3";
+  meta.content = mode === "dark" ? "#151a2b" : "#faf6ee";
 }
 
 /** 当前主题（模块加载时立即应用，避免刷新闪白） */

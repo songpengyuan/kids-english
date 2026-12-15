@@ -103,9 +103,9 @@ function enter(l: Lesson | null) {
   display: flex;
   flex-direction: column;
   margin-inline: calc(var(--pad-x) * -1);
-  /* 氛围优先 CSS：玩具岛天空 + 远山，不铺整屏大图 */
+  /* 氛围优先 CSS：清晨的岛（柔光 + 天空 + 远山），不铺整屏大图；暖光只做淡淡一抹 */
   background:
-    radial-gradient(120% 70% at 50% 0%, var(--home-lamp-on) 0%, transparent 46%),
+    radial-gradient(90% 52% at 50% 0%, color-mix(in srgb, var(--home-lamp-on) 30%, transparent) 0%, transparent 62%),
     linear-gradient(180deg, var(--home-sky-top) 0%, var(--home-sky-bottom) 58%, var(--home-hill) 100%);
   border-radius: var(--radius) var(--radius) 0 0;
   overflow: hidden;
@@ -164,13 +164,43 @@ function enter(l: Lesson | null) {
   scroll-snap-align: start;
 }
 
+/* 平板/桌面：从"横向滑轨"改成网格（10 门课在 iPad 横屏正好 5×2 两行铺满），
+   一屏看全所有课时小岛，不再只露出前 6 个、下面空一大片。 */
 @media (min-width: 600px) {
   .home-scroll {
     padding-inline: calc(var(--pad-x) + var(--gap-m));
+    padding-bottom: max(var(--gap-m), env(safe-area-inset-bottom));
+  }
+  .islands {
+    flex: 1;
+    min-height: 0;
+    gap: var(--gap-s);
+  }
+  .islands-title {
+    font-size: var(--fs-body);
+    padding-left: 2px;
   }
   .island-rail {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--gap-m);
+    overflow: visible;
     margin-inline: 0;
-    padding-inline: 0;
+    padding: 0;
+  }
+  .island-rail > * {
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    scroll-snap-align: none;
+  }
+}
+@media (min-width: 768px) and (orientation: landscape) {
+  .island-rail {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 </style>

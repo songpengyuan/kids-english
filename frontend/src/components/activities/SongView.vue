@@ -499,13 +499,13 @@ function onVideoError() {
   gap: 0.4em;
 }
 .tab.on {
-  background: var(--sk-gloss), var(--blue);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 2px 0 var(--blue-dark);
+  box-shadow: 0 2px 0 var(--brand-dark);
 }
 .tab.on:active {
   transform: translateY(1px) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 
 /* ---------- 视频模式（通用播放器 embedded 形态：画面比例/限高由组件自管） ---------- */
@@ -517,6 +517,47 @@ function onVideoError() {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+/* 播放器嵌在深色舞台上：待播封面（.vp-cover 带 .tone-green）原先是一整块高饱和亮绿，
+   在紫色舞台里又刺又平。改成品牌靛蓝渐变卡片 + 悬浮投影 + 封面图托在奶油小方卡上，
+   视频舞台本身也收成圆角浮起的卡片，与整套软胶/纸张语言协调。 */
+.video-zone :deep(.vp-body) {
+  height: 100%;
+  justify-content: center;
+}
+.video-zone :deep(.vp-stage) {
+  max-height: 100%;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+}
+.video-zone :deep(.vp-cover) {
+  background:
+    radial-gradient(120% 95% at 100% 0%, color-mix(in srgb, var(--brand-bright) 55%, transparent) 0%, transparent 62%),
+    var(--brand-grad);
+  color: var(--on-tone);
+  padding: var(--gap-m) var(--gap-l);
+}
+/* 封面图自带白底：不再铺满左半栏整块白板，而是让图本身成为一张圆角小卡浮在渐变上
+   （无图时的 emoji 兜底直接落在品牌渐变上，不再垫白块） */
+.video-zone :deep(.vp-cover__art) {
+  background: transparent;
+  padding: 6%;
+  box-shadow: none;
+  filter: none;
+}
+.video-zone :deep(.vp-cover__img) {
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-float);
+}
+/* 播放键：品牌渐变上用暖白面 + 品牌深字，明暗两套主题都保持高对比（原先跟 --card-bg 走，
+   暗色下成了深蓝底深蓝字，整枚键发暗） */
+.video-zone :deep(.vp-cover__play) {
+  background: var(--sk-gloss), var(--on-tone);
+  color: var(--brand-deep);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 color-mix(in srgb, var(--brand-deep) 55%, var(--line)),
+    var(--shadow-chip);
 }
 
 /* ---------- 动画舞台 ---------- */

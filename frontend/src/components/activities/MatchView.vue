@@ -645,9 +645,12 @@ onBeforeUnmount(() => {
 .board {
   position: relative;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   /* 两列中间留足间隔，连线不挤；响应式：小屏 14px → 大屏 44px */
   gap: clamp(14px, 4vw, 44px);
+  /* 宽屏下棋盘居中收在阅读区内：词卡列不再无限拉宽、图片列也不至于缩成一条窄带 */
+  max-width: 900px;
+  margin-inline: auto;
 }
 .lines {
   position: absolute;
@@ -693,9 +696,11 @@ onBeforeUnmount(() => {
 }
 .col.imgs {
   flex: 1;
+  min-width: 0;
 }
 .col.words {
   flex: 1;
+  min-width: 0;
 }
 
 .cell {
@@ -806,13 +811,13 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .mode-btn.on {
-  background: var(--sk-gloss), var(--blue);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 2px 0 var(--blue-dark);
+  box-shadow: 0 2px 0 var(--brand-dark);
 }
 .mode-btn.on:active {
   transform: translateY(1px) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 .mode-btn .k-ico {
   width: 1em;
@@ -879,14 +884,26 @@ onBeforeUnmount(() => {
  * 高度条款（min-height:640）已收口：手机横屏（667×375 / 844×390）实测棋盘
  * 自适应行数后方形卡不溢出（layout-audit phone 组验证），无需再加高度门槛。 */
 @media (min-width: 600px) {
+  /* 宽屏：词卡列略宽（放长单词），图片卡按行高取正方形各自成列；
+     两列之间留出连线走廊并整体居中，不再一边超宽一边细条 */
+  .board {
+    justify-content: center;
+    max-width: min(100%, 800px);
+    gap: clamp(28px, 6vw, 72px);
+  }
+  .col.words {
+    flex: 1 1 0;
+    max-width: 480px;
+  }
   .col.imgs {
+    flex: 0 0 auto;
     justify-items: center;
   }
   .cell.pic {
     aspect-ratio: 1 / 1;
     height: 100%;
     width: auto;
-    padding: 4px;
+    padding: 6px;
   }
   .cell.pic img {
     width: 100%;

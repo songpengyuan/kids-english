@@ -741,9 +741,23 @@ function onChestRow() {
 @media (min-width: 768px) and (orientation: landscape) {
   .lll-inner {
     max-width: 1080px;
+    /* 左右各留出乐乐鸟 dock 的宽度：常驻吉祥物固定在左下角（宽约 88px），
+       不给它让位会压住第一列关卡卡的图标；两侧对称保持内容居中 */
+    padding-left: calc(var(--pad-x) + env(safe-area-inset-left) + 68px);
+    padding-right: calc(var(--pad-x) + env(safe-area-inset-right) + 68px);
   }
   .lll-chapter {
-    padding: 16px 18px;
+    padding: 14px 18px;
+  }
+}
+/* iPad 横屏：每站最多 3 关，三列正好一排列齐（两列会剩一张孤卡） */
+@media (min-width: 768px) and (orientation: landscape) {
+  .lll-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lll-row--chest {
+    grid-column: 1 / -1;
+    max-width: 520px;
   }
 }
 

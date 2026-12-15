@@ -4,70 +4,70 @@
  */
 :root {
   /* catch */
-  --catch-hill: #9fd0a8;
+  --catch-hill: #B9DCC4;
 
   /* puzzle desk */
-  --puzzle-desk: linear-gradient(180deg, #efe6d4 0%, #e4d7c0 55%, #d9c9ae 100%);
+  --puzzle-desk: linear-gradient(180deg, #F5EEE1 0%, #EDE3D2 55%, #E3D6C1 100%);
 
   /* whack lawn */
-  --whack-lawn-a: #9ccc5c;
-  --whack-lawn-b: #6fad3a;
-  --whack-lawn-c: #4f8f28;
-  --whack-mound-a: #6fad3a;
-  --whack-mound-b: #8fca63;
-  --whack-mound-c: #5a962e;
-  --whack-hole-deep: #3a2818;
-  --whack-hole-mid: #5c4030;
-  --whack-hole-rim: #8b6344;
-  --whack-hole-lip: #a67b52;
+  --whack-lawn-a: #e3efd2;
+  --whack-lawn-b: #d3e5bd;
+  --whack-lawn-c: #c1d9a6;
+  --whack-mound-a: #d3e5bd;
+  --whack-mound-b: #e3efd2;
+  --whack-mound-c: #b9d29f;
+  --whack-hole-deep: #3F3228;
+  --whack-hole-mid: #5E4A3B;
+  --whack-hole-rim: #8B735C;
+  --whack-hole-lip: #A58E74;
 
   /* spinner fair */
-  --spin-sky-a: #ffe9b8;
-  --spin-sky-b: #fff4d8;
-  --spin-sky-c: #ffe0a8;
-  --spin-sky-d: #f0c078;
-  --spin-sky-e: #e8b06a;
-  --spin-stage: linear-gradient(180deg, #c48a4a 0%, #9a6a38 100%);
-  --spin-ok-bg: #c8f5a8;
-  --spin-ok-ink: #2f6b1f;
+  --spin-sky-a: #FFF3DE;
+  --spin-sky-b: #FBF5EC;
+  --spin-sky-c: #F6ECDB;
+  --spin-sky-d: #F0E1CB;
+  --spin-sky-e: #EAD9BF;
+  --spin-stage: linear-gradient(180deg, #E4C99B 0%, #D2B27E 100%);
+  --spin-ok-bg: #E7F4E5;
+  --spin-ok-ink: #2F6B3F;
 
   /* cannon */
-  --cannon-hill: #7ec0a8;
-  --cannon-sun: #fff7d6;
-  --cannon-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 48%, #9fd0f0 78%, #8ecf9a 100%);
-  --cannon-ok-bg: #c8f5a8;
-  --cannon-ok-ink: #2f6b1f;
-  --cannon-warn-bg: #ffe0b8;
-  --cannon-warn-ink: #8a4a12;
-  --cannon-ink: #1f4f66;
-  --cannon-card: #fffdf8;
-  --balloon-rose: #ffb3c4;
-  --balloon-rose-shine: #ffe0e8;
-  --balloon-sky: #8fd0ff;
-  --balloon-sky-shine: #e6f5ff;
-  --balloon-sun: #ffd36a;
-  --balloon-sun-shine: #fff3c8;
-  --balloon-mint: #8fe0b8;
-  --balloon-mint-shine: #e4fff2;
-  --burst-1: #ff8aa8;
-  --burst-2: #7ec8ff;
-  --burst-3: #ffd36a;
-  --burst-4: #7ad9b0;
+  --cannon-hill: #A9D4BE;
+  --cannon-sun: #FFF8E2;
+  --cannon-sky: linear-gradient(180deg, #EFF6FF 0%, #D6E9FB 48%, #BEDCF5 78%, #C7E3C9 100%);
+  --cannon-ok-bg: #E7F4E5;
+  --cannon-ok-ink: #2F6B3F;
+  --cannon-warn-bg: #FFF0E0;
+  --cannon-warn-ink: #7A4A1C;
+  --cannon-ink: #2C4A66;
+  --cannon-card: #FFFEFB;
+  --balloon-rose: #F7B4C4;
+  --balloon-rose-shine: #FDE6EC;
+  --balloon-sky: #A8D4F5;
+  --balloon-sky-shine: #EAF5FF;
+  --balloon-sun: #F7D27A;
+  --balloon-sun-shine: #FFF4D4;
+  --balloon-mint: #A8DCC0;
+  --balloon-mint-shine: #EAFAF2;
+  --burst-1: #F29CB4;
+  --burst-2: #8FC6F2;
+  --burst-3: #F2D07C;
+  --burst-4: #8FD8BA;
   --burst-5: #ffffff;
-  --burst-6: #c9a0ff;
-  --burst-7: #ffb38a;
-  --burst-8: #a8e6ff;
-  --cannon-lever: linear-gradient(180deg, var(--tip-face) 0%, #f0b84a 100%);
-  --cannon-lever-edge: #c9892a;
+  --burst-6: #C2ACF0;
+  --burst-7: #F2B694;
+  --burst-8: #B4E2F5;
+  --cannon-lever: linear-gradient(180deg, #FFE3AE 0%, #F0B85C 100%);
+  --cannon-lever-edge: #C9892A;
   --cannon-hub: #6b7280;
   --cannon-hub-deep: #374151;
   --cannon-hub-rim: #9ca3af;
-  --cannon-barrel: linear-gradient(90deg, #e85a2a 0%, #ff9f6b 35%, #f06a3d 70%, #c24c28 100%);
-  --cannon-barrel-edge: #a83a1c;
+  --cannon-barrel: linear-gradient(90deg, #D96A44 0%, #F29A70 35%, #E57C54 70%, #B95735 100%);
+  --cannon-barrel-edge: #9C4528;
   --cannon-wheel: linear-gradient(180deg, #5a4030, #3a2818);
-  --cannon-fire: radial-gradient(circle at 35% 30%, #fff 0%, #ff8aa8 40%, #f06a3d 100%);
-  --cannon-fire-btn: linear-gradient(180deg, #ff9f6b, #f06a3d);
-  --cannon-fire-edge: #c24c28;
+  --cannon-fire: radial-gradient(circle at 35% 30%, #fff 0%, #F5A27C 40%, #E27C50 100%);
+  --cannon-fire-btn: linear-gradient(180deg, #F29E74, #E07A4E);
+  --cannon-fire-edge: #B65C36;
   --cannon-fire-ink: #ffffff;
 }
 

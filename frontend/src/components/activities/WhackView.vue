@@ -300,9 +300,9 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--blue);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,7 +310,7 @@ onBeforeUnmount(() => {
 }
 .big-speaker:active {
   transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 /* 提示语做成插在草地上的一块小木牌：草地纹理太碎，白字直接压上去读不清 */
 .tip {
@@ -344,15 +344,15 @@ onBeforeUnmount(() => {
     max(16px, calc(env(safe-area-inset-bottom) + clamp(10px, 1.8vh, 18px)))
     max(16px, calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px)));
   border-radius: 0;
-  /* 草地：CSS 色斑为主；洞口仍用小图 hole.webp。整屏 field/turf 不再默认依赖 */
+  /* 草地：低饱和鼠尾草绿 + 晨光柔斑（原高饱和荧光绿太刺眼，和奶油纸卡打架） */
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 34%),
-    radial-gradient(ellipse 50% 35% at 20% 30%, rgba(120, 180, 70, 0.45), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 80% 55%, rgba(90, 150, 50, 0.4), transparent 70%),
-    radial-gradient(ellipse 60% 30% at 50% 85%, rgba(70, 120, 40, 0.35), transparent 65%),
+    linear-gradient(180deg, rgba(255, 253, 244, 0.42), rgba(255, 253, 244, 0) 36%),
+    radial-gradient(ellipse 55% 40% at 18% 20%, rgba(255, 248, 222, 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 36% at 84% 62%, rgba(255, 246, 216, 0.36), transparent 70%),
+    radial-gradient(ellipse 66% 40% at 50% 100%, rgba(110, 140, 90, 0.22), transparent 70%),
     linear-gradient(180deg, var(--whack-lawn-a) 0%, var(--whack-mound-a) 48%, var(--whack-lawn-c) 100%),
     var(--whack-turf);
-  box-shadow: inset 0 -14px 40px rgba(30, 50, 16, 0.2);
+  box-shadow: inset 0 -14px 36px rgba(72, 92, 58, 0.16);
   overflow: hidden;
   animation: none;
 }
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   inset: 0 0 auto;
   height: 22%;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(38, 58, 22, 0.16), rgba(38, 58, 22, 0));
+  background: linear-gradient(180deg, rgba(64, 82, 50, 0.12), rgba(64, 82, 50, 0));
   pointer-events: none;
 }
 .field.hit {
@@ -909,7 +909,7 @@ onBeforeUnmount(() => {
   inset: 0 0 auto;
   height: 22%;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(38, 58, 22, 0.16), rgba(38, 58, 22, 0));
+  background: linear-gradient(180deg, rgba(64, 82, 50, 0.12), rgba(64, 82, 50, 0));
   pointer-events: none;
 }
 

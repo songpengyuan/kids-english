@@ -20,12 +20,12 @@
 
 :root {
   /* ---------- 中性色：底 / 面 / 字 ---------- */
-  --bg: #fdf6e3;
+  --bg: #FAF6EE;
   --card-bg: #ffffff;
-  --ink: #4a3f35;
-  --ink-soft: #8a7f6f;
-  --ink-faint: #a89b86;
-  --line: #e8e0cf;
+  --ink: #383243;
+  --ink-soft: #7C7386;
+  --ink-faint: #A79EAE;
+  --line: #EAE2D6;
 
   /* ---------- 品牌色（控件底色：按钮 / 进度条 / 连线） ----------
    * 亮色下是高饱和儿童向配色；暗色下整体降亮度降饱和（见 :root[data-theme="dark"]），
@@ -44,80 +44,80 @@
    * - brand-grad：标准品牌渐变（Hero / 主卡 / 选中 tab）
    * 组件不要再写死 #1e7fd0/#38a3e8 等，统一取这一组。
    */
-  --brand: #00a3ff;
-  --brand-dark: #0086d6;
-  --brand-deep: #1e7fd0;
-  --brand-bright: #6cc3f5;
-  --brand-soft: #e3f5ff;
-  --brand-tint: #d6efff;
-  --brand-grad: linear-gradient(135deg, #1e7fd0, #38a3e8, #6cc3f5);
+  --brand: #4C6EEB;
+  --brand-dark: #3855C4;
+  --brand-deep: #2C44A6;
+  --brand-bright: #90A8F7;
+  --brand-soft: #EEF1FE;
+  --brand-tint: #E0E7FD;
+  --brand-grad: linear-gradient(135deg, #2f48b8, #4c6eeb, #90a8f7);
 
   /* 语义反馈色（不随品牌走）：正确=绿 / 错误=红 / 警告=黄 / 信息=蓝。
    * 答题对错、发音评分、配对成功、已听过/已收集等"完成态"一律用 --ok（绿），
    * 严禁改用 --green——否则孩子分不清对错。
    */
-  --ok: #58cc02;
-  --ok-dark: #46a302;
+  --ok: #3F9E62;
+  --ok-dark: #2F7E4B;
 
-  --blue: #1cb0f6;
-  --blue-dark: #1899d6;
-  --yellow: #ffc800;
-  --red: #ff5b5b;
-  --purple: #ce82ff;
-  --orange: #ff9f43;
-  --orange-dark: #d97b1e;
-  --gold: #b8860b;
+  --blue: #5476EC;
+  --blue-dark: #3B59CC;
+  --yellow: #F2C14E;
+  --red: #E26767;
+  --purple: #8C7AE6;
+  --orange: #EE8B5B;
+  --orange-dark: #C96A3F;
+  --gold: #A46F1E;
 
   /* ---------- 卡片色调板（全站唯一色源：6 个 hue） ----------
    * 每个 hue 两个值：主色 + 立体投影色（卡片/按钮底部那层实心厚度）。
    * 任何"有颜色的大卡片"都从这里取色，保证跨页面色调统一。
    * 每个 hue 在暗色下都有一份降亮降饱和的对应值。
    */
-  --c-blue: #1cb0f6;
-  --c-blue-deep: #1590c9;
-  --c-green: #58cc02;
-  --c-green-deep: #46a302;
-  --c-orange: #ff9f43;
-  --c-orange-deep: #d97b1e;
-  --c-purple: #ce82ff;
-  --c-purple-deep: #a95fd6;
-  --c-pink: #ff6b9d;
-  --c-pink-deep: #d94f7e;
-  --c-teal: #14b8a6;
-  --c-teal-deep: #0e9285;
-  --c-gold: #f6b93b;
-  --c-gold-deep: #cf9a1f;
+  --c-blue: #5B84EE;
+  --c-blue-deep: #3E65CD;
+  --c-green: #4CA37A;
+  --c-green-deep: #34815E;
+  --c-orange: #EE8B5B;
+  --c-orange-deep: #C96A3F;
+  --c-purple: #9182E8;
+  --c-purple-deep: #6E5FC6;
+  --c-pink: #E88CA8;
+  --c-pink-deep: #C46482;
+  --c-teal: #37A8A0;
+  --c-teal-deep: #26837C;
+  --c-gold: #F0BC57;
+  --c-gold-deep: #CB932F;
   /* 彩色卡片上的文字色 */
   --on-tone: #ffffff;
   /* 暖色（金 / 橙 / 黄）卡面上的文字色：深棕比白字对比度更高也更"暖"。
    * 以前这几个色值散落在各页（#4d3200 / #6b4e00 / #92400e / #b45309），
    * 深浅不一，现在统一成一个。 */
-  --on-gold: #4d3200;
+  --on-gold: #4E3410;
   /* 彩色卡面文字的投影：卡上叠着大号 emoji 装饰时，靠一层投影把文字"抬"到装饰之上，
    * 否则浅色 emoji 会和文字糊在一起。字号越大越需要，所以两行文案共用同一个值。 */
   --tone-ink-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 
   /* ---------- 中性控件 / 状态色 ---------- */
-  --btn-plain-bg: #e5e5e5; /* 次要按钮（灰） */
-  --btn-plain-deep: #c9c9c9;
-  --btn-off-bg: #dfd9cc; /* 未达成条件的禁用态 */
-  --btn-off-ink: #a29a8b;
-  --btn-off-deep: #c6bfb1;
-  --state-ok-bg: #eafbe0; /* 答对：卡片底色 */
-  --state-bad-bg: #ffecec; /* 答错：卡片底色 */
-  --dot-bg: #d9cfba; /* 翻页圆点未选中 */
-  --progress-hi: #ffd97a; /* 进度条渐变亮端 */
+  --btn-plain-bg: #EFEAE0; /* 次要按钮（灰） */
+  --btn-plain-deep: #D6CFC0;
+  --btn-off-bg: #EBE5D9; /* 未达成条件的禁用态 */
+  --btn-off-ink: #A9A093;
+  --btn-off-deep: #D4CCBD;
+  --state-ok-bg: #E9F5EC; /* 答对：卡片底色 */
+  --state-bad-bg: #FCECEC; /* 答错：卡片底色 */
+  --dot-bg: #DCD2BF; /* 翻页圆点未选中 */
+  --progress-hi: #F3D08A; /* 进度条渐变亮端 */
 
   /* ---------- 卡片内嵌面板（图片区 / 空状态大面板） ---------- */
-  --media-bg: linear-gradient(160deg, #fff7de, #ffe9c4); /* 词卡图片区 */
-  --panel-bg: linear-gradient(160deg, #d9f0ff, #eaf8ff); /* 童谣空状态面板 */
-  --panel-ink: #4a7ba6;
-  --panel-ink-soft: #8aa8c2;
+  --media-bg: linear-gradient(160deg, #FFF8E8, #FFEFD2); /* 词卡图片区 */
+  --panel-bg: linear-gradient(160deg, #E9F0FF, #F4F8FF); /* 童谣空状态面板 */
+  --panel-ink: #4F6BA8;
+  --panel-ink-soft: #8A9DC4;
 
   /* ---------- 色调 / 覆盖层（卡片内的高亮与悬浮底色，暗色下需反转） ---------- */
-  --tint-yellow: #fff3c4; /* 单词按压高亮 */
-  --tint-green: #f2fff2; /* 已听过 / 完成态底色 */
-  --tint-cream: #fff7de; /* 听音选图答案条底色 */
+  --tint-yellow: #FFF4CF; /* 单词按压高亮 */
+  --tint-green: #EEF9F0; /* 已听过 / 完成态底色 */
+  --tint-cream: #FFF8E8; /* 听音选图答案条底色 */
   --overlay: rgba(255, 255, 255, 0.92); /* 悬浮徽章底色 */
   --overlay-strong: rgba(253, 246, 227, 0.88); /* 组间过场横幅：需盖住下方卡片 */
   /* 遮罩分两档，别混用：
@@ -178,18 +178,18 @@
 
   /* —— 对话 / 语音玩法（activities/TalkView、activities/LearnStage）——
    * 这两个玩法共用同一套「角色气泡 + 麦克风按钮」，以前各写一份、色值还不完全一样。 */
-  --talk-field: linear-gradient(180deg, #e8f7e3 0%, #d3f0c9 70%, #bfe8b4 100%);
-  --talk-warm: #fff3d6; /* 妈妈侧：头像底 */
-  --talk-cool: #d9f6ff; /* 孩子侧：头像底（也是孩子侧小标签的底） */
-  --talk-kid-bg: #cdebc4; /* 孩子侧气泡：草绿，表示"轮到你说了" */
-  --talk-ask-bg: #fff3c2; /* 提问气泡 */
-  --talk-ask-line: #f5d97a;
-  --talk-ans-line: #9fe0f5;
+  --talk-field: linear-gradient(180deg, #F5F9EF 0%, #E7F2DE 70%, #D8EBCD 100%);
+  --talk-warm: #FFF3DC; /* 妈妈侧：头像底 */
+  --talk-cool: #E6F1FF; /* 孩子侧：头像底（也是孩子侧小标签的底） */
+  --talk-kid-bg: #DCEFD2; /* 孩子侧气泡：草绿，表示"轮到你说了" */
+  --talk-ask-bg: #FFF4D4; /* 提问气泡 */
+  --talk-ask-line: #EBD08C;
+  --talk-ans-line: #A9C9F5;
   /* 气泡里的文字必须用**固定深色**：气泡和聊天底板都是"插画"，两套主题下都保持浅底，
    * 而 --ink / --ink-soft 在暗色主题会变成浅色 → 白底白字（对比度 1.05:1，实测不可读）。
    * 与 --chest-ink 同一个思路：画在固定浅色面上，就用固定的深墨色。 */
-  --talk-ink: #3d3327;
-  --talk-ink-soft: #6d5f4e;
+  --talk-ink: #363042;
+  --talk-ink-soft: #6E6579;
   /* 对话玩法的**尺寸**组（2026-10-17）：气泡字号 / 配图 / 头像 / 内边距 / 行距。
    * 为什么不直接用 --fs-body / --gap-*：那两个按 min(vh, vw) 取值，窄屏上一路压到
    * 最小值（390 宽实测 --fs-body=14px、--gap-s=6px）。气泡是这块界面的主角，
@@ -209,10 +209,10 @@
   /* 对话区与底部输入条同宽（以前 620 / 560 两处各写各的，宽屏下错开一截）；
    * 2026-10-25 加宽到 720：配图缩小后对话文字成为主角，一行能说更完整的话 */
   --talk-w: 720px;
-  --mic-face: linear-gradient(180deg, #ff9d5c, #ff7a3c);
-  --mic-base: #e05f1e;
-  --mic-rec-face: linear-gradient(180deg, #ff5c5c, #e63939);
-  --mic-rec-base: #b02222;
+  --mic-face: linear-gradient(180deg, #F4A074, #E8794E);
+  --mic-base: #C65F38;
+  --mic-rec-face: linear-gradient(180deg, #F07C7C, #DC5656);
+  --mic-rec-base: #AE4242;
 
   /* —— 宝箱与金色实底（rewards/ChestReward、game/GamePath 的宝箱关）—— */
   --chest-lid: linear-gradient(180deg, #d99a4e, #b5792f);
@@ -227,7 +227,7 @@
    * 泡泡和池塘都是**固定浅面插画**（两套主题下都保持浅色，和童谣舞台一个思路），
    * 所以泡泡里的词用固定深墨色，不能用 --ink（暗色主题会变浅 → 浅底浅字）。
    * 同 --talk-ink / --chest-ink 的处理方式。 */
-  --pop-pond: radial-gradient(120% 82% at 50% 0%, #d6f2ff 0%, #a7e0f7 46%, #6ec7ee 100%);
+  --pop-pond: radial-gradient(120% 82% at 50% 0%, #E1F5FC 0%, #BDE8F8 48%, #8FD5F0 100%);
   --pop-bubble: radial-gradient(circle at 32% 26%, #ffffff 0%, #eaf9ff 40%, #c2e9fb 70%, #8fd2f0 100%);
   --pop-rim: #ffffff; /* 泡泡高光描边（绝对白，只做线条，不承载文字） */
   --pop-ink: #1f5f7a; /* 泡泡里的英文：深青墨 */
@@ -238,45 +238,45 @@
    * 三个玩法都是**固定浅面插画**（草地 / 天空 / 藏宝图地），两套主题下都保持浅色，
    * 所以卡片里的词用固定深墨色，不能用 --ink（暗色主题下会变浅 → 浅底浅字）。
    * 与 --pop-* / --talk-ink / --chest-ink 同一处理方式。 */
-  --whack-turf: radial-gradient(120% 90% at 50% 0%, #d9f2b8 0%, #b6e08a 52%, #8fca63 100%);
+  --whack-turf: radial-gradient(120% 90% at 50% 0%, #F1F7E4 0%, #DCEBC2 52%, #C3DBA2 100%);
   --whack-hole: radial-gradient(60% 100% at 50% 30%, #4b3a24 0%, #6b5334 100%);
-  --whack-ink: #3f4a22; /* 地鼠名签的字：深草墨 */
-  --whack-label: #f4ffe2; /* 地鼠名签底：浅草白 */
-  --whack-sign: #f6e4bf; /* 精修后的小木牌底色（代替旧白胶囊） */
-  --whack-sign-edge: #b8894c; /* 木牌边框 + 钉子 */
-  --whack-card: linear-gradient(180deg, #fffdf6 0%, #fdf3dd 100%); /* 动物背卡：奶油纸，和 spot 的卡片同一质感 */
+  --whack-ink: #3E4A2E; /* 地鼠名签的字：深草墨 */
+  --whack-label: #F7F9EE; /* 地鼠名签底：浅草白 */
+  --whack-sign: #F5EAD2; /* 精修后的小木牌底色（代替旧白胶囊） */
+  --whack-sign-edge: #B39A6C; /* 木牌边框 + 钉子 */
+  --whack-card: linear-gradient(180deg, #FFFDF8 0%, #F8F0DF 100%); /* 动物背卡：奶油纸，和 spot 的卡片同一质感 */
   /* 游戏关场景内 HUD（GameHud）：软胶玩具机圆钮 / 指示灯进度 / 玩法名牌 */
-  --game-hud-face: linear-gradient(180deg, #ffffff 0%, #e8f4ff 55%, #d6ebff 100%);
-  --game-hud-edge: #6aa3c9;
-  --game-hud-ink: #2a4a5c;
-  --game-dot: #c5d9e8;
-  --game-dot-on: #00a3ff;
+  --game-hud-face: linear-gradient(180deg, #FFFFFF 0%, #FBF7EF 100%);
+  --game-hud-edge: #D3C6AE;
+  --game-hud-ink: #4A4258;
+  --game-dot: #DCD2C0;
+  --game-dot-on: var(--brand);
   /* L16 关卡轨 / 冒险金键（软胶） */
-  --adv-face: linear-gradient(180deg, #ffe9a8 0%, #ffc857 55%, #f5a623 100%);
-  --adv-edge: #c9892a;
-  --adv-ink: #6b3d0a;
-  --adv-panel: #fffdf8;
-  --adv-panel-edge: #d4b896;
-  --station-a: #e8f4ff;
-  --station-b: #ffe8f2;
-  --station-c: #e4f8ec;
-  --station-d: #efe8ff;
-  --station-e: #fff0c2;
+  --adv-face: linear-gradient(180deg, #FFE9A8 0%, #FFCE6A 55%, #F2A64A 100%);
+  --adv-edge: #C7812C;
+  --adv-ink: #5C3708;
+  --adv-panel: #FFFDF8;
+  --adv-panel-edge: #DDD0B8;
+  --station-a: #EEF2FE;
+  --station-b: #FDF0F4;
+  --station-c: #EDF7EF;
+  --station-d: #F2EFFD;
+  --station-e: #FFF6E6;
   /* 场景内提示条：软胶黄条（替代各玩法里散落的 #ffe08a） */
-  --tip-face: #ffe08a;
-  --tip-ink: #7a4a12;
-  --tip-edge: #d4a84a;
-  --catch-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 58%, #a8d4f2 100%);
+  --tip-face: #FFF0D6;
+  --tip-ink: #6E4A16;
+  --tip-edge: #E0C08D;
+  --catch-sky: linear-gradient(180deg, #EEF6FF 0%, #D6EAFB 58%, #BEDCF4 100%);
   --catch-cloud: #ffffff;
-  --catch-card: linear-gradient(180deg, #ffffff, #eef8ff);
-  --catch-ink: #1f4f66;
-  --spot-ground: radial-gradient(120% 88% at 50% 100%, #f6e7c4 0%, #efd9a9 60%, #e4c98d 100%);
+  --catch-card: linear-gradient(180deg, #FFFFFF, #F1F7FF);
+  --catch-ink: #2C4A66;
+  --spot-ground: radial-gradient(120% 88% at 50% 100%, #F9F0DB 0%, #F1E2C2 60%, #E6D2A9 100%);
   --spot-card: linear-gradient(180deg, #fffdf6, #fdf3dd);
-  --spot-ink: #5a4620;
+  --spot-ink: #4E3D22;
   /* 听音选图 / 翻牌记忆（2026-12-13 第二批游戏化）：答对时撒的纸叶。
      场景是固定浅面插画，两套主题都用同一个暖叶色（暗色下也要在米色空地上看得见）。 */
-  --leaf-warm: #d98a3f;
-  --leaf-cool: #6fae4f;
+  --leaf-warm: #D98A4A;
+  --leaf-cool: #5EA273;
   /* 这两关的卡片也是"固定浅面道具"（贴在林间空地上的纸卡），
      不能用 --card-bg / --ink —— 暗色主题下会变成深蓝卡、浅字，整块像洞。
      与 --whack-card / --spot-card 同一处理方式。 */
@@ -285,49 +285,49 @@
   --quiz-label: #f6e8cb;
   --quiz-pic: #fffdf6;
   --quiz-ink: #4a3c28;
-  --quiz-bad: #fdecea;
+  --quiz-bad: #FCECEC;
   --memory-card: linear-gradient(180deg, #fffdf8 0%, #fbf0da 100%);
   --memory-ink: #3f4a22;
-  --memory-ok: #eaf7dd;
+  --memory-ok: #E9F5EC;
   /* 拼句子（2026-12-14 第三批）：纸艺阅读角里的「句子纸」与地板上摊的词图卡，
      同样是固定浅面道具，暗色主题下不跟随 --card-bg / --ink。 */
-  --order-paper: linear-gradient(180deg, #fffef7 0%, #fbf1dc 100%);
+  --order-paper: linear-gradient(180deg, #FFFEF9 0%, #FBF3E3 100%);
   --order-ink: #4a3c28;
-  --order-line: #e8d7b6;
-  --order-slot: #f4e8ce;
-  --order-ok: #eaf7dd;
-  --order-card: linear-gradient(180deg, #fffef9 0%, #faf0d9 100%);
+  --order-line: #E9DCC2;
+  --order-slot: #F4EAD6;
+  --order-ok: #EAF6EE;
+  --order-card: linear-gradient(180deg, #FFFEFB 0%, #FAF2E2 100%);
   /* 纯 CSS 场景底（2026-12-14，GameScene 的 tone）：
      插画底图细节多会跟卡片抢视线，连一连/跟我读这类"卡片才是主角"的关改用一层安静底色。
      固定浅面（沉浸关是独立世界，不跟暗色主题变），地平线靠渐变收，不放任何道具。 */
   --scene-glow: rgba(255, 251, 232, 0.9);
-  --scene-meadow-top: #eaf4d9;
-  --scene-meadow-bottom: #d7e8bf;
-  --scene-paper-top: #fffdf5;
-  --scene-paper-bottom: #f4e7cb;
-  --scene-sky-top: #e8f5ff;
-  --scene-sky-bottom: #c9e4f9;
-  --scene-stage-glow: rgba(255, 226, 150, 0.26);
-  --scene-stage-top: #3d3556;
-  --scene-stage-bottom: #241f38;
+  --scene-meadow-top: #F0F6E6;
+  --scene-meadow-bottom: #DDEBCB;
+  --scene-paper-top: #FFFCF6;
+  --scene-paper-bottom: #F6ECDB;
+  --scene-sky-top: #EEF6FF;
+  --scene-sky-bottom: #D3E7FA;
+  --scene-stage-glow: rgba(190, 180, 255, 0.18);
+  --scene-stage-top: #35314F;
+  --scene-stage-bottom: #211D33;
 
   /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
    * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */
-  --pz-board: #f0e6d2;
-  --pz-hole: #ded1b6;
-  --pz-slot: #c8a86a; /* 目标格子的虚线 */
-  --pz-ink: #4a3a22;
+  --pz-board: #F2E9D8;
+  --pz-hole: #E6DAC3;
+  --pz-slot: #C7A468; /* 目标格子的虚线 */
+  --pz-ink: #44351F;
 
   /* —— 结算页的星星（components/lesson/LessonResult）——
    * 2026-10-17：卡片收集册下线，`--rarity-*` 三个卡面渐变随 CardsView 一并删除；
    * 英雄形态的稀有度配色走 TreasureView 的 form.rarity 类，与本组无关。 */
-  --star-gold: #ffb020; /* 已拿到的星：亮金，比 --gold 更亮更暖（要"发光"） */
-  --star-dim: #d8d0be; /* 没拿到的星：米灰 */
+  --star-gold: #F2B33D; /* 已拿到的星：亮金，比 --gold 更亮更暖（要"发光"） */
+  --star-dim: #DCD4C6; /* 没拿到的星：米灰 */
   --streak-bg: #fef3c7; /* 连击达成横幅底 */
   --streak-ink: #b45309; /* 连击达成横幅文字 */
   --streak-flame: #ea580c; /* 连胜火苗图标 */
   /* 金色实底按钮：宝箱"收取"与语音页"再听一遍"共用同一块金色（以前两处色值不同） */
-  --grad-gold: linear-gradient(160deg, #ffd87a, #f0a63a);
+  --grad-gold: linear-gradient(160deg, #FFDB8A, #EEA94C);
 
   /* —— 闯关地图的关卡节点（game/GamePath）—— */
   --path-face-locked: #d9dade;
@@ -358,8 +358,8 @@
   --radius-s: clamp(12px, 1.8vh, 20px);
   --radius-pill: 999px;
   --sticker: inset 0 0 0 3px rgba(255, 255, 255, 0.32);
-  --shadow-hard: 0 6px 0 rgba(0, 0, 0, 0.12);
-  --shadow-soft: 0 2px 0 rgba(0, 0, 0, 0.08);
+  --shadow-hard: 0 6px 0 rgba(70, 58, 44, 0.10);
+  --shadow-soft: 0 2px 0 rgba(70, 58, 44, 0.07);
   /* 悬浮投影（模糊型）：用于"浮在内容之上"的元素——大图舞台、轮播箭头、
    * 全屏查看器、胶囊按钮。与 --shadow-hard/soft 的**立体厚度**语义不同，
    * 后者是贴在地面的实心投影。以前没有这组，各处就自己写
@@ -367,13 +367,13 @@
    *  · --shadow-float：大块悬浮物（舞台 / 弹层）
    *  · --shadow-chip：小块悬浮控件（箭头 / 胶囊 / 圆形按钮）
    */
-  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.18);
-  --shadow-chip: 0 4px 12px rgba(0, 0, 0, 0.16);
+  --shadow-float: 0 12px 30px rgba(50, 42, 34, 0.14);
+  --shadow-chip: 0 4px 12px rgba(50, 42, 34, 0.12);
   /* 顶栏/底栏毛玻璃：半透明 + 模糊，让背景质感透出来，同时仍能挡住滚动内容 */
   --bar-bg: color-mix(in srgb, var(--bg) 80%, transparent);
   --bar-blur: 14px;
   /* 贴边固定条的投影：底栏往上打，才能和滚动内容分出层次（顶栏靠毛玻璃即可，不需要） */
-  --shadow-bar-up: 0 -2px 0 rgba(0, 0, 0, 0.06), 0 -6px 16px rgba(0, 0, 0, 0.05);
+  --shadow-bar-up: 0 -2px 0 rgba(70, 58, 44, 0.05), 0 -6px 16px rgba(70, 58, 44, 0.05);
   /* 立体按钮的下压深度 */
   --press: clamp(3px, 0.7vh, 5px);
 
@@ -389,39 +389,39 @@
   --sk-depth: 7px; /* L2 默认厚度（68px 级按键） */
   --sk-depth-sm: 3px; /* L2 小尺寸（徽章/小胶囊）—— 7px 的底边会把 28px 高的徽章撑胖 */
   --sk-depth-lg: clamp(6px, 1.2vh, 10px); /* 大按键/容器 */
-  --sk-base: rgba(0, 0, 0, 0.22);
-  --sk-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+  --sk-base: rgba(46, 38, 30, 0.2);
+  --sk-shadow: 0 6px 16px rgba(50, 42, 34, 0.10);
   /* 顶面高光：叠在纯色/渐变顶面之上。55% 收干，避免把下半部也洗白 ——
    * 下半部要留给底座色做对比，否则厚度感会糊掉。 */
-  --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%);
+  --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 55%);
   --sk-press-scale: 0.97;
 
   /* ---------- 乐园首页 / 音乐屋 / 小家（2026-12-15 全站游戏化 · 波 A–C） ----------
    * 软胶玩具机材质：首页「今日冒险岛」场景底 + 课时小岛键；
    * 底栏托板与按键（BottomNav）；音乐屋曲目键。
    * 亮色是塑料玩具机配色；暗色在 :root[data-theme="dark"] 里同组覆盖（不写死亮色）。 */
-  --home-sky-top: #d8f0ff;
-  --home-sky-bottom: #bfe9ff;
-  --home-hill: #8fd4a6;
-  --home-hill-deep: #5eb184;
-  --home-island-face: #fffaf0;
-  --home-island-edge: #cdb98f;
-  --home-island-ink: #3a3126;
-  --home-island-soft: #7a6a52;
-  --home-lamp-off: #cdbfa4;
-  --home-lamp-on: #ffc800;
-  --home-lamp-done: #58cc02;
-  --nav-tray-face: #efe6d4;
-  --nav-tray-edge: #b89a6a;
-  --nav-key-face: #fffaf0;
-  --nav-key-edge: #b89a6a;
-  --nav-key-ink: #3a3126;
-  --nav-lamp-off: #cbb89a;
-  --listen-key-face: #fffaf0;
-  --listen-key-edge: #cdb98f;
-  --listen-key-ink: #3a3126;
-  --listen-well-face: #efe6d4;
-  --listen-well-edge: #b89a6a;
+  --home-sky-top: #E9F2FB;
+  --home-sky-bottom: #D5E7F5;
+  --home-hill: #B9DCC4;
+  --home-hill-deep: #8FC2A2;
+  --home-island-face: #FFFDF9;
+  --home-island-edge: #D9CCB5;
+  --home-island-ink: #3B3345;
+  --home-island-soft: #7C7386;
+  --home-lamp-off: #D6CBB8;
+  --home-lamp-on: #F1B13C;
+  --home-lamp-done: #4CA37A;
+  --nav-tray-face: #F3ECDF;
+  --nav-tray-edge: #C9B896;
+  --nav-key-face: #FFFDF9;
+  --nav-key-edge: #C9B896;
+  --nav-key-ink: #3B3345;
+  --nav-lamp-off: #D6C9B0;
+  --listen-key-face: #FFFDF9;
+  --listen-key-edge: #D9CCB5;
+  --listen-key-ink: #3B3345;
+  --listen-well-face: #F3ECDF;
+  --listen-well-edge: #C9B896;
 
   /* ---------- 字号（流体，同时受宽高约束） ---------- */
   --fs-hero: clamp(24px, min(5vh, 4vw), 40px);
@@ -511,87 +511,87 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #171c2b;
-  --card-bg: #242b40;
-  --ink: #f0e9dc;
-  --ink-soft: #b0a99c;
-  --ink-faint: #7f7a70;
-  --line: #39415a;
+  --bg: #151A2B;
+  --card-bg: #222943;
+  --ink: #F2EDE4;
+  --ink-soft: #B3B1C4;
+  --ink-faint: #83869C;
+  --line: #353D59;
 
   /* 拼图底板：暗色下不保留米色纸感，改深蓝灰，词图透明底直接落在洞上 */
-  --pz-board: #2b3348;
-  --pz-hole: #222a3d;
-  --pz-slot: #7a6a44; /* 目标格子的虚线（暗底下要压暗，否则刺眼） */
-  --pz-ink: #efe7d6;
+  --pz-board: #2C3450;
+  --pz-hole: #232A42;
+  --pz-slot: #8A7650; /* 目标格子的虚线（暗底下要压暗，否则刺眼） */
+  --pz-ink: #EFE7D6;
 
   /* 品牌色（水蓝）：亮度约 -20%，饱和度约 -25%；--green 为历史别名 */
   --green: var(--brand);
   --green-dark: var(--brand-dark);
 
   /* 品牌辅助色（暗色：降亮降饱和的深水蓝底） */
-  --brand: #2f9fe0;
-  --brand-dark: #237bb0;
-  --brand-deep: #1a5c8f;
-  --brand-bright: #7cc7f0;
-  --brand-soft: #16344d;
-  --brand-tint: #1d3f5e;
-  --brand-grad: linear-gradient(135deg, #1a5c8f, #2f9fe0, #7cc7f0);
+  --brand: #7C93F5;
+  --brand-dark: #4F68CF;
+  --brand-deep: #3C54B4;
+  --brand-bright: #A9BAFB;
+  --brand-soft: #1E2A4E;
+  --brand-tint: #243560;
+  --brand-grad: linear-gradient(135deg, #34479e, #5874e8, #93a9fa);
 
   /* 语义反馈色（暗色） */
-  --ok: #7cc94a;
-  --ok-dark: #5fa838;
+  --ok: #62B584;
+  --ok-dark: #47926A;
 
-  --blue: #2a8fc4;
-  --blue-dark: #1f6c96;
-  --yellow: #d4a838;
-  --red: #cf5858;
-  --purple: #a377d1;
-  --orange: #cf8330;
-  --orange-dark: #a3631d;
-  --gold: #d0a94f;
+  --blue: #5D80EC;
+  --blue-dark: #3F60CB;
+  --yellow: #D9AE55;
+  --red: #D96B6B;
+  --purple: #9184E2;
+  --orange: #E08A5C;
+  --orange-dark: #A9613B;
+  --gold: #DFB765;
 
   /* 卡片色调板：与品牌色同步降亮降饱和 */
-  --c-blue: #2a8fc4;
-  --c-blue-deep: #1d6b95;
-  --c-green: #4f9c31;
-  --c-green-deep: #3a7422;
-  --c-orange: #cf8330;
-  --c-orange-deep: #9c621d;
-  --c-purple: #a377d1;
-  --c-purple-deep: #7a55a0;
-  --c-pink: #cf5a83;
-  --c-pink-deep: #9c4263;
-  --c-teal: #19988a;
-  --c-teal-deep: #127267;
-  --c-gold: #b8902f;
-  --c-gold-deep: #8f6f1f;
+  --c-blue: #5D80EC;
+  --c-blue-deep: #3F60CB;
+  --c-green: #4E9C7A;
+  --c-green-deep: #37735A;
+  --c-orange: #D9855C;
+  --c-orange-deep: #A65F3D;
+  --c-purple: #8D7FE0;
+  --c-purple-deep: #695BB3;
+  --c-pink: #D4809C;
+  --c-pink-deep: #A85C77;
+  --c-teal: #3A9E98;
+  --c-teal-deep: #2A7672;
+  --c-gold: #D2A44E;
+  --c-gold-deep: #A17C35;
   /* 基调偏暖白，纯白在深底上过大反差反而刺眼 */
-  --on-tone: #fdf7ee;
+  --on-tone: #FBF6EE;
   /* 深底下的卡面更暗，投影要更重才"抬"得起来 */
   --tone-ink-shadow: 0 2px 7px rgba(0, 0, 0, 0.6);
 
-  --btn-plain-bg: #343c52;
-  --btn-plain-deep: #232a3c;
-  --btn-off-bg: #2c3346;
-  --btn-off-ink: #7c8499;
-  --btn-off-deep: #1f2534;
-  --state-ok-bg: #1e3a24;
-  --state-bad-bg: #3d2328;
-  --dot-bg: #3a4258;
-  --progress-hi: #b58f3a;
+  --btn-plain-bg: #2F3850;
+  --btn-plain-deep: #1E2538;
+  --btn-off-bg: #262D42;
+  --btn-off-ink: #767E96;
+  --btn-off-deep: #1B2133;
+  --state-ok-bg: #1E362B;
+  --state-bad-bg: #3B2329;
+  --dot-bg: #3D4660;
+  --progress-hi: #B08F52;
 
-  --media-bg: linear-gradient(160deg, #2b3348, #262c3e);
-  --panel-bg: linear-gradient(160deg, #1d2637, #223047);
-  --panel-ink: #9fc4dd;
-  --panel-ink-soft: #7d97ad;
+  --media-bg: linear-gradient(160deg, #2A324B, #232A40);
+  --panel-bg: linear-gradient(160deg, #1D263C, #232E47);
+  --panel-ink: #A8BEE2;
+  --panel-ink-soft: #8496B8;
 
-  --tint-yellow: #3e3a1f;
-  --tint-green: #1e3324;
+  --tint-yellow: #3A3520;
+  --tint-green: #1F3329;
   /* 亮色下它是"暖奶油色答案条"；暗色下若照搬暖棕会和冷色卡面打架，
    * 改成比卡面略亮一档的中性条，视觉上仍是"同一条带子" */
-  --tint-cream: #333b50;
-  --overlay: rgba(23, 28, 43, 0.92);
-  --overlay-strong: rgba(23, 28, 43, 0.88);
+  --tint-cream: #303852;
+  --overlay: rgba(21, 26, 43, 0.92);
+  --overlay-strong: rgba(21, 26, 43, 0.88);
 
   /* 深底上黑色投影几乎不可见，补一圈极淡内描边把卡片边界"描"出来；
    * 贴纸描边同理压暗，避免深色卡片上出现刺眼白圈 */
@@ -599,7 +599,7 @@
   --shadow-hard: 0 6px 0 rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
   --shadow-soft: 0 2px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   /* 深底上模糊投影要更重才看得见层次 */
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-chip: 0 4px 14px rgba(0, 0, 0, 0.45);
   /* 暗色下顶栏/底栏再透一点（深底上的半透明不容易糊成一片） */
   --bar-bg: color-mix(in srgb, var(--bg) 74%, transparent);
@@ -608,52 +608,52 @@
   /* 拟物三维语言 · 暗色版：深底上黑色半透明底座几乎看不见 → 换成更深的实色；
    * 高光降到 0.16（强了会在深色面上糊成灰雾），落地投影加重一档才看得出"离地"。 */
   --sk-base: rgba(0, 0, 0, 0.55);
-  --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
+  --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
   --sk-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
 
   /* 乐园 / 音乐屋 / 小家（暗色）：场景与软胶面降亮降饱和，底座加深，避免在深底上发光 */
-  --home-sky-top: #1c2a44;
-  --home-sky-bottom: #162238;
-  --home-hill: #244238;
-  --home-hill-deep: #1a3129;
-  --home-island-face: #2f3a52;
-  --home-island-edge: #151c2b;
-  --home-island-ink: #f0e9dc;
-  --home-island-soft: #b0a99c;
-  --home-lamp-off: #4a556e;
-  --home-lamp-on: #ffd166;
-  --home-lamp-done: #7cc94a;
-  --nav-tray-face: #20283b;
-  --nav-tray-edge: #0e1422;
-  --nav-key-face: #2f3a52;
-  --nav-key-edge: #151c2b;
-  --nav-key-ink: #f0e9dc;
-  --nav-lamp-off: #4a556e;
-  --listen-key-face: #2f3a52;
-  --listen-key-edge: #151c2b;
-  --listen-key-ink: #f0e9dc;
-  --listen-well-face: #20283b;
-  --listen-well-edge: #0e1422;
+  --home-sky-top: #1B2439;
+  --home-sky-bottom: #151D31;
+  --home-hill: #1F3A3A;
+  --home-hill-deep: #16292A;
+  --home-island-face: #2A334C;
+  --home-island-edge: #111726;
+  --home-island-ink: #F2EDF6;
+  --home-island-soft: #A9A5B8;
+  --home-lamp-off: #47526E;
+  --home-lamp-on: #F4C15E;
+  --home-lamp-done: #6BBF8C;
+  --nav-tray-face: #1C2438;
+  --nav-tray-edge: #0C1120;
+  --nav-key-face: #2A334C;
+  --nav-key-edge: #111726;
+  --nav-key-ink: #F2EDF6;
+  --nav-lamp-off: #47526E;
+  --listen-key-face: #2A334C;
+  --listen-key-edge: #111726;
+  --listen-key-ink: #F2EDF6;
+  --listen-well-face: #1C2438;
+  --listen-well-edge: #0C1120;
 
   /* 软胶 HUD / 冒险键 · 暗色：降亮降饱和，避免在深底上「发光」 */
-  --game-hud-face: linear-gradient(180deg, #3a4860 0%, #2a3548 100%);
-  --game-hud-edge: #1a2433;
-  --game-hud-ink: #e8f0ff;
-  --game-dot: #4a5a72;
-  --game-dot-on: #3ec6ff;
-  --adv-face: linear-gradient(180deg, #c9892a 0%, #a86f12 100%);
-  --adv-edge: #6b3d0a;
-  --adv-ink: #fff7e8;
-  --adv-panel: #2a3344;
-  --adv-panel-edge: #1a2230;
-  --station-a: #2a3a50;
-  --station-b: #3a2a40;
-  --station-c: #2a3a34;
-  --station-d: #322a48;
-  --station-e: #3a3420;
-  --tip-face: #c9892a;
-  --tip-ink: #fff7e8;
-  --tip-edge: #6b3d0a;
+  --game-hud-face: linear-gradient(180deg, #303A56 0%, #222A40 100%);
+  --game-hud-edge: #141A2B;
+  --game-hud-ink: #EEF1FB;
+  --game-dot: #4A5570;
+  --game-dot-on: #7C93F5;
+  --adv-face: linear-gradient(180deg, #E5AE52 0%, #C88B30 55%, #A56F22 100%);
+  --adv-edge: #6E4614;
+  --adv-ink: #2E1B04;
+  --adv-panel: #242C44;
+  --adv-panel-edge: #121828;
+  --station-a: #1E2742;
+  --station-b: #33243A;
+  --station-c: #1F332C;
+  --station-d: #282544;
+  --station-e: #362F1F;
+  --tip-face: #D9963F;
+  --tip-ink: #201205;
+  --tip-edge: #8A5B1C;
 }
 
 /* ===== 断点约定（供参考，CSS 无法定义变量化断点，改动时请同步各处） =====
