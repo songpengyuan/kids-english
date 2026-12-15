@@ -20,10 +20,12 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Puzzle, Volume2 } from "@lucide/vue";
 import type { Lesson, Word } from "../../data/lessons";
-import { speak } from "../../services/speech";
+import { speak, speakText } from "../../services/speech";
 import { celebrate, sfxMatch, sfxWrong } from "../../services/effects";
+import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
+import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
 
@@ -36,21 +38,37 @@ const speaking = ref(false);
 const dragCell = ref<number | null>(null);
 const dragPos = ref({ x: 0, y: 0 });
 const overSlot = ref<number | null>(null);
-/** 拼完一只的展示时长：够孩子看清自己拼出了什么，又不至于等得发困 */
+/** 拼完一只的展示时长。有招牌动作句时多留一会儿，把整句读完再换下一只。 */
 const SHOWCASE_MS = 1200;
+const SHOWCASE_LINE_MS = 4500;
 let showcaseTimer: ReturnType<typeof setTimeout> | null = null;
+
+const wobCell = ref<number | null>(null);
+let wobTimer: ReturnType<typeof setTimeout> | null = null;
 
 const session = usePuzzleSession(() => props.words, {
   onPlace: (p) => {
     sfxMatch();
     progress.recordWord(p.word.lessonId, p.word.id, { correct: 1 });
   },
-  onMiss: () => {
+  onMiss: (piece) => {
     sfxWrong();
+    wobCell.value = piece.cell;
+    if (wobTimer) clearTimeout(wobTimer);
+    wobTimer = setTimeout(() => {
+      wobCell.value = null;
+    }, 480);
+    // 拼错不念别的词，把这只动物的名字再听一遍
+    void playTarget();
   },
-  onRound: () => {
-    // 拼完一只：停在完整图上 1.2s（showcase），够孩子看清再换下一只
-    celebrationTick();
+  onRound: (w) => {
+    // 拼完一只：有「I am a seal. I can …」就读这句，让孩子听到招牌动作；没有就只读名字
+    const line = actionCue(props.lesson.phrases, w.en);
+    // 每只拼完给一次成功触感（整局收尾才放彩带，避免 6 连炸屏）
+    hapticSuccess();
+    celebrationTick(line ? SHOWCASE_LINE_MS : SHOWCASE_MS);
+    if (line) void speakText(line.en);
+    else void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
   },
   onComplete: () => {
     celebrate();
@@ -58,12 +76,12 @@ const session = usePuzzleSession(() => props.words, {
   },
 });
 
-function celebrationTick() {
+function celebrationTick(ms = SHOWCASE_MS) {
   if (showcaseTimer) clearTimeout(showcaseTimer);
   showcaseTimer = setTimeout(() => {
     showcaseTimer = null;
     session.next();
-  }, SHOWCASE_MS);
+  }, ms);
 }
 
 const { layout, placed, total, targetCell, stars, percent, roundIndex, roundCount, currentWord, showcase } = session;
@@ -73,6 +91,7 @@ watch(percent, (p) => emit("progress", p), { immediate: true });
 
 /** 当前要拼的词（展示态 = 刚拼完的那只） */
 const word = currentWord;
+const cue = computed(() => (showcase.value ? actionCue(props.lesson.phrases, showcase.value.en) : null));
 
 /** 某一格的图块样式：把这只动物的词图按 2×2 切开取对应区（sprite 方式，零额外素材） */
 function cellStyle(cell: number) {
@@ -195,6 +214,7 @@ function attemptPlace(cell: number, dropAt: number = cell) {
 onBeforeUnmount(() => {
   endGrab();
   if (showcaseTimer) clearTimeout(showcaseTimer);
+  if (wobTimer) clearTimeout(wobTimer);
 });
 </script>
 
@@ -204,8 +224,8 @@ onBeforeUnmount(() => {
       <GameHud :done="roundIndex" :total="roundCount" label="拼一拼" @home="emit('home')" />
       <div class="pz-prompt">
       <button class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
-        <Volume2 class="k-ico" />
-        <SpeakWave v-if="speaking" size="sm" />
+        <SpeakWave v-if="speaking" size="lg" />
+        <Volume2 v-else class="k-ico" />
       </button>
       <div class="pz-word">
         <span class="pz-en">{{ word?.en }}</span>
@@ -232,7 +252,9 @@ onBeforeUnmount(() => {
             :style="placed.has(cell - 1) || showcase ? cellStyle(cell - 1) : undefined"
           ></div>
           <p v-if="showcase" class="pz-done">
-            <span class="pz-done-emoji">{{ showcase.emoji }}</span> {{ showcase.en }} 拼好啦！
+            <span class="pz-done-emoji">{{ showcase.emoji }}</span>
+            <span class="pz-done-line">{{ showcase.en }} 拼好啦！</span>
+            <span v-if="cue" class="pz-cue">{{ cue.zh }}</span>
           </p>
         </div>
 
@@ -242,7 +264,7 @@ onBeforeUnmount(() => {
             v-for="p in layout.rounds[roundIndex]?.pieces ?? []"
             :key="`${roundIndex}-${p.cell}`"
             class="pz-piece"
-            :class="{ isNext: p.cell === targetCell, gone: placed.has(p.cell) }"
+            :class="{ isNext: p.cell === targetCell, gone: placed.has(p.cell), wob: wobCell === p.cell }"
             :style="cellStyle(p.cell)"
             :aria-label="p.word.en"
             :data-haptic="p.cell === targetCell ? true : undefined"
@@ -273,14 +295,17 @@ onBeforeUnmount(() => {
   --pz-size: max(150px, min(calc(100vw - 32px), calc((100dvh - 300px) / 2), 340px));
 }
 
-/* 整屏铺一张手工纸桌面（四角纸雕云/叶）。压到半透明当"纹理"用：
- * 原图直接铺，星星会顶到 HUD、叶子会压住托盘右下角，抢拼图本身的注意力 */
+/* 手工纸桌面：CSS 暖底 + 轻颗粒，不依赖 desk.webp（整屏图会抢拼图注意力） */
 .puzzle::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/games/puzzle/desk.webp") center / cover no-repeat;
-  opacity: 0.55;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.35), transparent 22%),
+    radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.28), transparent 18%),
+    radial-gradient(ellipse 40% 30% at 8% 92%, rgba(120, 160, 90, 0.18), transparent 70%),
+    radial-gradient(ellipse 35% 28% at 92% 90%, rgba(120, 160, 90, 0.16), transparent 70%),
+    var(--puzzle-desk);
   pointer-events: none;
   z-index: 0;
 }
@@ -309,8 +334,8 @@ onBeforeUnmount(() => {
   color: var(--ink);
 }
 .pz-say {
-  width: clamp(44px, min(9vh, 9vw), 72px);
-  height: clamp(44px, min(9vh, 9vw), 72px);
+  width: clamp(52px, min(9vh, 9vw), 72px);
+  height: clamp(52px, min(9vh, 9vw), 72px);
   flex: none;
   border-radius: 50%;
   background: var(--blue);
@@ -439,18 +464,34 @@ onBeforeUnmount(() => {
   bottom: 10px;
   transform: translateX(-50%);
   margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--pz-board);
-  color: var(--pz-ink);
+  padding: 10px 16px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* 奶油底不跟暗色主题变，压在动物照片上仍能读清「拼好啦」 */
+  background: var(--tip-face);
+  color: var(--tip-ink);
   font-weight: var(--fw-strong);
-  font-size: var(--fs-small);
-  white-space: nowrap;
-  box-shadow: var(--shadow-soft);
-  animation: pz-done-in 0.28s ease-out both;
+  box-shadow: 0 4px 0 rgba(122, 88, 46, 0.22);
+  animation: pz-done-in 0.35s ease-out both;
+  font-size: var(--fs-body);
+  white-space: normal;
+  text-align: center;
+  max-width: min(300px, 84vw);
+}
+.pz-done-line {
+  font-weight: var(--fw-strong);
 }
 .pz-done-emoji {
-  font-size: 1.15em;
+  font-size: 1.25em;
+}
+.pz-cue {
+  display: block;
+  margin-top: 2px;
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-small);
 }
 @keyframes pz-done-in {
   from {
@@ -499,6 +540,16 @@ onBeforeUnmount(() => {
 .pz-piece.isNext {
   filter: drop-shadow(0 0 6px rgba(255, 200, 60, 0.9)) brightness(1.06);
   animation: pz-lift 1.1s ease-in-out infinite;
+}
+.pz-piece.wob,
+.pz-piece.isNext.wob {
+  animation: pz-wob 0.45s ease;
+}
+@keyframes pz-wob {
+  0%,
+  100% { transform: translateX(0); }
+  30% { transform: translateX(-8px) rotate(-3deg); }
+  70% { transform: translateX(8px) rotate(3deg); }
 }
 @keyframes pz-lift {
   0%,
@@ -553,8 +604,8 @@ onBeforeUnmount(() => {
     flex-direction: row;
     gap: 18px;
     height: 100%;
-    /* 桌面大窗口下光按高度收会撑到 550px+，把内容顶出屏幕：封顶 380 */
-    max-height: 380px;
+    /* iPad 横屏（约 768 高）用 58dvh 把拼块放大给手指；更高的桌面窗口封顶 460，避免顶出屏幕 */
+    max-height: min(58dvh, 460px);
   }
   .pz-board,
   .pz-tray {

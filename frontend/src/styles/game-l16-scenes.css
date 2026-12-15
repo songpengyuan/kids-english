@@ -1,0 +1,72 @@
+/**
+ * L16 玩法场景色（允许写在 styles/）—— 组件只引用这些变量。
+ * 材质方向：软胶玩具机；场景仍可用草地/天空，控件走 --sk-* / --game-hud-*。
+ */
+:root {
+  /* catch */
+  --catch-hill: #9fd0a8;
+
+  /* puzzle desk */
+  --puzzle-desk: linear-gradient(180deg, #efe6d4 0%, #e4d7c0 55%, #d9c9ae 100%);
+
+  /* whack lawn */
+  --whack-lawn-a: #9ccc5c;
+  --whack-lawn-b: #6fad3a;
+  --whack-lawn-c: #4f8f28;
+  --whack-mound-a: #6fad3a;
+  --whack-mound-b: #8fca63;
+  --whack-mound-c: #5a962e;
+  --whack-hole-deep: #3a2818;
+  --whack-hole-mid: #5c4030;
+  --whack-hole-rim: #8b6344;
+  --whack-hole-lip: #a67b52;
+
+  /* spinner fair */
+  --spin-sky-a: #ffe9b8;
+  --spin-sky-b: #fff4d8;
+  --spin-sky-c: #ffe0a8;
+  --spin-sky-d: #f0c078;
+  --spin-sky-e: #e8b06a;
+  --spin-stage: linear-gradient(180deg, #c48a4a 0%, #9a6a38 100%);
+  --spin-ok-bg: #c8f5a8;
+  --spin-ok-ink: #2f6b1f;
+
+  /* cannon */
+  --cannon-hill: #7ec0a8;
+  --cannon-sun: #fff7d6;
+  --cannon-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 48%, #9fd0f0 78%, #8ecf9a 100%);
+  --cannon-ok-bg: #c8f5a8;
+  --cannon-ok-ink: #2f6b1f;
+  --cannon-warn-bg: #ffe0b8;
+  --cannon-warn-ink: #8a4a12;
+  --cannon-ink: #1f4f66;
+  --cannon-card: #fffdf8;
+  --balloon-rose: #ffb3c4;
+  --balloon-rose-shine: #ffe0e8;
+  --balloon-sky: #8fd0ff;
+  --balloon-sky-shine: #e6f5ff;
+  --balloon-sun: #ffd36a;
+  --balloon-sun-shine: #fff3c8;
+  --balloon-mint: #8fe0b8;
+  --balloon-mint-shine: #e4fff2;
+  --burst-1: #ff8aa8;
+  --burst-2: #7ec8ff;
+  --burst-3: #ffd36a;
+  --burst-4: #7ad9b0;
+  --burst-5: #ffffff;
+  --burst-6: #c9a0ff;
+  --burst-7: #ffb38a;
+  --burst-8: #a8e6ff;
+  --cannon-lever: linear-gradient(180deg, var(--tip-face) 0%, #f0b84a 100%);
+  --cannon-lever-edge: #c9892a;
+  --cannon-hub: #6b7280;
+  --cannon-hub-deep: #374151;
+  --cannon-hub-rim: #9ca3af;
+  --cannon-barrel: linear-gradient(90deg, #e85a2a 0%, #ff9f6b 35%, #f06a3d 70%, #c24c28 100%);
+  --cannon-barrel-edge: #a83a1c;
+  --cannon-wheel: linear-gradient(180deg, #5a4030, #3a2818);
+  --cannon-fire: radial-gradient(circle at 35% 30%, #fff 0%, #ff8aa8 40%, #f06a3d 100%);
+  --cannon-fire-btn: linear-gradient(180deg, #ff9f6b, #f06a3d);
+  --cannon-fire-edge: #c24c28;
+  --cannon-fire-ink: #ffffff;
+}

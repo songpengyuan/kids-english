@@ -7,10 +7,9 @@
  * 眼睛期待的是整屏都是草地、按钮长在场景里。于是游戏关把全局 HeaderBar 让出来
  * （LessonView 的 immersive 分支），由本组件在场景上层画三个游戏化元件：
  *
- *   [回家圆钮]   [一串会点亮的种子]   [玩法木牌]
+ *   [回家圆键]   [指示灯进度]   [玩法名牌] —— 软胶玩具机
  *
- * 语义与旧顶栏完全一致：回家 = 退出（LessonView 仍会弹"还没玩完哦"确认），
- * 种子 = 本局进度（done/total，来自玩法 emit 的 progress/total）。
+ * 语义与旧顶栏一致：回家 = 退出（仍弹确认）；指示灯 = done/total。
  */
 import PathIcon from "../PathIcon.vue";
 
@@ -19,7 +18,7 @@ defineProps<{
   done: number;
   /** 本局总步数（0 = 不计步的玩法，只显示玩法名） */
   total: number;
-  /** 玩法名（木牌上的字） */
+  /** 玩法名（名牌上的字） */
   label?: string;
 }>();
 
@@ -63,30 +62,30 @@ const emit = defineEmits<{ home: [] }>();
 .ghud > * {
   pointer-events: auto;
 }
-/* 回家：奶油小圆钮，压在草地上像一颗扣子（和场景里的木牌/纸卡同一质感） */
+/* 回家：软胶圆键，顶缘高光 + 机壳厚度 */
 .ghud-home {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(38px, 9vmin, 52px);
-  height: clamp(38px, 9vmin, 52px);
+  width: clamp(52px, 9vmin, 64px);
+  height: clamp(52px, 9vmin, 64px);
   border: none;
   border-radius: 50%;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   color: var(--game-hud-ink);
   font-size: clamp(20px, 4.4vmin, 26px);
   box-shadow:
-    0 3px 0 var(--game-hud-edge),
-    0 6px 14px rgba(0, 0, 0, 0.22);
+    0 var(--sk-depth-sm) 0 var(--game-hud-edge),
+    var(--sk-shadow);
   cursor: pointer;
-  transition: transform 0.12s;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
 }
 .ghud-home:active {
-  transform: translateY(2px);
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
   box-shadow:
     0 1px 0 var(--game-hud-edge),
-    0 3px 8px rgba(0, 0, 0, 0.2);
+    var(--sk-shadow);
 }
 /* 进度：一串种子，做到哪颗亮到哪颗（不写数字，孩子看颜色就懂） */
 /* 中列只负责占位和居中；暗底只包住种子本身（横屏时否则会拉成一条灰长条） */
@@ -98,48 +97,44 @@ const emit = defineEmits<{ home: [] }>();
   min-width: 0;
   overflow: hidden;
 }
-/* 一层很淡的暗底：进度种子是奶油色，场景底色却可能是草地/纸图/天空，
-   没有底衬时在白纸面上几乎看不见 */
+/* 机身凹槽：托住指示灯，草地/天空底上都看得见 */
 .ghud-seeds {
   display: flex;
   align-items: center;
   gap: clamp(3px, 0.7vmin, 6px);
-  padding: 3px clamp(6px, 1.2vw, 10px);
+  padding: 4px clamp(8px, 1.4vw, 12px);
   border-radius: 999px;
-  background: rgba(64, 46, 22, 0.16);
+  background: var(--adv-panel-edge);
+  box-shadow: inset 0 2px 4px var(--sk-base);
 }
 .ghud-trail i {
   flex: none;
-  width: clamp(7px, 1.6vmin, 11px);
-  height: clamp(7px, 1.6vmin, 11px);
+  width: clamp(8px, 1.8vmin, 12px);
+  height: clamp(8px, 1.8vmin, 12px);
   border-radius: 50%;
   background: var(--game-dot);
-  box-shadow:
-    0 0 0 1.5px rgba(92, 68, 34, 0.5),
-    inset 0 -1px 2px rgba(120, 92, 50, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.18);
-  transition: background 0.2s, transform 0.2s;
+  box-shadow: inset 0 -1px 2px var(--sk-base);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 .ghud-trail i.on {
   background: var(--game-dot-on);
   box-shadow:
-    0 0 0 1.5px rgba(92, 68, 34, 0.55),
-    0 0 0 3.5px rgba(255, 255, 255, 0.5),
-    0 1px 3px rgba(0, 0, 0, 0.2);
-  transform: scale(1.08);
+    0 0 0 2px color-mix(in srgb, var(--game-hud-face) 80%, transparent),
+    inset 0 -1px 1px var(--sk-base);
+  transform: scale(1.12);
 }
-/* 玩法木牌：小、淡，只做"我在玩什么"的提示，不抢场景 */
+/* 玩法名牌：小软胶条，不抢场景 */
 .ghud-name {
   flex: none;
-  padding: 3px clamp(8px, 1.4vw, 12px);
+  padding: 4px clamp(10px, 1.6vw, 14px);
   border-radius: 999px;
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);
   color: var(--game-hud-ink);
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow:
-    0 2px 0 var(--game-hud-edge),
-    0 4px 10px rgba(0, 0, 0, 0.16);
+    0 var(--sk-depth-sm) 0 var(--game-hud-edge),
+    var(--sk-shadow);
   white-space: nowrap;
 }
 </style>

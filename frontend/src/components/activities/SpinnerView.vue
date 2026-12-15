@@ -10,19 +10,21 @@
  *  · 全部词读完后按完成度结算，满分 3 星（纯复习、不判对错）。
  *  · 右上角小喇叭是自愿示范：孩子想先听标准发音时可点，默认不自动播。
  *
- * 舞台契约（与其他玩法一致）：emit done / progress / total；
+ * 舞台契约（与其他玩法一致）：emit done / progress / total / home；
  * 示范发音走 speak(word.en, { lessonId, wordId })，缺失预生成 mp3 时回退浏览器 TTS。
+ * 2026-12 L16 样板课：改沉浸式 GameHud + 嘉年华浅色底，与单词炮/打地鼠同一套回家手感。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { speak } from "../../services/speech";
+import { speak, speakText } from "../../services/speech";
 import { sfxCorrect, sfxTap } from "../../services/effects";
 import { celebrate } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useMascot } from "../../composables/useMascot";
 import { shuffleWith } from "../../utils/quizSession";
 import { createRecorder, recorderSupported } from "../../utils/speechScore";
-import type { Word } from "../../data/lessons";
-import StageHead from "./StageHead.vue";
+import type { Phrase, Word } from "../../data/lessons";
+import { inviteCue } from "../../utils/actionCue";
+import GameHud from "./GameHud.vue";
 import {
   RotateCw,
   Volume2,
@@ -32,9 +34,9 @@ import {
   ThumbsUp,
 } from "@lucide/vue";
 
-const props = defineProps<{ words: Word[] }>();
+const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const mascot = useMascot();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 
@@ -201,17 +203,34 @@ const micLabel = computed(() => {
   if (micPhase.value === "done") return "读完啦，点下一转";
   return "点麦克风，大声读出来";
 });
+
+const tipText = computed(() =>
+  current.value ? "大声读出这个词，读完点下一转" : "转一转，先自己大声读出指针指到的单词"
+);
+const invite = computed(() => (current.value ? inviteCue(props.phrases, current.value.en) : null));
+/** 先开口说词；点「一起做动作」才听 Can you …，避免句子抢在开口前面。 */
+const inviteOpen = ref(false);
+watch(current, () => {
+  inviteOpen.value = false;
+});
+function playInvite() {
+  const line = invite.value;
+  if (!line) return;
+  inviteOpen.value = true;
+  void speakText(line.en);
+}
 </script>
 
 <template>
-  <div class="spinner view">
-    <StageHead class="spinner-head" :right-text="`已说 ${doneCount} / ${total}`">
-      <template #tip>
+  <div class="spinner view view--game">
+    <div class="spinner-hud">
+      <GameHud :done="doneCount" :total="total" label="转盘" @home="emit('home')" />
+      <p class="spin-tip" data-testid="spin-tip">
         <Mic v-if="current" class="k-ico tip-ico" />
         <RotateCw v-else class="k-ico tip-ico" />
-        {{ current ? "大声读出这个词，读完点下一转" : "转一转，先自己大声读出指针指到的单词" }}
-      </template>
-    </StageHead>
+        {{ tipText }}
+      </p>
+    </div>
 
     <div class="board view-body" :class="{ speaking: !!current }">
       <div class="wheel-wrap" :class="{ dense }">
@@ -282,6 +301,9 @@ const micLabel = computed(() => {
             <span class="current-zh">{{ current.zh }}</span>
           </div>
         </button>
+        <p v-if="micPhase === 'done'" class="say-ok" aria-live="polite">说得棒！</p>
+        <button v-if="invite" type="button" class="invite-btn" @click="playInvite">一起做动作</button>
+        <p v-if="inviteOpen && invite" class="current-cue">{{ invite.zh }}</p>
 
         <!-- 麦克风不可用：不阻塞，提示直接读 + 可继续 -->
         <div v-if="micBlocked || !canRecord" class="mic-blocked">
@@ -324,10 +346,71 @@ const micLabel = computed(() => {
 </template>
 
 <style scoped>
-.spinner-head {
-  margin-bottom: var(--gap-s);
+/* 嘉年华底：CSS 色带 + 木台感；不依赖整屏 fair.webp */
+.spinner {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 120, 120, 0.22) 0 18px,
+      rgba(255, 210, 90, 0.22) 18px 36px,
+      rgba(120, 190, 255, 0.2) 36px 54px,
+      rgba(160, 220, 140, 0.2) 54px 72px
+    ),
+    radial-gradient(90% 55% at 50% 0%, var(--spin-sky-a) 0%, transparent 58%),
+    linear-gradient(180deg, var(--spin-sky-b) 0%, var(--spin-sky-c) 38%, var(--spin-sky-d) 72%, var(--spin-sky-e) 100%);
 }
-.tip-ico { color: var(--orange); }
+.spinner::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: min(22%, 140px);
+  border-radius: 24px 24px 0 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 40%),
+    var(--spin-stage);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  z-index: 0;
+}
+.spinner > * {
+  position: relative;
+  z-index: 1;
+}
+.spinner-hud {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    0
+    max(12px, env(safe-area-inset-left));
+  z-index: 3;
+}
+.spin-tip {
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
+  border-radius: 999px;
+  background: var(--game-hud-face);
+  box-shadow: 0 3px 0 var(--game-hud-edge);
+  color: var(--game-hud-ink);
+  font-weight: var(--fw-mid);
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-align: center;
+}
+.tip-ico { color: var(--orange); flex: none; }
 
 .board {
   flex: 1;
@@ -337,6 +420,11 @@ const micLabel = computed(() => {
   justify-content: center;
   gap: var(--gap-m);
   min-height: 0;
+  padding:
+    clamp(6px, 1.4vh, 14px)
+    max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
 }
 /* 停词阶段：圆盘与词卡收紧成一个整体，把屏幕中段让给「说出来」这一组 */
 .board.speaking {
@@ -560,10 +648,49 @@ const micLabel = computed(() => {
   font-size: var(--fs-body);
   color: var(--ink-soft);
 }
+.invite-btn {
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-mid);
+  cursor: pointer;
+}
+.say-ok {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--spin-ok-bg);
+  color: var(--spin-ok-ink);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  box-shadow: 0 3px 0 rgba(47, 107, 31, 0.2);
+  animation: anim-pop 0.3s ease;
+}
+.current-cue {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  text-align: center;
+  box-shadow: 0 3px 0 rgba(122, 88, 46, 0.18);
+}
 .idle-hint {
   margin: 0;
-  color: var(--ink-faint);
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
+  border-radius: 999px;
+  /* 集市照片上 --ink-faint 会糊掉，跟单词炮提示同一张奶油牌 */
+  background: var(--game-hud-face);
+  box-shadow: 0 3px 0 var(--game-hud-edge);
+  color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
+  font-size: var(--fs-small);
   text-align: center;
 }
 
@@ -624,6 +751,7 @@ const micLabel = computed(() => {
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);
   border-radius: var(--radius-pill);
+  min-height: 52px;
   padding: var(--gap-s) var(--gap-l);
   cursor: pointer;
   box-shadow: var(--shadow-hard);
@@ -638,9 +766,13 @@ const micLabel = computed(() => {
 }
 .blocked-tip {
   margin: 0;
+  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
+  border-radius: 999px;
+  background: var(--game-hud-face);
+  box-shadow: 0 3px 0 var(--game-hud-edge);
   text-align: center;
   font-weight: var(--fw-mid);
-  color: var(--ink-soft);
+  color: var(--game-hud-ink);
   font-size: var(--fs-small);
 }
 
@@ -654,6 +786,8 @@ const micLabel = computed(() => {
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);
   border-radius: var(--radius-pill);
+  /* 主操作触控 ≥52（适配指南主操作下限 44，样板课统一抬到 52） */
+  min-height: 52px;
   padding: var(--gap-s) var(--gap-l);
   cursor: pointer;
   box-shadow: var(--shadow-hard);
@@ -667,6 +801,23 @@ const micLabel = computed(() => {
 .btn-ico.spinning { animation: spin-ico 0.9s linear infinite; }
 @keyframes spin-ico {
   to { transform: rotate(360deg); }
+}
+
+/* iPad 横屏：圆盘和「说出来」并排。圆盘按高度收，词卡留在右侧，不被圆盘挤出屏幕。 */
+@media (min-width: 768px) and (orientation: landscape) {
+  .board {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 4vw, 48px);
+  }
+  .wheel-wrap {
+    width: min(58vh, 44vw, 460px);
+  }
+  .say {
+    width: min(380px, 36vw);
+    flex: none;
+  }
 }
 
 /* 手机矮横屏（≤480px 高）：圆盘改由视口高度主导并整体压缩，
@@ -706,5 +857,15 @@ const micLabel = computed(() => {
   .next-btn { padding: 6px var(--gap-m); }
   .spin-btn { padding: 6px var(--gap-m); }
   .btn-ico { width: 18px; height: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel {
+    transition: none;
+  }
+  .btn-ico.spinning,
+  .mic.live {
+    animation: none;
+  }
 }
 </style>

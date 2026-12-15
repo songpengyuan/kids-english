@@ -245,12 +245,27 @@
   --whack-sign: #f6e4bf; /* 精修后的小木牌底色（代替旧白胶囊） */
   --whack-sign-edge: #b8894c; /* 木牌边框 + 钉子 */
   --whack-card: linear-gradient(180deg, #fffdf6 0%, #fdf3dd 100%); /* 动物背卡：奶油纸，和 spot 的卡片同一质感 */
-  /* 游戏关场景内 HUD（GameHud）：回家圆钮、进度种子、玩法木牌 */
-  --game-hud-face: linear-gradient(180deg, #fffdf6 0%, #f7e8c9 100%);
-  --game-hud-edge: #c69a5e;
-  --game-hud-ink: #6b4a25;
-  --game-dot: #fff8e6;
-  --game-dot-on: #f2a33a;
+  /* 游戏关场景内 HUD（GameHud）：软胶玩具机圆钮 / 指示灯进度 / 玩法名牌 */
+  --game-hud-face: linear-gradient(180deg, #ffffff 0%, #e8f4ff 55%, #d6ebff 100%);
+  --game-hud-edge: #6aa3c9;
+  --game-hud-ink: #2a4a5c;
+  --game-dot: #c5d9e8;
+  --game-dot-on: #00a3ff;
+  /* L16 关卡轨 / 冒险金键（软胶） */
+  --adv-face: linear-gradient(180deg, #ffe9a8 0%, #ffc857 55%, #f5a623 100%);
+  --adv-edge: #c9892a;
+  --adv-ink: #6b3d0a;
+  --adv-panel: #fffdf8;
+  --adv-panel-edge: #d4b896;
+  --station-a: #e8f4ff;
+  --station-b: #ffe8f2;
+  --station-c: #e4f8ec;
+  --station-d: #efe8ff;
+  --station-e: #fff0c2;
+  /* 场景内提示条：软胶黄条（替代各玩法里散落的 #ffe08a） */
+  --tip-face: #ffe08a;
+  --tip-ink: #7a4a12;
+  --tip-edge: #d4a84a;
   --catch-sky: linear-gradient(180deg, #dff1ff 0%, #bfe2fb 58%, #a8d4f2 100%);
   --catch-cloud: #ffffff;
   --catch-card: linear-gradient(180deg, #ffffff, #eef8ff);
@@ -282,6 +297,19 @@
   --order-slot: #f4e8ce;
   --order-ok: #eaf7dd;
   --order-card: linear-gradient(180deg, #fffef9 0%, #faf0d9 100%);
+  /* 纯 CSS 场景底（2026-12-14，GameScene 的 tone）：
+     插画底图细节多会跟卡片抢视线，连一连/跟我读这类"卡片才是主角"的关改用一层安静底色。
+     固定浅面（沉浸关是独立世界，不跟暗色主题变），地平线靠渐变收，不放任何道具。 */
+  --scene-glow: rgba(255, 251, 232, 0.9);
+  --scene-meadow-top: #eaf4d9;
+  --scene-meadow-bottom: #d7e8bf;
+  --scene-paper-top: #fffdf5;
+  --scene-paper-bottom: #f4e7cb;
+  --scene-sky-top: #e8f5ff;
+  --scene-sky-bottom: #c9e4f9;
+  --scene-stage-glow: rgba(255, 226, 150, 0.26);
+  --scene-stage-top: #3d3556;
+  --scene-stage-bottom: #241f38;
 
   /* —— 游戏关②：拼图拼一拼（components/activities/PuzzleView）——
    * 相框是"实体道具"：底板与空洞在两套主题下都保持暖木色，故文字用固定深墨。 */
@@ -373,6 +401,7 @@
   --fs-title: clamp(17px, min(3.1vh, 2.5vw), 27px);
   --fs-body: clamp(14px, min(2.2vh, 1.8vw), 19px);
   --fs-small: clamp(11px, min(1.7vh, 1.4vw), 15px);
+  --fs-tiny: clamp(10px, min(1.4vh, 1.2vw), 13px);
   --fs-btn: clamp(16px, min(2.6vh, 2.1vw), 23px);
   /* 大号 emoji / 表情图标 */
   --fs-emoji-hero: clamp(56px, min(14vh, 32vw), 168px); /* 播放页封面：手机竖屏收小一档，不抢歌词/播放器空间 */
@@ -554,6 +583,26 @@
   --sk-base: rgba(0, 0, 0, 0.55);
   --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
   --sk-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+
+  /* 软胶 HUD / 冒险键 · 暗色：降亮降饱和，避免在深底上「发光」 */
+  --game-hud-face: linear-gradient(180deg, #3a4860 0%, #2a3548 100%);
+  --game-hud-edge: #1a2433;
+  --game-hud-ink: #e8f0ff;
+  --game-dot: #4a5a72;
+  --game-dot-on: #3ec6ff;
+  --adv-face: linear-gradient(180deg, #c9892a 0%, #a86f12 100%);
+  --adv-edge: #6b3d0a;
+  --adv-ink: #fff7e8;
+  --adv-panel: #2a3344;
+  --adv-panel-edge: #1a2230;
+  --station-a: #2a3a50;
+  --station-b: #3a2a40;
+  --station-c: #2a3a34;
+  --station-d: #322a48;
+  --station-e: #3a3420;
+  --tip-face: #c9892a;
+  --tip-ink: #fff7e8;
+  --tip-edge: #6b3d0a;
 }
 
 /* ===== 断点约定（供参考，CSS 无法定义变量化断点，改动时请同步各处） =====
@@ -634,6 +683,7 @@
     --fs-title: clamp(20px, min(3.6vh, 3vw), 36px);
     --fs-body: clamp(16px, min(2.6vh, 2.2vw), 26px);
     --fs-small: clamp(13px, min(2vh, 1.7vw), 20px);
+    --fs-tiny: clamp(11px, min(1.6vh, 1.3vw), 15px);
     --fs-btn: clamp(18px, min(3vh, 2.5vw), 30px);
 
     --fs-emoji-hero: clamp(80px, min(20vh, 30vw), 180px);

@@ -14,16 +14,18 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
-import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { celebrate, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useEchoSay } from "../../composables/useEchoSay";
-import type { Word } from "../../data/lessons";
+import type { Phrase, Word } from "../../data/lessons";
+import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
 
-const props = defineProps<{ words: Word[] }>();
+const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
@@ -61,13 +63,21 @@ const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
     sfxPop();
+    hapticSuccess();
     bonked.value = w.id;
     combo.value += 1;
+    if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 先让孩子听清标准音，再请他跟着说（回声里自己会播，别重复播两遍）
     const started = echo.say(w);
-    if (!started) void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    later(advance, started ? ECHO_SAFETY_MS : 780);
+    if (started) {
+      later(advance, ECHO_SAFETY_MS);
+    } else {
+      const shownAt = Date.now();
+      void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
+        later(advance, Math.max(0, 780 - (Date.now() - shownAt)));
+      });
+    }
   },
   onWrong: (picked) => {
     sfxWrong();
@@ -77,7 +87,8 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       if (dipped.value === picked.id) dipped.value = null;
     }, 620);
-    void speak(picked.en, { lessonId: picked.lessonId, wordId: picked.id });
+    // 不念被拍错的动物：再听一遍题目（后半局仍是 Find the …）。
+    void playTarget();
   },
   onExplore: (w) => {
     sfxTap();
@@ -86,6 +97,8 @@ const session = useQuizSession<Word>(() => props.words, {
 });
 
 const { q, total, wrongPicks, locked, idx } = session;
+const bonkedWord = computed(() => props.words.find((w) => w.id === bonked.value) ?? null);
+const cue = computed(() => (bonkedWord.value ? actionCue(props.phrases, bonkedWord.value.en) : null));
 
 watch(total, () => emit("total", total.value), { immediate: true });
 
@@ -104,7 +117,11 @@ async function playTarget() {
   if (!t) return;
   speaking.value = true;
   try {
-    await speak(t.en, { lessonId: t.lessonId, wordId: t.id });
+    // 后半局升级成短指令（Find the X），前半局仍是单词——
+    // 同一套拍洞动作，从听词过渡到听懂指令（docs/gamification/03-l16.md）。
+    const usePhrase = idx.value >= Math.ceil(total.value / 2);
+    const line = usePhrase ? `Find the ${t.en}!` : t.en;
+    await speak(line, { lessonId: t.lessonId, wordId: usePhrase ? undefined : t.id, ttsOnly: usePhrase });
   } finally {
     speaking.value = false;
   }
@@ -130,6 +147,11 @@ function wordAt(index: number): Word | null {
 }
 
 function onHole(index: number) {
+  // 拍中之后的跟读不挡住下一只：再点一下草地或地鼠就继续
+  if (bonked.value) {
+    advance();
+    return;
+  }
   const w = wordAt(index);
   if (!w) {
     sfxTap();
@@ -137,9 +159,6 @@ function onHole(index: number) {
   }
   if (locked.value) return;
   if (wrongPicks.value.has(w.id)) return;
-  if (bonked.value) return;
-  // 回声正在收音时先别接新的一拍（否则会把孩子自己的声音当成答题）
-  if (echo.phase.value === "listening") return;
   session.pick(w);
 }
 
@@ -180,7 +199,7 @@ onBeforeUnmount(() => {
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
           </button>
-          <p class="tip">听一听，拍中钻出来的那一只</p>
+          <p class="tip">{{ idx >= Math.ceil(total / 2) ? "听指令，找出那一只" : "听一听，拍中钻出来的那一只" }}</p>
         </div>
       </div>
 
@@ -235,6 +254,13 @@ onBeforeUnmount(() => {
       <Transition name="combo">
         <div v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</div>
       </Transition>
+      <p
+        v-if="bonked"
+        class="action-cue action-cue--hit"
+        aria-live="polite"
+      >
+        {{ cue ? cue.zh : "拍中啦！" }}
+      </p>
 
       <!-- 回声：拍中之后请孩子说一遍（识别不可用时整块不渲染） -->
       <Transition name="echo">
@@ -243,6 +269,7 @@ onBeforeUnmount(() => {
           class="echo-slot"
           :phase="echo.phase.value"
           :word="echo.target.value"
+          @click="advance"
         />
       </Transition>
     </div>
@@ -316,9 +343,13 @@ onBeforeUnmount(() => {
     calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px))
     calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
   border-radius: 0;
+  /* 草地：CSS 色斑为主；洞口仍用小图 hole.webp。整屏 field/turf 不再默认依赖 */
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 34%),
-    url("/games/whack/turf.webp") center / cover no-repeat,
+    radial-gradient(ellipse 50% 35% at 20% 30%, rgba(120, 180, 70, 0.45), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 80% 55%, rgba(90, 150, 50, 0.4), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 85%, rgba(70, 120, 40, 0.35), transparent 65%),
+    linear-gradient(180deg, var(--whack-lawn-a) 0%, var(--whack-mound-a) 48%, var(--whack-lawn-c) 100%),
     var(--whack-turf);
   box-shadow: inset 0 -14px 40px rgba(30, 50, 16, 0.2);
   overflow: hidden;
@@ -406,16 +437,19 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 边角草叶：压在纹理上，给场地"长出来"的层次 */
+/* 边角草叶：纯 CSS 色瓣，不依赖 tuft.webp */
 .tuft {
   position: absolute;
   z-index: 3;
   width: clamp(48px, 11vw, 96px);
   aspect-ratio: 1;
-  background: url("/games/whack/tuft.webp") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.95;
+  opacity: 0.92;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+  background:
+    radial-gradient(ellipse 28% 55% at 32% 58%, var(--whack-mound-a) 0 70%, transparent 72%),
+    radial-gradient(ellipse 26% 52% at 50% 48%, var(--whack-mound-b) 0 70%, transparent 72%),
+    radial-gradient(ellipse 28% 55% at 68% 58%, var(--whack-mound-c) 0 70%, transparent 72%);
 }
 .tuft.t1 {
   left: 2%;
@@ -446,7 +480,24 @@ onBeforeUnmount(() => {
   height: clamp(88px, 124cqmin, 240px);
   transform: translateX(-50%);
 }
-/* 土堆：贴图自带土粒与深坑，比纯椭圆有厚度 */
+/* CSS 土堆兜底：hole.webp 缺失时仍有可辨的洞；有图时叠在上面 */
+.pit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 88%;
+  height: 42%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 35%, var(--whack-hole-deep) 0%, var(--whack-hole-mid) 45%, var(--whack-hole-rim) 78%, var(--whack-hole-lip) 100%);
+  box-shadow:
+    inset 0 10px 14px rgba(0, 0, 0, 0.35),
+    0 4px 0 rgba(0, 0, 0, 0.12);
+  z-index: 0;
+  pointer-events: none;
+}
 .mound {
   position: absolute;
   left: 50%;
@@ -685,13 +736,37 @@ onBeforeUnmount(() => {
 .combo-leave-active {
   transition: transform 0.18s, opacity 0.18s;
 }
+.action-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  max-width: min(320px, 86vw);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--game-hud-face);
+  box-shadow: 0 3px 0 var(--game-hud-edge);
+  color: var(--game-hud-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-body);
+  text-align: center;
+  pointer-events: none;
+}
+.action-cue--hit {
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  box-shadow: 0 4px 0 rgba(122, 88, 46, 0.22);
+  animation: anim-pop 0.3s ease;
+}
 .combo-enter-from,
 .combo-leave-to {
   opacity: 0;
   transform: scale(0.8) translateY(4px);
 }
 
-/* 回声气泡：贴在场地下沿居中，盖住底部一排名签也不影响答题（收音时不接新点击） */
+/* 回声气泡：贴在场地下沿居中。点气泡或再点草地都会接着玩，跟读不卡住下一只 */
 .echo-slot {
   position: absolute;
   left: 50%;
@@ -823,9 +898,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 低端机/省电模式：去掉升起、抖动、星屑与呼吸，只留拍中那一下缩放 */
-@media (prefers-reduced-motion: reduce) {
-  /* 顶部一层很淡的暗角：HUD 元件是奶油色，压在亮草地上需要一点对比才立得住 */
+/* 顶部淡暗角：奶油 HUD 压在亮草地上更立得住 */
 .field::after {
   content: "";
   position: absolute;
@@ -835,7 +908,10 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, rgba(38, 58, 22, 0.16), rgba(38, 58, 22, 0));
   pointer-events: none;
 }
-.field.hit {
+
+/* 低端机/省电模式：去掉升起、抖动、星屑与呼吸，只留拍中那一下缩放 */
+@media (prefers-reduced-motion: reduce) {
+  .field.hit {
     animation: none;
   }
   .mole-body,
@@ -851,6 +927,5 @@ onBeforeUnmount(() => {
   .gain {
     display: none;
   }
-
 }
 </style>

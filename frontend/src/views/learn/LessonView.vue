@@ -13,6 +13,7 @@ import LearnStage from "../../components/activities/LearnStage.vue";
 import QuizView from "../../components/activities/QuizView.vue";
 import PopView from "../../components/activities/PopView.vue";
 import PuzzleView from "../../components/activities/PuzzleView.vue";
+import CannonView from "../../components/activities/CannonView.vue";
 import WhackView from "../../components/activities/WhackView.vue";
 import CatchView from "../../components/activities/CatchView.vue";
 import SpotView from "../../components/activities/SpotView.vue";
@@ -31,6 +32,12 @@ import LessonProgressHeader from "../../components/lesson/LessonProgressHeader.v
 import AppDialog from "../../components/ui/AppDialog.vue";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, wordGroupsOf, type Lesson, type Word } from "../../data/lessons";
+import { orderMenuKeys } from "../../utils/deviceRole";
+import { isImmersiveStage } from "../../utils/gameShell";
+import { useDeviceRole } from "../../composables/useDeviceRole";
+import { useAdventure } from "../../composables/useAdventure";
+import { finaleCue } from "../../utils/actionCue";
+import { adventureStepMeta } from "../../utils/adventurePack";
 import { useContentStore } from "../../stores/content";
 import { speak, speakZh } from "../../services/speech";
 import { useProgressStore } from "../../stores/progress";
@@ -40,7 +47,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useViewport } from "../../composables/useViewport";
 import { useQuest, type QuestAct } from "../../composables/useQuest";
 import { useLessonFlow, type LessonStage } from "../../composables/useLessonFlow";
-import { Apple, BookOpen, Hammer, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Search, Sparkles, Puzzle } from "@lucide/vue";
+import { Apple, BookOpen, Hammer, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Search, Sparkles, Puzzle, Target } from "@lucide/vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -48,6 +55,7 @@ const content = useContentStore();
 const route = useRoute();
 const router = useRouter();
 const { isNarrow } = useViewport();
+const { role: deviceRole } = useDeviceRole();
 
 const lessonId = computed(() => (typeof route.params.id === "string" ? route.params.id : ""));
 /**
@@ -98,12 +106,13 @@ const ACT_META: Record<string, Omit<QuestAct, "key">> = {
   // puzzle 拼的是这一课歌谣的封面，与唱童谣同族，用 green。
   pop: { name: "戳泡泡", icon: Sparkles, tone: "blue", game: "pop", desc: "听声音戳破对的泡泡" },
   puzzle: { name: "拼一拼", icon: Puzzle, tone: "green", game: "puzzle", desc: "把这一课的歌谣封面拼回来" },
-  // 试点游戏关（2026-12-13，首例 l16）：三个都沿用"同族复用 hue"的口径 ——
-  // 打地鼠与戳泡泡同族（听音拍中）用 blue；接果子是"接住"动作、偏热闹，用 orange；
-  // 找一找是视觉搜索、偏静，用 purple。
+  // 试点游戏关（首例 l16）：沿用"同族复用 hue" ——
+  // 单词炮与听音选图同族（听音四选一）用 blue；打地鼠同族 blue；
+  // 接果子偏热闹用 orange；找一找偏静用 purple。
+  cannon: { name: "单词炮", icon: Target, tone: "blue", game: "cannon", desc: "听声音打中对的气球" },
   whack: { name: "打地鼠", icon: Hammer, tone: "blue", game: "whack", desc: "听声音拍中冒出来的动物" },
-  catch: { name: "接果子", icon: Apple, tone: "orange", game: "catch", desc: "听声音接住落下来的那一颗" },
-  spot: { name: "找一找", icon: Search, tone: "purple", game: "spot", desc: "在藏宝图里找出听到的词" },
+  catch: { name: "接果子", icon: Apple, tone: "orange", game: "catch", desc: "听声音接住落下来的小伙伴" },
+  spot: { name: "找一找", icon: Search, tone: "purple", game: "spot", desc: "在运动场里找出听到的词" },
 };
 const activities = computed<QuestAct[]>(() => {
   const l = lesson.value;
@@ -161,9 +170,14 @@ const {
 } = flow;
 
 /** 菜单数据：玩法 + 已获星徽章（星数来自进度，注入后交给 LessonMenu 纯渲染） */
-const menuActs = computed(() =>
-  activities.value.map((a) => ({ ...a, stars: showStars(a.key) }))
-);
+const menuActs = computed(() => {
+  const withStars = activities.value.map((a) => ({ ...a, stars: showStars(a.key) }));
+  const order = orderMenuKeys(
+    withStars.map((a) => a.key),
+    deviceRole.value
+  );
+  return order.map((key) => withStars.find((a) => a.key === key)!);
+});
 
 /** 点击玩法卡片：读中文玩法名 + 进入玩法 */
 function openSound(a: (typeof activities.value)[number]) {
@@ -207,22 +221,40 @@ const chestReady = computed(() => {
 function claimChest() {
   if (lessonId.value) progress.markChest(lessonId.value);
 }
-/** 沉浸式游戏关（2026-12-13 试点 l16）：整屏就是游戏世界，不挂全局顶栏，
- *  由玩法自己画场景内 HUD（GameHud：回家 + 本局进度种子 + 玩法木牌）。
- *  名单式开关而不是"所有 PlayStage 都沉浸"：其余玩法是页面型（卡片列表/歌词/朗读），
- *  场景就是奶油纸背景，硬铺全屏反而空。 */
-const IMMERSIVE_STAGES: ReadonlySet<string> = new Set([
-  "whack",
-  "spot",
-  "catch",
-  "puzzle",
-  "pop",
-  // 第二批（2026-12-13）：听音选图 / 翻牌记忆，场景底走 GameScene
-  "quiz",
-  "memory",
-  // 第三批（2026-12-14）：拼句子，纸艺阅读角
-  "order",
-]);
+
+/** 短冒险：编排在 adventurePack / useAdventure，本页只接线 */
+const inAdventure = computed(() => String(route.query.adventure || "") === "1");
+const adventureAct = computed(() =>
+  stage.value === "result" ? splitActKey(lastActKey.value).act : stage.value
+);
+const {
+  cast: adventureCastWords,
+  words: adventureWords,
+  next: adventureNext,
+  progress: adventureProgress,
+  resetCast: resetAdventureCast,
+} = useAdventure({
+  enabled: () => inAdventure.value,
+  lesson: () => lesson.value,
+  currentAct: () => adventureAct.value,
+  onResult: () => stage.value === "result",
+});
+const finaleLine = computed(() => finaleCue(lesson.value?.phrases));
+const adventureStepLabel = computed(
+  () => adventureStepMeta(adventureAct.value)?.name ?? null
+);
+
+function goAdventureNext() {
+  const next = adventureNext.value;
+  if (!next || !lessonId.value) return;
+  void router.push({ path: `/course/${lessonId.value}/${next.actKey}`, query: { adventure: "1" } });
+}
+function replayAdventure() {
+  if (!lessonId.value) return;
+  resetAdventureCast();
+  void router.push({ path: `/course/${lessonId.value}/puzzle`, query: { adventure: "1" } });
+}
+/** 沉浸名单见 utils/gameShell；本页只决定是否藏 HeaderBar */
 const immersivePlay = ref(false);
 /** 玩法页（答题中）：顶部按钮用"关闭"（✕）而非返回箭头（多邻国式）。
  *  除 menu/result 外都是玩法页——别再手写玩法 key 列表（新增 memory/order 时漏项，
@@ -243,7 +275,7 @@ function onBack() {
 watch(
   [isPlay, stage],
   ([play, s]) => {
-    immersivePlay.value = play && IMMERSIVE_STAGES.has(s);
+    immersivePlay.value = play && isImmersiveStage(s);
   },
   { immediate: true }
 );
@@ -356,6 +388,7 @@ const GROUP_REMOUNT: ReadonlySet<string> = new Set([
   "talk",
   "pop",
   "puzzle",
+  "cannon",
   "whack",
   "catch",
   "spot"
@@ -370,17 +403,32 @@ const STAGE_BINDINGS: Record<
   match: { component: MatchView, props: (c) => ({ words: c.words, colorPairs: c.lesson.colorPairs }) },
   speak: { component: SpeakView, props: (c) => ({ words: c.words }) },
   order: { component: OrderView, props: (c) => ({ lesson: c.lesson }) },
-  song: { component: SongView, props: (c) => ({ lesson: c.lesson, group: c.group }) },
+  song: {
+    component: SongView,
+    props: (c) => {
+      const media = String(route.query.media || "");
+      const prefer =
+        media === "audio" || media === "video" || media === "stage"
+          ? media
+          : deviceRole.value === "listen"
+            ? "audio"
+            : deviceRole.value === "watch"
+              ? "video"
+              : undefined;
+      return { lesson: c.lesson, group: c.group, prefer };
+    },
+  },
   talk: { component: TalkView, props: (c) => ({ lesson: c.lesson, words: c.words }) },
-  spinner: { component: SpinnerView, props: (c) => ({ words: c.words }) },
+  spinner: { component: SpinnerView, props: (c) => ({ words: inAdventure.value ? adventureWords.value : c.words, phrases: c.lesson.phrases }) },
   // 游戏关（2026-12-09）：新动作玩法。pop 用词表（听音戳泡泡）；
   // puzzle 需要课时（封面切块）+ 词表（六块各对应一个词）。
   pop: { component: PopView, props: (c) => ({ words: c.words }) },
-  puzzle: { component: PuzzleView, props: (c) => ({ lesson: c.lesson, words: c.words }) },
-  // 试点游戏关（2026-12-13）：三个都只吃词表（听音拍/接/找），不碰课时结构。
-  whack: { component: WhackView, props: (c) => ({ words: c.words }) },
-  catch: { component: CatchView, props: (c) => ({ words: c.words }) },
-  spot: { component: SpotView, props: (c) => ({ words: c.words }) },
+  puzzle: { component: PuzzleView, props: (c) => ({ lesson: c.lesson, words: inAdventure.value ? adventureWords.value : c.words }) },
+  // 试点游戏关：都只吃词表（听音打/拍/接/找），不碰课时结构。
+  cannon: { component: CannonView, props: (c) => ({ words: inAdventure.value ? adventureWords.value : c.words, phrases: c.lesson.phrases }) },
+  whack: { component: WhackView, props: (c) => ({ words: inAdventure.value ? adventureWords.value : c.words, phrases: c.lesson.phrases }) },
+  catch: { component: CatchView, props: (c) => ({ words: c.words, phrases: c.lesson.phrases }) },
+  spot: { component: SpotView, props: (c) => ({ words: c.words, phrases: c.lesson.phrases }) },
 };
 /** 当前玩法的渲染描述（menu/result 阶段为 null，模板据此落到菜单/结算分支） */
 const playStage = computed(() => {
@@ -398,6 +446,10 @@ const playStage = computed(() => {
 
 <template>
   <div v-if="lesson" class="lesson view" :class="{ 'lesson--game': immersivePlay }">
+    <p v-if="immersivePlay && adventureProgress && !adventureProgress.done" class="adv-live">
+      冒险 {{ adventureProgress.index }}/{{ adventureProgress.total }}
+      <template v-if="adventureStepLabel"> · {{ adventureStepLabel }}</template>
+    </p>
     <!-- 玩法局不挂星/贝壳/火焰徽章（2026-11 口径：数据看「我的」页，局内顶栏只留本局进度，
          避免抢注意力；菜单 menu 与结算 result 仍保留徽章做奖励反馈） -->
     <HeaderBar
@@ -466,6 +518,19 @@ const playStage = computed(() => {
     <LessonThemeBanner v-if="lesson && !isPlay" :lesson="lesson" />
     </HeaderBar>
 
+    <!-- 沉浸童谣：顶栏藏了，词群切歌条浮在场景上（软胶键） -->
+    <div v-if="immersivePlay && showGroupSwitch" class="group-switch group-switch--float" role="tablist" aria-label="切歌">
+      <button
+        v-for="g in groupTabs"
+        :key="g.value"
+        type="button"
+        class="group-switch__btn"
+        :class="{ on: activeGroup === g.value }"
+        data-haptic
+        @click="activeGroup = g.value"
+      >{{ g.label }}</button>
+    </div>
+
     <!-- 课时菜单：玩法瓷片（家长陪练视角；闯关地图是默认落地页，这里不再放闯关入口） -->
     <LessonMenu
       v-if="stage === 'menu' && !questMode"
@@ -503,10 +568,16 @@ const playStage = computed(() => {
       :chest-ready="chestReady"
       :lesson-complete="lessonComplete"
       :max-stars="lastActKey === 'song' ? 1 : 3"
+      :adventure-next="!questMode ? adventureNext : null"
+      :adventure-progress="!questMode ? adventureProgress : null"
+      :adventure-cast="adventureProgress?.done ? adventureCastWords : []"
+      :finale-line="adventureProgress?.done ? finaleLine : null"
       @go-next-level="goNextLevel"
       @to-menu="toMenu"
       @go-next-lesson="router.push('/course/' + (nextLesson?.id ?? ''))"
       @open-chest="claimChest"
+      @go-adventure-next="goAdventureNext"
+      @replay-adventure="replayAdventure"
     />
 
     <!-- 玩法中退出确认：孩子误触左上角的高频兜底 -->
@@ -537,6 +608,22 @@ const playStage = computed(() => {
   padding: 0;
   gap: 0;
   overflow: hidden;
+}
+.adv-live {
+  position: absolute;
+  /* 不盖住顶栏正中的进度种子：种子是孩子看「做到哪了」的地方 */
+  top: calc(env(safe-area-inset-top) + 60px);
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 6;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--adv-ink);
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-mid);
+  box-shadow: 0 3px 0 var(--tip-edge);
+  pointer-events: none;
 }
 
 /* ---------- 每课主题条 ----------
@@ -608,6 +695,39 @@ const playStage = computed(() => {
   background: var(--brand);
   color: var(--on-tone);
 }
+
+.group-switch--float {
+  position: absolute;
+  z-index: calc(var(--z-bar) + 2);
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--sk-gloss), var(--adv-panel);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--adv-panel-edge), var(--sk-shadow);
+}
+.group-switch--float .group-switch__btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--sk-gloss), var(--game-hud-face);
+  color: var(--game-hud-ink);
+  box-shadow: 0 2px 0 var(--game-hud-edge);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-small);
+}
+.group-switch--float .group-switch__btn.on {
+  background: var(--sk-gloss), var(--brand);
+  color: var(--on-tone);
+  box-shadow: 0 2px 0 var(--brand-dark);
+}
+.group-switch--float .group-switch__btn:active {
+  transform: translateY(1px);
+}
+
 
 .hdr-title-tap {
   cursor: pointer;

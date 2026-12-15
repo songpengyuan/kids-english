@@ -22,10 +22,12 @@ import { useContentStore } from "../../stores/content";
 import { useProgressStore } from "../../stores/progress";
 import { speak, speakText, speakZh } from "../../services/speech";
 import { emojiCoverUrl } from "../../utils/emojiCover";
-import { Play } from "@lucide/vue";
+import { Clapperboard, Headphones, Play, Sparkles } from "@lucide/vue";
+import { useDeviceRole } from "../../composables/useDeviceRole";
 
 const route = useRoute();
 const router = useRouter();
+const { role } = useDeviceRole();
 const content = useContentStore();
 const progress = useProgressStore();
 
@@ -130,6 +132,58 @@ const ctaLabel = computed(() => {
 });
 function goLearn() {
   void router.push(`/course/${lessonId.value}`);
+}
+
+/** L16 样板课短冒险入口：直接进拼图工坊（认识伙伴），孩子也能从菜单自由选其他游戏关。
+ *  用 games 含 cannon 判定，避免硬编码课时 id。 */
+const hasAdventure = computed(() => !!lesson.value?.games?.includes("cannon"));
+function goAdventure() {
+  void speakZh("开始冒险");
+  // adventure=1：结算页会串 puzzle → cannon → whack → spinner
+  void router.push({ path: `/course/${lessonId.value}/puzzle`, query: { adventure: "1" } });
+}
+const canWatch = computed(() => !!lesson.value?.song?.video && lesson.value.song.pending !== true);
+const canHear = computed(() => !!lesson.value?.song?.audio && lesson.value.song.pending !== true);
+
+type AboutAction = "adventure" | "video" | "audio" | "ears" | "menu";
+const primaryAction = computed<{ label: string; kind: AboutAction }>(() => {
+  if (role.value === "play" && hasAdventure.value) return { label: "开始冒险", kind: "adventure" };
+  if (role.value === "watch" && canWatch.value) return { label: "看视频", kind: "video" };
+  if (role.value === "listen" && canHear.value) return { label: "听这首歌", kind: "audio" };
+  if (role.value === "listen") return { label: "去磨耳朵", kind: "ears" };
+  return { label: ctaLabel.value, kind: "menu" };
+});
+const secondaryAction = computed<{ label: string; kind: AboutAction } | null>(() => {
+  if (role.value === "play") return { label: ctaLabel.value, kind: "menu" };
+  if (role.value === "watch") return { label: "学单词", kind: "menu" };
+  if (role.value === "listen" && canHear.value) return { label: "去磨耳朵", kind: "ears" };
+  return null;
+});
+const roleHint = computed(() => {
+  if (role.value === "play") return "横屏玩游戏";
+  if (role.value === "watch") return "看视频，学单词";
+  return "听歌磨耳朵";
+});
+function runAction(kind: AboutAction) {
+  const id = lessonId.value;
+  if (kind === "adventure") return goAdventure();
+  if (kind === "video") {
+    void speakZh("看视频");
+    void router.push({ path: `/course/${id}/song`, query: { media: "video" } });
+    return;
+  }
+  if (kind === "audio") {
+    void speakZh("听这首歌");
+    void router.push({ path: `/course/${id}/song`, query: { media: "audio" } });
+    return;
+  }
+  if (kind === "ears") {
+    void speakZh("磨耳朵");
+    void router.push("/listen");
+    return;
+  }
+  void speakZh(kind === "menu" && role.value === "watch" ? "学单词" : "开始学习");
+  goLearn();
 }
 
 /* 点读：详情页的标题和词卡都能出声——词卡优先用课时里预生成的童声 mp3，
@@ -267,13 +321,42 @@ function goBack() {
         </div>
       </section>
 
-      <!-- 主行动：进现在的关卡列表（#/course/:id） -->
-      <div class="cta-bar">
-        <button class="cta" @click="goLearn">
-          <Play class="cta-ico" />
-          <span>{{ ctaLabel }}</span>
+      <p v-if="hasAdventure" class="adv-blurb">
+        动物奇趣运动会：拼图认识伙伴 → 单词炮打气球 → 打地鼠找动物 → 转盘大声说
+      </p>
+      <p class="role-hint">{{ roleHint }}</p>
+
+      <div class="cta-bar" :class="{ 'cta-bar--split': !!secondaryAction }">
+        <button
+          class="cta"
+          :class="{ 'cta--adventure': primaryAction.kind === 'adventure' }"
+          @click="runAction(primaryAction.kind)"
+        >
+          <Sparkles v-if="primaryAction.kind === 'adventure'" class="cta-ico" />
+          <Clapperboard v-else-if="primaryAction.kind === 'video'" class="cta-ico" />
+          <Headphones v-else-if="primaryAction.kind === 'audio' || primaryAction.kind === 'ears'" class="cta-ico" />
+          <Play v-else class="cta-ico" />
+          <span>{{ primaryAction.label }}</span>
+        </button>
+        <button
+          v-if="secondaryAction"
+          class="cta cta--secondary"
+          @click="runAction(secondaryAction.kind)"
+        >
+          <span>{{ secondaryAction.label }}</span>
         </button>
       </div>
+      <!-- 非 play 端主任务是视频/磨耳朵；冒险不抢第一下，但仍要找得到（01 原则） -->
+      <button
+        v-if="hasAdventure && role !== 'play'"
+        type="button"
+        class="cta-quiet"
+        data-testid="about-adventure-quiet"
+        @click="goAdventure"
+      >
+        也可以开始冒险
+      </button>
+      <button v-if="role === 'listen'" type="button" class="cta-quiet" @click="goLearn">看看这课的单词</button>
     </div>
 
     <div v-else class="about-empty">这节课的介绍还没准备好</div>
@@ -573,13 +656,47 @@ function goBack() {
   color: var(--orange);
 }
 
+.adv-blurb {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: center;
+}
+
 /* 主行动：粘在滚动区底部的“开始学习 / 继续学习” */
+.role-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+}
+.cta-quiet {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
 .cta-bar {
   position: sticky;
   bottom: 0;
   z-index: 2;
   padding: 10px 0 2px;
   background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cta-bar--split {
+  gap: 8px;
 }
 .cta {
   display: flex;
@@ -600,6 +717,21 @@ function goBack() {
 .cta:active {
   transform: translateY(2px);
   box-shadow: var(--shadow-soft);
+}
+.cta--adventure {
+  background: var(--sk-gloss), var(--adv-face);
+  color: var(--adv-ink);
+  box-shadow: 0 var(--sk-depth) 0 var(--adv-edge), var(--sk-shadow);
+}
+.cta--adventure:active {
+  transform: translateY(calc(var(--sk-depth) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--adv-edge);
+}
+.cta--secondary {
+  background: var(--card-bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  border: 2px solid var(--line);
 }
 .cta-ico {
   width: 1.1em;

@@ -368,13 +368,16 @@ html.no-bottom-nav #app {
 /* ---------- 通用按钮 ---------- */
 /* inline-flex 而不是默认的 inline-block：按钮里要能放图标 + 文字并自动居中、留间距 */
 .k-btn {
-  background: var(--brand);
+  /* 软胶玩具机 L2：高光顶面 + 实心底座厚度 */
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-size: var(--fs-btn);
   font-weight: var(--fw-mid);
   padding: clamp(10px, 1.8vh, 14px) clamp(20px, 3vw, 32px);
   border-radius: var(--radius-s);
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
+  box-shadow:
+    0 var(--press) 0 var(--brand-dark),
+    var(--sk-shadow);
   transition: transform var(--dur-fast), box-shadow var(--dur-fast);
   min-height: var(--tap-min);
   display: inline-flex;
@@ -383,7 +386,7 @@ html.no-bottom-nav #app {
   gap: 0.4em;
 }
 .k-btn:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(0.97);
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--brand-dark);
 }
 /* 变体。名称用 `k-btn-<variant>` 与 BaseButton 的 ButtonVariant 一一对应。
@@ -394,23 +397,23 @@ html.no-bottom-nav #app {
  *  `.k-btn-blue`，两边对不上——BaseButton 因此又自带了一份 scoped 的 .k-btn 全套。
  *  现在统一成一种命名，BaseButton 不再自带样式。） */
 .k-btn-blue {
-  background: var(--blue);
-  box-shadow: 0 var(--press) 0 var(--blue-dark);
+  background: var(--sk-gloss), var(--blue);
+  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
 }
 .k-btn-blue:active {
   box-shadow: 0 1px 0 var(--blue-dark);
 }
 .k-btn-orange {
-  background: var(--orange);
-  box-shadow: 0 var(--press) 0 var(--orange-dark);
+  background: var(--sk-gloss), var(--orange);
+  box-shadow: 0 var(--press) 0 var(--orange-dark), var(--sk-shadow);
 }
 .k-btn-orange:active {
   box-shadow: 0 1px 0 var(--orange-dark);
 }
 .k-btn-gray {
-  background: var(--btn-plain-bg);
+  background: var(--sk-gloss), var(--btn-plain-bg);
   color: var(--ink);
-  box-shadow: 0 var(--press) 0 var(--btn-plain-deep);
+  box-shadow: 0 var(--press) 0 var(--btn-plain-deep), var(--sk-shadow);
 }
 .k-btn-gray:active {
   box-shadow: 0 1px 0 var(--btn-plain-deep);

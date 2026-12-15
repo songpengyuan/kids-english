@@ -18,7 +18,8 @@ import { onMounted, ref } from "vue";
 import PathIcon from "../PathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import BaseButton from "../ui/BaseButton.vue";
-import { speakZh } from "../../services/speech";
+import { speak, speakText, speakZh } from "../../services/speech";
+import { celebrate } from "../../services/effects";
 
 const props = defineProps<{
   mode: "quest" | "free";
@@ -36,6 +37,14 @@ const props = defineProps<{
   lessonComplete?: boolean;
   /** 该玩法的星数上限（song 记 1 分封顶，别再提示"重玩可拿满 3 星"） */
   maxStars?: number;
+  /** 短冒险下一关（样板课 ?adventure=1）：优先于「继续学」 */
+  adventureNext?: { actKey: string; name: string } | null;
+  /** 短冒险进度：第几关 / 共几关；完成时 done=true */
+  adventureProgress?: { index: number; total: number; done: boolean } | null;
+  /** 本轮运动员（完成时摆出来，点一下读名字） */
+  adventureCast?: { id: string; en: string; emoji: string; image?: string | null; lessonId?: string }[];
+  /** 谢幕句，例如 Yes! I can do it! 点一下和家长一起说 */
+  finaleLine?: { en: string; zh: string } | null;
 }>();
 
 const emit = defineEmits<{
@@ -44,6 +53,10 @@ const emit = defineEmits<{
   goNextLesson: [];
   /** 开宝箱（闯关结算页直接领地图宝箱关的奖励；领取动作由父组件 markChest） */
   openChest: [];
+  /** 短冒险：进下一关 */
+  goAdventureNext: [];
+  /** 短冒险收尾：再玩一轮（换阵容重开拼图） */
+  replayAdventure: [];
 }>();
 
 /**
@@ -66,10 +79,24 @@ function onQuestChestDone() {
  * 都要用耳朵接收。结算出现时自动报星数；按钮点了念按钮名。
  * 音乐门自动放行：结算页没有背景歌（玩法与歌曲互斥）。 */
 onMounted(() => {
-  void speakZh(`真棒，获得 ${props.stars} 颗星`);
+  if (props.adventureProgress?.done) {
+    celebrate();
+    void speakZh(`冒险完成，获得 ${props.stars} 颗星`).finally(() => {
+      // 报完星再念谢幕句，留给家长一起拍手
+      if (props.finaleLine) window.setTimeout(() => void speakText(props.finaleLine!.en), 480);
+    });
+  } else {
+    void speakZh(`真棒，获得 ${props.stars} 颗星`);
+  }
 });
 function say(text: string) {
   void speakZh(text);
+}
+function sayAnimal(animal: { en: string; lessonId?: string; id: string }) {
+  void speak(animal.en, { lessonId: animal.lessonId, wordId: animal.id });
+}
+function sayFinale() {
+  if (props.finaleLine) void speakText(props.finaleLine.en);
 }
 /** 防止"下一关/下一课"按钮重复点击导致连续跳转 */
 const navClicked = ref(false);
@@ -81,7 +108,7 @@ function nav(fn: () => void) {
 </script>
 
 <template>
-  <div class="result view-body view-center">
+  <div class="result view-body view-center" :class="{ finale: adventureProgress?.done }">
     <!-- 闯关：关卡完成大画面 -->
     <template v-if="mode === 'quest'">
       <div class="quest-done-badge anim-pop">第 {{ questLevel }} 关完成！</div>
@@ -126,6 +153,9 @@ function nav(fn: () => void) {
          「继续学」——不再自动弹贝壳奖励 / 不再并列"换组再练"等出口，
          孩子完成一个玩法后只有一条路可走：回课程菜单，下一个玩法自己挑。 -->
     <template v-else>
+      <p v-if="adventureProgress" class="adv-chip anim-pop">
+        {{ adventureProgress.done ? "冒险完成！" : `冒险 ${adventureProgress.index} / ${adventureProgress.total}` }}
+      </p>
       <div class="stars">
         <span
           v-for="n in maxStars || 3"
@@ -137,18 +167,158 @@ function nav(fn: () => void) {
           <Star class="k-ico star-fill" />
         </span>
       </div>
-      <h2>真棒！获得 <span class="star-num">{{ stars }}</span> 颗星</h2>
+      <h2>
+        <template v-if="adventureProgress?.done">动物们都到齐啦！获得 <span class="star-num">{{ stars }}</span> 颗星</template>
+        <template v-else>真棒！获得 <span class="star-num">{{ stars }}</span> 颗星</template>
+      </h2>
+      <div v-if="adventureProgress?.done && adventureCast?.length" class="cast">
+        <button
+          v-for="animal in adventureCast"
+          :key="animal.id"
+          type="button"
+          class="cast-card"
+          :aria-label="`朗读 ${animal.en}`"
+          @click="sayAnimal(animal)"
+        >
+          <img v-if="animal.image" :src="animal.image" :alt="animal.en" />
+          <span v-else class="cast-emoji">{{ animal.emoji }}</span>
+          <span class="cast-en">{{ animal.en }}</span>
+        </button>
+      </div>
+      <button
+        v-if="adventureProgress?.done && finaleLine"
+        type="button"
+        class="finale-say"
+        @click="sayFinale"
+      >
+        <span class="finale-en">一起拍手：{{ finaleLine.en }}</span>
+        <span v-if="finaleLine.zh" class="finale-zh">{{ finaleLine.zh }}</span>
+      </button>
       <div v-if="streakJustHit" class="streak-banner anim-pop">
         <PathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
       </div>
-      <div class="btn-row">
-        <BaseButton variant="green" @click="say('继续学'); emit('toMenu')">继续学</BaseButton>
+      <div v-if="adventureNext" class="btn-row">
+        <BaseButton
+          variant="green"
+          :disabled="navClicked"
+          @click="say('继续冒险'); nav(() => emit('goAdventureNext'))"
+        >
+          继续冒险：<PathIcon :name="adventureNext.actKey" /> {{ adventureNext.name }} →
+        </BaseButton>
+      </div>
+      <div v-else-if="adventureProgress?.done" class="btn-row btn-row--stack">
+        <BaseButton
+          variant="green"
+          :disabled="navClicked"
+          @click="say('再玩一次'); nav(() => emit('replayAdventure'))"
+        >
+          再玩一次冒险
+        </BaseButton>
+        <BaseButton variant="gray" @click="say('回课程'); emit('toMenu')">
+          回课程看看
+        </BaseButton>
+      </div>
+      <div v-else class="btn-row">
+        <BaseButton variant="green" @click="say('继续学'); emit('toMenu')">
+          继续学
+        </BaseButton>
       </div>
     </template>
   </div>
 </template>
 
 <style scoped>
+/* 冒险收尾：奶油光斑 + 暖底，不依赖 finale.webp */
+.result.finale {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 220, 120, 0.55), transparent 42%),
+    radial-gradient(circle at 82% 22%, rgba(255, 160, 180, 0.35), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(120, 200, 255, 0.28), transparent 50%),
+    var(--sk-gloss), var(--adv-face);
+}
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.cast-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: clamp(72px, 18vw, 96px);
+  min-height: 52px;
+  padding: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  cursor: pointer;
+  animation: anim-pop 0.35s ease both;
+}
+.cast-card:nth-child(2) { animation-delay: 0.08s; }
+.cast-card:nth-child(3) { animation-delay: 0.16s; }
+.cast-card:nth-child(4) { animation-delay: 0.24s; }
+.cast-card img,
+.cast-emoji {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  font-size: 36px;
+  line-height: 56px;
+}
+.cast-en {
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-mid);
+}
+.finale-say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 10px auto 6px;
+  min-height: 56px;
+  max-width: 380px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--sk-gloss), var(--adv-face);
+  color: var(--adv-ink);
+  box-shadow: 0 4px 0 rgba(122, 88, 46, 0.2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  cursor: pointer;
+}
+.finale-en {
+  text-align: center;
+}
+.finale-zh {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  opacity: 0.85;
+}
+.btn-row--stack {
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, 100%);
+}
+.btn-row--stack :deep(.k-btn) {
+  width: 100%;
+}
+.adv-chip {
+  margin: 0 auto 4px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--sk-gloss), var(--adv-face);
+  color: var(--adv-ink);
+  font-weight: var(--fw-mid);
+  font-size: var(--fs-small);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--adv-edge), var(--sk-shadow);
+}
 .stars {
   display: flex;
   gap: var(--gap-m);

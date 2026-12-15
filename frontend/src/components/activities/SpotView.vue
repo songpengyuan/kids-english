@@ -12,16 +12,18 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Search, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
-import { sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { celebrate, sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useEchoSay } from "../../composables/useEchoSay";
-import type { Word } from "../../data/lessons";
+import type { Phrase, Word } from "../../data/lessons";
+import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
 
-const props = defineProps<{ words: Word[] }>();
+const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
@@ -36,6 +38,7 @@ const found = ref<string | null>(null);
 const shaken = ref<string | null>(null);
 const speaking = ref(false);
 const imgFail = ref<Record<string, boolean>>({});
+const combo = ref(0);
 let disposed = false;
 
 const timers = new Set<number>();
@@ -59,22 +62,32 @@ const session = useQuizSession<Word>(() => props.words, {
   onCorrect: (w) => {
     sfxPop();
     sfxMatch();
+    hapticSuccess();
     found.value = w.id;
+    combo.value += 1;
+    if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 先让孩子听清标准音（回声自己会播，别重复播两遍），再请他跟着说
     const started = echo.say(w);
-    if (!started) void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    // 不支持识别：停 0.9s 让孩子看清"就是这一张"；支持则等回声落定再走
-    later(advance, started ? ECHO_SAFETY_MS : 900);
+    if (started) {
+      later(advance, ECHO_SAFETY_MS);
+    } else {
+      const shownAt = Date.now();
+      void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
+        later(advance, Math.max(0, 900 - (Date.now() - shownAt)));
+      });
+    }
   },
   onWrong: (picked) => {
     sfxWrong();
+    combo.value = 0;
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
     shaken.value = picked.id;
     later(() => {
       if (shaken.value === picked.id) shaken.value = null;
     }, 560);
-    void speak(picked.en, { lessonId: picked.lessonId, wordId: picked.id });
+    // 不念找错的那张：再听一遍要找的词
+    void playTarget();
   },
   onExplore: (w) => {
     sfxTap();
@@ -83,6 +96,8 @@ const session = useQuizSession<Word>(() => props.words, {
 });
 
 const { q, total, wrongPicks, locked, idx } = session;
+const foundWord = computed(() => props.words.find((w) => w.id === found.value) ?? null);
+const cue = computed(() => (foundWord.value ? actionCue(props.phrases, foundWord.value.en) : null));
 
 watch(total, () => emit("total", total.value), { immediate: true });
 
@@ -135,11 +150,12 @@ const sceneWords = computed<Word[]>(() => {
 });
 
 function onCard(w: Word) {
+  if (found.value) {
+    advance();
+    return;
+  }
   if (locked.value) return;
   if (wrongPicks.value.has(w.id)) return;
-  if (found.value) return;
-  // 回声正在收音时先别接新的一拍（否则会把孩子自己的声音当成答题）
-  if (echo.phase.value === "listening") return;
   session.pick(w);
 }
 
@@ -172,9 +188,13 @@ onBeforeUnmount(() => {
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
           </button>
-          <p class="tip">听一听，在藏宝图里把它找出来</p>
+          <p class="tip">听一听，在运动场里把它找出来</p>
+          <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
         </div>
       </div>
+      <p v-if="found" class="action-cue" aria-live="polite">
+        {{ cue ? cue.zh : "找到啦！" }}
+      </p>
 
       <!-- 回声：找到之后请孩子说一遍（识别不可用时整块不渲染） -->
       <Transition name="echo">
@@ -183,6 +203,7 @@ onBeforeUnmount(() => {
           class="echo-slot"
           :phase="echo.phase.value"
           :word="echo.target.value"
+          @click="advance"
         />
       </Transition>
 
@@ -269,6 +290,35 @@ onBeforeUnmount(() => {
     0 4px 10px rgba(0, 0, 0, 0.16);
   text-align: center;
 }
+.combo {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-small);
+  box-shadow: 0 3px 0 rgba(122, 88, 46, 0.18);
+  animation: anim-pop 0.3s ease;
+}
+.action-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  max-width: min(320px, 86vw);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-body);
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(122, 88, 46, 0.22);
+  pointer-events: none;
+  animation: anim-pop 0.3s ease;
+}
 
 /* 藏宝图：固定浅面插画（同池塘/草地/天空口径） */
 /* 回声气泡：贴在场地下沿居中 */
@@ -296,8 +346,11 @@ onBeforeUnmount(() => {
   isolation: isolate;
   width: 100%;
   border-radius: 0;
+  /* 找一找地面：CSS 沙地/路径感，不依赖整屏 map.webp */
   background:
-    url("/games/spot/map.webp") center / cover no-repeat,
+    radial-gradient(ellipse 35% 20% at 50% 70%, rgba(210, 180, 120, 0.55), transparent 70%),
+    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.28), transparent 16%),
+    radial-gradient(circle at 82% 24%, rgba(255, 255, 255, 0.22), transparent 14%),
     var(--spot-ground);
   display: flex;
   flex-direction: column;

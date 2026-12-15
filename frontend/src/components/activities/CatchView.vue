@@ -12,14 +12,16 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Apple, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
-import { sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { celebrate, sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
-import type { Word } from "../../data/lessons";
+import type { Phrase, Word } from "../../data/lessons";
+import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
 
-const props = defineProps<{ words: Word[] }>();
+const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
@@ -38,6 +40,7 @@ const caught = ref<string | null>(null);
 const bumped = ref<string | null>(null);
 const speaking = ref(false);
 const imgFail = ref<Record<string, boolean>>({});
+const combo = ref(0);
 let disposed = false;
 
 const timers = new Set<number>();
@@ -54,20 +57,26 @@ const session = useQuizSession<Word>(() => props.words, {
   onCorrect: (w) => {
     sfxPop();
     sfxCollect();
+    hapticSuccess();
     caught.value = w.id;
+    combo.value += 1;
+    if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
-    void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    // 飞进篮子 0.5s + 余韵
-    later(advance, 860);
+    const shownAt = Date.now();
+    void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
+      later(advance, Math.max(0, 980 - (Date.now() - shownAt)));
+    });
   },
   onWrong: (picked) => {
     sfxWrong();
+    combo.value = 0;
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
     bumped.value = picked.id;
     later(() => {
       if (bumped.value === picked.id) bumped.value = null;
     }, 560);
-    void speak(picked.en, { lessonId: picked.lessonId, wordId: picked.id });
+    // 不念接错的那颗：再听一遍要接的词
+    void playTarget();
   },
   onExplore: (w) => {
     sfxTap();
@@ -76,6 +85,8 @@ const session = useQuizSession<Word>(() => props.words, {
 });
 
 const { q, total, wrongPicks, locked, idx } = session;
+const caughtWord = computed(() => props.words.find((w) => w.id === caught.value) ?? null);
+const cue = computed(() => (caughtWord.value ? actionCue(props.phrases, caughtWord.value.en) : null));
 
 watch(total, () => emit("total", total.value), { immediate: true });
 
@@ -144,9 +155,13 @@ onBeforeUnmount(() => {
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
           </button>
-          <p class="tip">听一听，接住落下来的那一颗</p>
+          <p class="tip">听一听，接住落下来的小伙伴</p>
+          <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
         </div>
       </div>
+      <p v-if="caught" class="action-cue" aria-live="polite">
+        {{ cue ? cue.zh : "接住啦！" }}
+      </p>
 
       <!-- 两朵慢慢飘的纸云：横屏天空很宽，果子只有 4 颗时全靠这点动静撑住"天空" -->
       <span class="cloud cloud--a" aria-hidden="true"></span>
@@ -253,8 +268,37 @@ onBeforeUnmount(() => {
     0 4px 10px rgba(0, 0, 0, 0.16);
   text-align: center;
 }
+.combo {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-small);
+  box-shadow: 0 3px 0 rgba(122, 88, 46, 0.18);
+  animation: anim-pop 0.3s ease;
+}
+.action-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  max-width: min(320px, 86vw);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--tip-face);
+  color: var(--tip-ink);
+  font-weight: var(--fw-strong);
+  font-size: var(--fs-body);
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(122, 88, 46, 0.22);
+  pointer-events: none;
+  animation: anim-pop 0.3s ease;
+}
 
-/* 天空：固定浅面插画（同池塘/草地口径） */
+/* 天空：CSS 为主；纸云 .cloud 在横屏补氛围，不依赖整屏 sky.webp */
 .sky {
   position: relative;
   flex: 1;
@@ -262,15 +306,17 @@ onBeforeUnmount(() => {
   width: 100%;
   border-radius: 0;
   background:
-    url("/games/catch/sky.webp") center 45% / cover no-repeat,
+    radial-gradient(circle at 20% 24%, rgba(255, 255, 255, 0.5) 0%, transparent 14%),
+    radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.4) 0%, transparent 12%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, var(--catch-hill) 0%, transparent 55%),
     var(--catch-sky);
   overflow: hidden;
 }
 /* 果子：一条道一颗，匀速往下；走到底从顶上回来，没有"漏接"这回事 */
 /* 纸云：两层奶油白椭圆叠在一起做剪纸质感的云，飘得比果子慢很多 */
 .cloud {
-  /* 只在横屏出现：竖屏的天空贴图自己带云，再叠一层会变成"双份云"糊在一起 */
-  display: none;
+  /* CSS 天空后竖屏也需要纸云；动作题里云不能抢果子点击 */
+  display: block;
   position: absolute;
   z-index: 0;
   width: clamp(120px, 26vmin, 260px);
