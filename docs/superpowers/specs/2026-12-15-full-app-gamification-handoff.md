@@ -1,9 +1,11 @@
 # 全站游戏化改造 · 执行交接稿
 
 日期：2026-12-15
+状态：**已批准，可直接执行**（含 Three.js 试用边界）
 读者：接下这个仓库的实现模型（不必读对话记录）
 分支：`feat/l16-gamification`（基于 `main`）
 试点已做：L16 软胶玩具机壳层 + 沉浸关。本文把同一方向扩到整站信息架构。
+配套视觉：`docs/superpowers/specs/2026-12-15-soft-plastic-skeuo-design.md`、`docs/SKEUO-SPEC.md`、`docs/gamification/`。
 
 本地入口：`http://127.0.0.1:5173/app/#/`（应用在 `/app/`，根路径是备案页，不是 App）。
 
@@ -141,7 +143,7 @@
 
 ## 5. 明确不要做
 
-- 不要引入游戏引擎、物理库或新的状态库（继续 Pinia）。
+- 不要引入通用游戏引擎、物理库或新的状态库（继续 Pinia）。Three.js 仅按第 8 节试用，不能替换出题与进度。
 - 不要改 localStorage 键，不要重置星星或宝箱。
 - 不要把录音、sqlite、数据库文件提交进 git。
 - 不要改 `#/gate` 家长口令与法律页豁免（`gateGuard.ts` 的 `PUBLIC_PATHS`）。
@@ -167,4 +169,64 @@
 
 ## 7. 给执行模型的第一句话
 
-从波 A 开始，只改乐园首页。做完提交再开波 B。不要并行改听歌页和出题逻辑。
+从波 A 开始，只改乐园首页。做完提交再开波 B。不要并行改听歌页和出题逻辑。Three.js 不是波 A 的前置；见第 8 节。
+
+---
+
+## 8. Three.js 试用边界（已批准，可选增强）
+
+仓库已有 `@google/model-viewer`，**尚未引入 `three`**。允许试用 Three.js，但只能当场景层。
+
+### 何时可以上
+
+- 波 A 的 2D 软胶乐园首页已经能点、能进课之后，再考虑在同一页加 3D 小岛背景。
+- 或单门样板关（优先 L16 冒险岛 / 单词炮舞台）做一层装饰场景。
+
+### 硬规则
+
+1. **出题与进度仍是 Vue**：星星、贝壳、宝箱、`localStorage` 键名、stage URL、`adventurePack` 序列，Three.js 一律不碰。
+2. **必须可降级**：WebGL 不可用、低端机、`prefers-reduced-motion`、动态 import 失败时，自动回到纯 CSS 软胶界面；课不能白屏。
+3. **动态加载**：`import('three')` 或独立 chunk。不要把 three 打进冷启动主包。听歌页、设置页、家长页不要为了 3D 变重。
+4. **点击落在 HTML 控件上**：主 CTA、小岛键、底栏仍是 DOM + 软胶按压。3D 画布只做背景或非必须装饰；若 3D 物体可点，必须有同等 DOM 后备。
+5. **不做**：物理引擎、整站 3D 重写、每课强制 glTF、在组件 style 里写死 `#hex` 场景色（场景色仍进 `frontend/src/styles/`）。
+6. **依赖**：若引入 `three`，写进 `frontend/package.json`，控制体积；优先轻量场景（少量 mesh + 简单材质），与软胶玩具机气质一致，不要写实光追风。
+
+### 建议落点（择一，不要同时开）
+
+| 试点 | 目的 | 失败时 |
+|---|---|---|
+| 乐园首页背景岛 | 世界感 | 保留 2D 小岛键即可玩 |
+| L16 冒险结算舞台 | 伙伴集合更立体 | 现有 CSS 结算页 |
+
+试点通过再谈第二处。没通过就删 3D，保留 2D。
+
+---
+
+## 9. 可直接粘贴给执行模型的提示词
+
+```
+你在 kids-english 仓库，分支 feat/l16-gamification。
+先完整阅读并严格遵守：
+docs/superpowers/specs/2026-12-15-full-app-gamification-handoff.md
+以及 docs/SKEUO-SPEC.md、docs/superpowers/specs/2026-12-15-soft-plastic-skeuo-design.md。
+
+从波 A 开始：只改乐园首页 LearnView（可新建 components/home/）。
+做成「今日冒险 / 继续玩」大软胶主按钮 + 课时小岛；点岛进 #/course/:id。
+不要改 stage 名、进度键、奖励口径；不要引入游戏引擎。
+Three.js 仅在波 A 的 2D 可玩之后按第 8 节可选试用，且必须可降级。
+本地入口是 http://127.0.0.1:5173/app/#/ （注意 /app/）。
+git add 写明确路径；提交信息中文，末行 --bug=0；改完跑 type-check、相关单测、guard-tokens。
+```
+
+---
+
+## 10. 交接稿完成核对
+
+- [x] 产品规则保留 vs 界面可大改，写清
+- [x] 视觉锁死软胶玩具机，不再开风格海选
+- [x] 三房间信息架构与课时内路径
+- [x] 代码地图与加关边界
+- [x] 波 A–E 可独立提交
+- [x] 禁做清单 + 验收清单
+- [x] 执行模型开场提示词
+- [x] Three.js 试用边界（可选、可降级、不挡波 A）

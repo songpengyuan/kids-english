@@ -1,9 +1,10 @@
 # 软胶玩具机拟物交互 · 设计稿
 
 日期：2026-12-15  
-状态：已锁定材质；L16 整课交互/排版重设计进行中  
+状态：已锁定材质；L16 壳层已落地；全站按交接稿波次推进  
 试验页：`http://127.0.0.1:5173/app/#/lab/skeuo`（`plastic`）  
-既有规范：[SKEUO-SPEC.md](../../SKEUO-SPEC.md)（L1/L2/L3）· [DESIGN-GUIDELINES](../../DESIGN-GUIDELINES.md)
+既有规范：[SKEUO-SPEC.md](../../SKEUO-SPEC.md)（L1/L2/L3）· [DESIGN-GUIDELINES](../../DESIGN-GUIDELINES.md)  
+全站执行：[全站游戏化交接稿](./2026-12-15-full-app-gamification-handoff.md)（含 Three.js 试用边界）
 
 ## 1. 决策
 
@@ -63,5 +64,5 @@
 ## 7. 非目标
 
 - 不改学习规则、冒险序列、奖励公式
-- 不新开 3D/贴图管线；氛围仍 CSS 优先
-- 不强制把草地/天空场景底改成塑料机身
+- 氛围仍 CSS 优先；不强制把草地/天空场景底改成塑料机身
+- Three.js 不是默认交付：仅按交接稿第 8 节可选试用（场景层、可降级、不挡波 A），不能替换出题与进度
