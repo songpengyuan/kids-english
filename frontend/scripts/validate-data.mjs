@@ -115,7 +115,7 @@ try {
     // 家长只会觉得"怎么少了个游戏"，所以这里必须硬校验。
     if (l.games !== undefined) {
       check(Array.isArray(l.games), `课时 ${l.id} games 非法：${JSON.stringify(l.games)}（须字符串数组或缺省）`);
-      const GAMES = ["whack", "catch", "spot"];
+      const GAMES = ["cannon", "whack", "catch", "spot"];
       const seenGames = new Set();
       for (const g of l.games || []) {
         check(GAMES.includes(g), `课时 ${l.id} games 含未知玩法：${g}（可选 ${GAMES.join(" / ")}）`);

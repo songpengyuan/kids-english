@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * 亲子对话（TalkView · 微信聊天式）逐轮对话行为：
- * - 页内顶部进度与「跟我读」同构（StageHead：`1 / 3` + 玩法标签），并上报 progress/total
+ * - 进度由 GameHud 种子 + emit progress/total（沉浸壳，不再用 StageHead）
  * - 进页家长自动发出问句消息并朗读
  * - 录音 → 判定通过 → 孩子"发消息"（大图+答句+语音文本）**并立刻进入下一轮**
  *   （2026-10-17：读对后不能停在"读对了"的展示态，底部要换成新的一句）
@@ -86,11 +86,11 @@ describe("TalkView 亲子对话（微信聊天式 · 逐轮对话 + 录音）", 
     vi.useRealTimers();
   });
 
-  it("页内进度与「跟我读」同构，并上报 progress/total（供顶栏圆点）", async () => {
+  it("沉浸 HUD 显示玩法名与种子，并上报 progress/total", async () => {
     const wrapper = mount(TalkView, { props: { lesson } });
-    // 位置/写法与 SpeakView 的 StageHead 一致：左侧 `1 / 3`，右侧玩法标签
-    expect(wrapper.find(".stage-head .prog").text()).toBe("1 / 3");
-    expect(wrapper.find(".stage-head .mode-tag").text()).toContain("亲子对话");
+    expect(wrapper.find(".ghud-name").text()).toContain("亲子对话");
+    expect(wrapper.findAll(".ghud-seeds i")).toHaveLength(3);
+    expect(wrapper.findAll(".ghud-seeds i.on")).toHaveLength(0);
     expect(wrapper.emitted("total")?.[0]?.[0]).toBe(3);
     expect(wrapper.emitted("progress")?.[0]?.[0]).toBe(33); // 1/3 → 33%
   });
@@ -136,7 +136,7 @@ describe("TalkView 亲子对话（微信聊天式 · 逐轮对话 + 录音）", 
     expect(wrapper.find(".input-bar").exists()).toBe(true); // 回到"等你说话"
     // 底部立刻换成第 2 轮孩子要说的话（不是还停在 frog）
     expect(wrapper.find(".ci-say-text").text()).toBe("It's a monkey.");
-    expect(wrapper.find(".stage-head .prog").text()).toBe("2 / 3");
+    expect(wrapper.findAll(".ghud-seeds i.on")).toHaveLength(1);
     expect(wrapper.emitted("progress")?.at(-1)?.[0]).toBe(67);
     // 家长第 2 轮问句也发了
     expect(wrapper.findAll(".msg-row.parent").length).toBe(2);
@@ -164,7 +164,7 @@ describe("TalkView 亲子对话（微信聊天式 · 逐轮对话 + 录音）", 
     expect(start).toHaveBeenCalledTimes(2);
     expect(wrapper.find(".input-bar").classes()).toContain("talking");
     // 轮次不变、没有发出孩子消息（录音中的"……"占位气泡不算）
-    expect(wrapper.find(".stage-head .prog").text()).toBe("1 / 3");
+    expect(wrapper.findAll(".ghud-seeds i.on")).toHaveLength(0);
     expect(wrapper.findAll(".msg-row.kid .msg-pic").length).toBe(0);
   });
 
@@ -245,7 +245,7 @@ describe("TalkView 亲子对话（微信聊天式 · 逐轮对话 + 录音）", 
 
   it("分组课传入 words：按传入词表推进（l11 亲子对话按词群分段）", async () => {
     const wrapper = mount(TalkView, { props: { lesson, words: lessonWords.slice(0, 2) } });
-    expect(wrapper.find(".stage-head .prog").text()).toBe("1 / 2");
+    expect(wrapper.findAll(".ghud-seeds i")).toHaveLength(2);
     expect(wrapper.emitted("total")?.[0]?.[0]).toBe(2);
     await vi.advanceTimersByTimeAsync(400);
     expect(wrapper.find(".ci-say-text").text()).toBe("It's a frog.");

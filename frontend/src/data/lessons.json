@@ -1855,7 +1855,7 @@
     "tone": "teal",
     "date": "2026-12-12",
     "spinner": true,
-    "games": ["whack", "catch", "spot"],
+    "games": ["cannon", "whack", "catch", "spot"],
     "song": {
       "audio": "/lessons/l16/song.mp3",
       "video": "/lessons/l16/song.mp4",

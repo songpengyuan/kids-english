@@ -13,17 +13,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import type { VueWrapper } from "@vue/test-utils";
 
-vi.mock("../../../services/speech", () => ({ speak: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("../../../services/speech", () => ({
+  speak: vi.fn().mockResolvedValue(undefined),
+  speakText: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("../../../services/effects", () => ({
   celebrate: vi.fn(),
   sfxMatch: vi.fn(),
   sfxWrong: vi.fn(),
 }));
+vi.mock("../../../services/haptics", () => ({
+  hapticSuccess: vi.fn(),
+}));
 vi.mock("../../../stores/progress", () => ({
   useProgressStore: () => ({ recordWord: vi.fn() }),
 }));
 
-import { speak } from "../../../services/speech";
+import { speak, speakText } from "../../../services/speech";
 import { celebrate } from "../../../services/effects";
 import PuzzleView from "../PuzzleView.vue";
 import { PUZZLE_WORD_COUNT } from "../../../composables/usePuzzleSession";
@@ -176,6 +182,31 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-tray").classes()).not.toContain("hidden");
     expectSeeds(w, 1);
+  });
+
+  it("拼好后读出招牌动作句，并多留一会儿再换下一只", async () => {
+    const phrases = makeWords(8).map((w) => ({
+      en: `I am a ${w.en}. I can wave!`,
+      zh: "我会挥手",
+      audio: "",
+    }));
+    const w = mount(PuzzleView, {
+      props: { lesson: { ...lesson, phrases } as unknown as Lesson, words: makeWords(8) },
+      global: { stubs: { "router-link": true } },
+    });
+    for (let i = 0; i < 4; i++) await tapNext(w);
+
+    const line = vi.mocked(speakText).mock.calls.at(-1)?.[0] as string;
+    expect(line).toMatch(/^I am a word\d\. I can wave!$/);
+    expect(w.find(".pz-done").exists()).toBe(true);
+
+    vi.advanceTimersByTime(2000);
+    await w.vm.$nextTick();
+    expect(w.find(".pz-done").exists()).toBe(true);
+
+    vi.advanceTimersByTime(2700);
+    await w.vm.$nextTick();
+    expect(w.find(".pz-done").exists()).toBe(false);
   });
 
   it("六只动物拼完 → emit done（3 星）并撒花", async () => {

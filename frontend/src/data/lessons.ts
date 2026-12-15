@@ -158,8 +158,8 @@ export interface RawLesson {
   spinner?: boolean;
   /** 额外的「游戏关」：按 `LESSON_GAMES` 白名单勾选，勾到哪个就多一关。
    *  缺省 = 只有全课都有的戳泡泡/拼一拼。
-   *  为什么要按课开关：三个玩法（打地鼠/接果子/找一找）都在试点期（首例 l16），
-   *  先进一课让真孩子试，反馈好再整体打开——而不是一上来给 10 课各加 3 关。
+   *  为什么要按课开关：动作类玩法（打地鼠/单词炮/接果子/找一找）仍在试点期（首例 l16），
+   *  先进一课让真孩子试，反馈好再整体打开——而不是一上来给 10 课各加多关。
    *  关卡顺序固定（见 activityKeys），不随数组书写顺序变。 */
   games?: string[];
 }
@@ -234,8 +234,9 @@ export interface Lesson {
 }
 
 
-/** 可选游戏关白名单 + 固定出场顺序（数据里怎么写都不影响顺序）。 */
-export const LESSON_GAMES = ["whack", "catch", "spot"] as const;
+/** 可选游戏关白名单 + 固定出场顺序（数据里怎么写都不影响顺序）。
+ *  cannon（彩虹单词炮）排在最前：L16 样板课招牌玩法，见 docs/gamification/03-l16.md。 */
+export const LESSON_GAMES = ["cannon", "whack", "catch", "spot"] as const;
 export type LessonGameKey = (typeof LESSON_GAMES)[number];
 
 /** 把课时上的 games 洗成「白名单内 + 去重 + 固定顺序」，非法值直接丢弃。
@@ -349,7 +350,7 @@ export function activityKeys(lesson: ActivitySubject): string[] {
   }
   // 转盘复习（spinner）：随机点读收尾，放在序列最后；不按词群拆分（一轮遍历全词表）
   if (lesson.spinner) base.push("spinner");
-  // 试点游戏关（2026-12-13）：按课时数据勾选，顺序固定 whack → catch → spot。
+  // 试点游戏关：按课时数据勾选，顺序固定 cannon → whack → catch → spot。
   // 放在「基础玩法都过完之后」——它们是奖励关，不插到学单词前面抢注意力。
   base.push(...lessonGameKeys(lesson));
   // 拼图收尾：把这一课歌谣的封面拼回来（拼图底图 = /lessons/<id>/song.jpg）。
@@ -470,6 +471,7 @@ export const ACT_NAMES: Record<string, string> = {
   song: "学童谣", // 菜单/地图既有 UI 口径（曾独立写"学童谣"，入口统一后从 ACT_NAMES 来，保持一致）
   pop: "戳泡泡", // 游戏关：听音戳破对的泡泡
   puzzle: "拼一拼", // 游戏关：把本课封面拼回来
+  cannon: "单词炮", // 样板课招牌：听音打中对的气球
   whack: "打地鼠", // 试点游戏关：听音拍中冒头的动物
   catch: "接果子", // 试点游戏关：听音接住落下来的那张
   spot: "找一找", // 试点游戏关：在藏宝图里找出听到的词

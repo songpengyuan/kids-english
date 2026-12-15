@@ -102,8 +102,9 @@ export const appRoutes: RouteRecordRaw[] = [
         // 游戏关（2026-12-09）：新动作玩法，独立子路径，直接可进（不用先过前面几关）
         { path: "/course/:id/pop", name: "lesson-pop", component: LessonView, meta: { title: "戳泡泡", stage: "pop" } },
         { path: "/course/:id/puzzle", name: "lesson-puzzle", component: LessonView, meta: { title: "拼一拼", stage: "puzzle" } },
-        // 试点游戏关（2026-12-13，首例 l16）：由课时数据 games[] 勾选后才出现在序列里，
+        // 试点游戏关（首例 l16）：由课时数据 games[] 勾选后才出现在序列里，
         // 路由本身常驻——直接敲地址进得去（与 pop/puzzle 同口径），只是菜单/地图不列没勾的课。
+        { path: "/course/:id/cannon", name: "lesson-cannon", component: LessonView, meta: { title: "单词炮", stage: "cannon" } },
         { path: "/course/:id/whack", name: "lesson-whack", component: LessonView, meta: { title: "打地鼠", stage: "whack" } },
         { path: "/course/:id/catch", name: "lesson-catch", component: LessonView, meta: { title: "接果子", stage: "catch" } },
         { path: "/course/:id/spot", name: "lesson-spot", component: LessonView, meta: { title: "找一找", stage: "spot" } },

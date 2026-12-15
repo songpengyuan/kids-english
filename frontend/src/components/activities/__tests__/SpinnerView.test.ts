@@ -24,7 +24,7 @@ vi.mock("../../../utils/speechScore", () => ({
 
 import SpinnerView from "../SpinnerView.vue";
 import { recorderSupported } from "../../../utils/speechScore";
-import { speak } from "../../../services/speech";
+import { speak, speakText } from "../../../services/speech";
 
 const words = [
   { id: "red", en: "red", zh: "红色", emoji: "🔴", image: null, lessonId: "l11" },
@@ -71,8 +71,8 @@ describe("SpinnerView 转盘：停词后不再显示「转一转」", () => {
     expect(wrapper.find(".current").exists()).toBe(true);
     expect(wrapper.find(".mic").exists()).toBe(true);
     expect(wrapper.find(".spin-btn").exists()).toBe(false);
-    // 顶部提示同步换成「说出来」阶段的话术
-    expect(wrapper.find(".stage-head").text()).toContain("大声读出这个词");
+    // 顶部提示同步换成「说出来」阶段的话术（沉浸式 tip 木牌）
+    expect(wrapper.find(".spin-tip").text()).toContain("大声读出这个词");
     wrapper.unmount();
   });
 
@@ -97,6 +97,24 @@ describe("SpinnerView 转盘：停词后不再显示「转一转」", () => {
     expect(speak).toHaveBeenCalled();
     // 卡角喇叭已退化为卡内视觉提示，不再单独接点击
     expect(wrapper.find(".current-speak").element.tagName).toBe("SPAN");
+    wrapper.unmount();
+  });
+
+  it("停词后先自己说，点「一起做动作」才听 Can you 句", async () => {
+    const wrapper = mount(SpinnerView, {
+      props: {
+        words: [{ id: "seal", en: "seal", zh: "海豹", emoji: "🦭", image: null, lessonId: "l16" }],
+        phrases: [
+          { en: "Can you clap your hands like a seal?", zh: "你能像海豹一样拍拍手吗？", audio: "" },
+          { en: "I am a seal. I can clap my hands!", zh: "我是海豹，我会拍拍手！", audio: "" },
+        ],
+      },
+    });
+    await spinToStop(wrapper);
+    expect(wrapper.text()).not.toContain("你能像海豹一样拍拍手吗");
+    await wrapper.find(".invite-btn").trigger("click");
+    expect(speakText).toHaveBeenCalledWith("Can you clap your hands like a seal?");
+    expect(wrapper.text()).toContain("你能像海豹一样拍拍手吗");
     wrapper.unmount();
   });
 });

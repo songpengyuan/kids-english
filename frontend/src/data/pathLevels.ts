@@ -49,6 +49,10 @@ export const ACT_EMOJI: Record<string, string> = {
   spinner: "🎡",
   pop: "🫧",
   puzzle: "🧩",
+  cannon: "🎈",
+  whack: "🐹",
+  catch: "🍎",
+  spot: "🔎",
   chest: "🎁",
 };
 

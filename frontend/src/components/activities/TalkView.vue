@@ -51,14 +51,14 @@ import { useSpeechSession } from "../../composables/useSpeechSession";
 import { useProgressStore } from "../../stores/progress";
 import { talkQa } from "../../utils/talkQa";
 import type { Lesson, Word, Phrase } from "../../data/lessons";
-import { Check, MessageCircle, Mic, Square, Volume2 } from "@lucide/vue";
+import { Check, Mic, Square, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
-import StageHead from "./StageHead.vue";
 import LessonFooter from "./LessonFooter.vue";
+import GameScene from "./GameScene.vue";
 
 const props = defineProps<{ lesson: Lesson; words?: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 const progress = useProgressStore();
 
 /** 本轮词表：LessonView 按词群传入（l11 颜色/动物各一段）；无分组课时等于全课词表 */
@@ -248,11 +248,16 @@ function finish() {
 </script>
 
 <template>
-  <div class="talk view">
-    <!-- 进度位置与「跟我读」完全一致：页内顶部一行「3 / 7」+ 玩法标签 -->
-    <StageHead :text="progressText" tag="亲子对话" :icon="MessageCircle" />
-
-    <!-- 对话流：家长消息（左） ⇄ 孩子消息（右），微信气泡样式 -->
+  <GameScene
+    label="亲子对话"
+    :done="passedCount"
+    :total="words.length"
+    tone="meadow"
+    hint="听妈妈问，再说出答案"
+    @home="emit('home')"
+  >
+  <div class="talk">
+    <!-- 对话流：家长消息（左） ⇄ 孩子消息（右）；进度改由 GameHud 种子承担 -->
     <div class="chat-msgs" ref="msgBox">
       <div
         v-for="m in messages"
@@ -400,11 +405,18 @@ function finish() {
     </LessonFooter>
     <SafeBottom v-else :gap="24" />
   </div>
+  </GameScene>
 </template>
 
 <style scoped>
 .talk {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: var(--gap-s);
 }
 
 /* ===== 对话流 ===== */

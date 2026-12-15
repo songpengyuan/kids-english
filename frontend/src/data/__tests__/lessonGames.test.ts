@@ -1,12 +1,12 @@
 /**
- * 试点游戏关（whack / catch / spot）：课时字段 games[] 的编排契约。
+ * 试点游戏关（cannon / whack / catch / spot）：课时字段 games[] 的编排契约。
  *
- * 三个关都是「奖励关」：不进通关口径、不成关卡阻塞，但**必须**出现在菜单与地图里，
- * 否则家长会觉得"配了却没这一关"。这里锁四件事：
- *  1. 白名单 + 固定顺序 + 去重（数据写 ["spot","whack"] 也按 whack → spot 排）；
- *  2. 只有勾了的课才多出这几关（老课数据一个字不改，序列完全不变）；
- *  3. 三个关都在 BONUS_ACTIVITIES 里，coreActivityKeys 不数它们；
- *  4. l16 是首个试点课，三个都开，且排在 spinner 之后、puzzle 之前。
+ * 都是「奖励关」：不进通关口径、不成关卡阻塞，但**必须**出现在菜单与地图里。
+ * 这里锁四件事：
+ *  1. 白名单 + 固定顺序 + 去重；
+ *  2. 只有勾了的课才多出这几关；
+ *  3. 都在 BONUS_ACTIVITIES 里，coreActivityKeys 不数它们；
+ *  4. l16 是样板课，四个都开，且排在 spinner 之后、puzzle 之前。
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -29,7 +29,8 @@ describe("lessonGameKeys：白名单清洗", () => {
   });
 
   it("按固定顺序输出，与数据里的书写顺序无关", () => {
-    expect(lessonGameKeys({ games: ["spot", "whack"] } as Pick<Lesson, "games">)).toEqual([
+    expect(lessonGameKeys({ games: ["spot", "cannon", "whack"] } as Pick<Lesson, "games">)).toEqual([
+      "cannon",
       "whack",
       "spot",
     ]);
@@ -41,13 +42,13 @@ describe("lessonGameKeys：白名单清洗", () => {
     ).toEqual(["catch"]);
   });
 
-  it("白名单就是这三关", () => {
-    expect([...LESSON_GAMES]).toEqual(["whack", "catch", "spot"]);
+  it("白名单含单词炮与三动作关", () => {
+    expect([...LESSON_GAMES]).toEqual(["cannon", "whack", "catch", "spot"]);
   });
 });
 
 describe("activityKeys：游戏关的插入位置", () => {
-  it("l16：三关都在，且排在 spinner 之后、puzzle 之前", () => {
+  it("l16：四关都在，且排在 spinner 之后、puzzle 之前", () => {
     const keys = activityKeys(L16);
     expect(keys).toEqual([
       "song",
@@ -60,6 +61,7 @@ describe("activityKeys：游戏关的插入位置", () => {
       "order",
       "talk",
       "spinner",
+      "cannon",
       "whack",
       "catch",
       "spot",
@@ -82,23 +84,22 @@ describe("activityKeys：游戏关的插入位置", () => {
 });
 
 describe("奖励关口径：不计入通关", () => {
-  it("三关都算 bonus", () => {
+  it("四关都算 bonus", () => {
     for (const g of LESSON_GAMES) expect(isBonusActivity(g)).toBe(true);
-    expect(BONUS_ACTIVITIES.has("whack")).toBe(true);
+    expect(BONUS_ACTIVITIES.has("cannon")).toBe(true);
   });
 
   it("coreActivityKeys 不数游戏关", () => {
     const core = coreActivityKeys(L16);
     for (const g of LESSON_GAMES) expect(core).not.toContain(g);
-    // 但核心玩法一个不少
     expect(core).toContain("learn");
     expect(core).toContain("spinner");
   });
 });
 
-describe("l16 试点数据", () => {
-  it("三个游戏关全部开启，词表够开四选一", () => {
-    expect(L16.games).toEqual(["whack", "catch", "spot"]);
+describe("l16 样板课数据", () => {
+  it("四个游戏关全部开启，词表够开四选一", () => {
+    expect(L16.games).toEqual(["cannon", "whack", "catch", "spot"]);
     expect(L16.words.length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -10,9 +10,10 @@ import { useProgressStore } from "../../stores/progress";
 import { useMascot } from "../../composables/useMascot";
 import { speak, speakText } from "../../services/speech";
 import type { Word, Phrase } from "../../data/lessons";
-import { Check, Mic, MousePointerClick, Square, Volume2 } from "@lucide/vue";
+import { Check, Mic, Square, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
+import GameScene from "./GameScene.vue";
 
 /**
  * 看图学词（点读）—— 逻辑在 composables/useLearnSession，这里只做渲染与音效。
@@ -28,7 +29,7 @@ const props = defineProps<{
   dialog?: boolean;
   phrases?: Phrase[];
 }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 const progress = useProgressStore();
 const mascot = useMascot();
 
@@ -192,9 +193,61 @@ function playAnswerBubble() {
 </script>
 
 <template>
-  <div class="learn view">
-    <!-- ===== dialog：亲子口语对话卡（l10） ===== -->
-    <template v-if="dialog">
+  <!-- ===== cards：整屏点读舞台（默认，其余课） =====
+       点读卡本身就是"一叠卡片"，整屏只需要舞台 + 底部操作区，
+       顶部让给 GameHud（回家 / 种子进度 / 玩法名）。 -->
+  <GameScene
+    v-if="!dialog"
+    label="点读卡"
+    :done="tappedCount"
+    :total="words.length"
+    tone="meadow"
+    hint="点图片听发音，点单词再听一遍"
+    @home="emit('home')"
+  >
+    <div class="learn-body">
+      <!-- 内容区：尺寸被实测，用于反推每页容量 -->
+      <div class="stage" ref="stageEl">
+        <div class="grid" :style="gridStyle">
+          <WordCard
+            v-for="(w, i) in items"
+            :key="w.id"
+            :word="w"
+            :enter-index="i"
+            :marked="tapped.has(w.id)"
+            @tap="markTapped"
+          />
+        </div>
+      </div>
+
+      <!-- 贴底操作区：轻跟读（可选）+ 翻页 + 完成 -->
+      <SafeBottom class="next-zone" :gap="20">
+        <div v-if="whisperVisible" class="whisper-bar">
+          <button
+            type="button"
+            class="whisper-btn"
+            :class="{ listening: whisperListening }"
+            aria-label="点一下跟我说单词，再点一下停止"
+            @click="whisperToggle"
+          >
+            <Mic v-if="!whisperListening" class="k-ico" />
+            <Square v-else class="k-ico" />
+            <span>{{ whisperListening ? "我在听…" : whisperPhase === "demo" ? "先听我读" : "跟我说" }}</span>
+          </button>
+          <span v-if="whisperFeedback" class="whisper-fb" aria-live="polite">{{ whisperFeedback }}</span>
+        </div>
+        <Pager :page="page" :total="total" hide-dots @prev="gotoPrev" @next="gotoNext" @go="gotoPage" />
+        <BaseButton class="next" variant="green" :disabled="!canFinish" @click="finish">
+          <template v-if="canFinish"><Check class="k-ico" />我都会啦</template>
+          <template v-else-if="!isLast">看完所有图才能完成哦</template>
+          <template v-else>还有 {{ remaining }} 个词没点过哦</template>
+        </BaseButton>
+      </SafeBottom>
+    </div>
+  </GameScene>
+
+  <!-- ===== dialog：亲子口语对话卡（l10） ===== -->
+  <div v-else class="learn view">
       <!-- 亲子对话：家长问一句 → 孩子看着大图录音回答一句，通过自动进入下一轮 -->
       <div class="dlg-stage">
         <!-- 轮次进度 -->
@@ -319,56 +372,17 @@ function playAnswerBubble() {
           </template>
         </div>
       </div>
-    </template>
 
-    <!-- ===== cards：网格点读（默认，其余课） ===== -->
-    <template v-else>
-      <p class="hint anim-fade-up">
-        <MousePointerClick class="k-ico" />点图片听发音，点单词再听一遍
-        <span v-if="total > 1" class="hint-page">（共 {{ total }} 页）</span>
-      </p>
-
-      <!-- 内容区：尺寸被实测，用于反推每页容量 -->
-      <div class="stage" ref="stageEl">
-        <div class="grid" :style="gridStyle">
-          <WordCard
-            v-for="(w, i) in items"
-            :key="w.id"
-            :word="w"
-            :enter-index="i"
-            :marked="tapped.has(w.id)"
-            @tap="markTapped"
-          />
-        </div>
-      </div>
-    </template>
-
-    <!-- 贴底操作区：统一底部安全容器（Home 条防遮挡 + 呼吸间距） -->
-    <SafeBottom class="next-zone" :gap="24">
-      <!-- cards 轻跟读：可选鼓励练习，不阻塞点读与完成键；不支持 ASR 的设备整块不渲染 -->
-      <div v-if="!dialog && whisperVisible" class="whisper-bar">
-        <button
-          type="button"
-          class="whisper-btn"
-          :class="{ listening: whisperListening }"
-          aria-label="点一下跟我说单词，再点一下停止"
-          @click="whisperToggle"
-        >
-          <Mic v-if="!whisperListening" class="k-ico" />
-          <Square v-else class="k-ico" />
-          <span>{{ whisperListening ? "我在听…" : whisperPhase === "demo" ? "先听我读" : "跟我说" }}</span>
-        </button>
-        <span v-if="whisperFeedback" class="whisper-fb" aria-live="polite">{{ whisperFeedback }}</span>
-      </div>
-      <Pager v-if="!dialog" :page="page" :total="total" hide-dots @prev="gotoPrev" @next="gotoNext" @go="gotoPage" />
-      <BaseButton class="next" variant="green" :disabled="!canFinish" @click="finish">
-        <template v-if="canFinish"><Check class="k-ico" />我都会啦</template>
-        <template v-else-if="dialog">还有 {{ props.words.length - passedCount }} 个词没对话哦</template>
-        <template v-else-if="!isLast">看完所有图才能完成哦</template>
-        <template v-else>还有 {{ remaining }} 个词没点过哦</template>
-      </BaseButton>
-    </SafeBottom>
-  </div>
+      <!-- 贴底操作区：统一底部安全容器（Home 条防遮挡 + 呼吸间距） -->
+      <SafeBottom class="next-zone" :gap="24">
+        <BaseButton class="next" variant="green" :disabled="!canFinish" @click="finish">
+          <template v-if="canFinish"><Check class="k-ico" />我都会啦</template>
+          <template v-else-if="dialog">还有 {{ props.words.length - passedCount }} 个词没对话哦</template>
+          <template v-else-if="!isLast">看完所有图才能完成哦</template>
+          <template v-else>还有 {{ remaining }} 个词没点过哦</template>
+        </BaseButton>
+      </SafeBottom>
+    </div>
 </template>
 
 <style scoped>
@@ -702,6 +716,33 @@ function playAnswerBubble() {
   width: 100%;
   display: flex;
 }
+/* 整屏点读舞台：卡阵占满上方，操作区贴底（与跟我读同一套骨架） */
+.learn-body {
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+/* 沉浸舞台固定浅面：草地场景在暗色主题下不变色，卡片若跟着翻转就成了"深底灯箱" */
+.learn-body :deep(.word-card) {
+  background: var(--quiz-card);
+  box-shadow: var(--sticker), 0 5px 0 rgba(122, 88, 46, 0.16);
+}
+.learn-body :deep(.word-card .pic) {
+  background: rgba(255, 244, 214, 0.72);
+}
+.learn-body :deep(.word-card .word) {
+  color: var(--quiz-ink);
+}
+/* 禁用态跟着场景走浅色，别在亮场景上摆一颗深色大按钮 */
+.learn-body :deep(.k-btn:disabled) {
+  background: rgba(255, 253, 246, 0.78);
+  color: rgba(122, 88, 46, 0.6);
+  box-shadow: 0 5px 0 rgba(122, 88, 46, 0.08);
+}
 .grid {
   flex: 1;
   min-height: 0;
@@ -740,8 +781,8 @@ function playAnswerBubble() {
   min-height: 36px; /* 次级触控目标 ≥36px */
   padding: 6px 16px;
   border-radius: var(--radius-s);
-  border: 1.5px solid var(--line);
-  background: var(--card-bg);
+  border: 1.5px solid rgba(122, 88, 46, 0.18);
+  background: var(--quiz-card);
   color: var(--brand-dark);
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);

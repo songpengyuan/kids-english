@@ -59,9 +59,10 @@ describe("LessonView · 玩法中途退出确认", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  /** 玩法中左上角按钮是"关闭"（HeaderBar：close 态 aria-label 取"关闭"） */
+  /** 玩法中左上角是"关闭"（HeaderBar close 态）；
+   *  整屏玩法（GameScene/GameHud）没有 HeaderBar，回家钮是同一处控制（aria-label="回家"） */
   const backBtn = (w: Awaited<ReturnType<typeof mountPlaying>>["w"]) =>
-    w.findAll("button").find((b) => b.attributes("aria-label") === "关闭");
+    w.findAll("button").find((b) => ["关闭", "回家"].includes(b.attributes("aria-label") ?? ""));
 
   it("玩法中点左上角关闭 → 弹确认弹窗（不直接退）", async () => {
     const { w } = await mountPlaying();

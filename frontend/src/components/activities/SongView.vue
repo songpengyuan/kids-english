@@ -10,6 +10,7 @@ import SongStage from "./SongStage.vue";
 import VideoPlayer, { type VideoItem } from "../listen/VideoPlayer.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import BaseButton from "../ui/BaseButton.vue";
+import GameScene from "./GameScene.vue";
 import { speak, speakText, speakZh } from "../../services/speech";
 import type { Lesson, Word } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
@@ -22,10 +23,14 @@ const props = withDefaults(
     lesson: Lesson;
     /** 当前词群（l11：colors/animals）：只放该群对应的那一轨歌曲与单词 */
     group?: string;
+    /** 进页时先看视频、先听音频，还是先看动画舞台 */
+    prefer?: "video" | "audio" | "stage";
   }>(),
   { group: "" }
 );
-const emit = defineEmits<{ back: []; "song-done": [] }>();
+const emit = defineEmits<{ back: []; home: []; "song-done": [] }>();
+/** 唱完领星后 HUD 点亮一颗种子 */
+const songDone = ref(false);
 
 const audioEl = ref<HTMLAudioElement | null>(null);
 // 素材未到（song.pending）时直接进缺失态：没有 src 不会触发 error 事件，
@@ -134,7 +139,13 @@ watch(
 /* 没有视频文件 → 第一个 Tab 是内置动画舞台 */
 const hasVideo = computed(() => !!curTrack.value.video);
 const firstTab = computed(() => (hasVideo.value ? "video" : "stage"));
-const mode = ref(firstTab.value);
+function openingMode(): "video" | "audio" | "stage" {
+  if (props.prefer === "audio") return "audio";
+  if (props.prefer === "video" && hasVideo.value) return "video";
+  if (props.prefer === "stage") return "stage";
+  return firstTab.value;
+}
+const mode = ref(openingMode());
 /** 视频封面：optimize-videos.mjs 与 mp4 成对产出的同名 jpg（缺失时通用播放器回退课程 emoji） */
 function posterOf(src: string | null): string | undefined {
   return src ? src.replace(/\.mp4$/, ".jpg") : undefined;
@@ -247,6 +258,7 @@ function finishSong() {
   pause();
   bigCelebrate();
   progress.markSong(props.lesson.id);
+  songDone.value = true;
   emit("song-done");
 }
 function onVideoError() {
@@ -256,7 +268,15 @@ function onVideoError() {
 </script>
 
 <template>
-  <div class="song view">
+  <GameScene
+    label="唱童谣"
+    :done="songDone ? 1 : 0"
+    :total="1"
+    tone="stage"
+    hint="跟着唱，点歌词可以再听一遍"
+    @home="emit('home')"
+  >
+  <div class="song">
     <audio
       ref="audioEl"
       :src="curTrack.audio || undefined"
@@ -437,11 +457,18 @@ function onVideoError() {
       </BaseButton>
     </SafeBottom>
   </div>
+  </GameScene>
 </template>
 
 <style scoped>
 .song {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: var(--gap-s);
 }
 
 /* ---------- Tab ---------- */

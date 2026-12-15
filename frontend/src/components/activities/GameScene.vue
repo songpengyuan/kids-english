@@ -27,8 +27,12 @@ withDefaults(
     done: number;
     /** 本局总步数（0 = 只显示玩法名） */
     total: number;
-    /** 场景底图（/games/<玩法>/<名字>.webp） */
-    scene: string;
+    /** 场景底图（/games/<玩法>/<名字>.webp）。与 tone 二选一；
+     *  插画细节多、会和卡片抢视线的关，用 tone 画一块安静的场景更快。 */
+    scene?: string;
+    /** 纯 CSS 场景色（2026-12-14）：不加载插画，只给一层安静的底色 + 两团柔光。
+     *  孩子看的是卡片，场景只负责"我在另一个地方"，不该抢戏。 */
+    tone?: "meadow" | "paper" | "sky" | "stage" | "";
     /** 场景内提示语（可选，自动做成奶油小木牌） */
     hint?: string;
     /** 底图对齐方式（默认 center，需要保天空/地面时改） */
@@ -36,7 +40,7 @@ withDefaults(
     /** 舞台区去掉内边距（玩法自己要铺到屏幕边时用） */
     flush?: boolean;
   }>(),
-  { hint: "", scenePos: "center" }
+  { hint: "", scenePos: "center", scene: "", tone: "" }
 );
 
 const emit = defineEmits<{ home: [] }>();
@@ -45,7 +49,8 @@ const emit = defineEmits<{ home: [] }>();
 <template>
   <div
     class="gscene view view--game"
-    :style="{ backgroundImage: `url('${scene}')`, backgroundPosition: scenePos }"
+    :class="tone ? `gscene--${tone}` : ''"
+    :style="scene ? { backgroundImage: `url('${scene}')`, backgroundPosition: scenePos } : undefined"
   >
     <div class="gscene-top">
       <GameHud :done="done" :total="total" :label="label" @home="emit('home')" />
@@ -90,6 +95,31 @@ const emit = defineEmits<{ home: [] }>();
   justify-content: center;
   gap: var(--gap-m);
   flex: none;
+}
+/* ===== 纯 CSS 场景（tone，2026-12-14）=====
+ * 插画底图（webp）细节一多，卡片和场景就挤在同一层抢注意力。
+ * tone 只画「一块安静的底色 + 顶部一团柔光」，地平线用一条很淡的渐变收边：
+ * 孩子一眼知道"这是草地 / 纸面 / 天空 / 舞台"，但视线始终落在玩法卡片上。
+ * 全部走 token，暗色主题下也不变色（沉浸关是固定的"世界"，不跟主题走）。 */
+.gscene--meadow {
+  background:
+    radial-gradient(120% 62% at 50% 0%, var(--scene-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--scene-meadow-top) 0%, var(--scene-meadow-bottom) 100%);
+}
+.gscene--paper {
+  background:
+    radial-gradient(120% 62% at 50% 0%, var(--scene-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--scene-paper-top) 0%, var(--scene-paper-bottom) 100%);
+}
+.gscene--sky {
+  background:
+    radial-gradient(120% 62% at 50% 0%, var(--scene-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--scene-sky-top) 0%, var(--scene-sky-bottom) 100%);
+}
+.gscene--stage {
+  background:
+    radial-gradient(90% 56% at 50% 4%, var(--scene-stage-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--scene-stage-top) 0%, var(--scene-stage-bottom) 100%);
 }
 /* 提示木牌：场景底色五花八门（草地/纸图/天空/水面），直接排深色字常常看不清。
    奶油底 + 木边投影与 HUD 同一质感，本身就是场景里的一块小牌子。 */
