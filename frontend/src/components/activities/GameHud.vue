@@ -122,6 +122,19 @@ const emit = defineEmits<{ home: [] }>();
     0 0 0 2px color-mix(in srgb, var(--game-hud-face) 80%, transparent),
     inset 0 -1px 1px var(--sk-base);
   transform: scale(1.12);
+  /* 亮起瞬间弹一下（与 LessonProgressHeader 圆点同一手感） */
+  animation: seed-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes seed-pop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.55);
+  }
+  100% {
+    transform: scale(1.12);
+  }
 }
 /* 玩法名牌：小软胶条，不抢场景 */
 .ghud-name {

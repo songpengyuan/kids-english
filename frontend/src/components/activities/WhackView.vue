@@ -18,6 +18,7 @@ import { celebrate, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
@@ -29,6 +30,7 @@ const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /** 九个洞的位置（3×3）。四只地鼠按题号在九个洞里换位，避免答案总在同一个角。 */
 const HOLE_COUNT = 9;
@@ -62,10 +64,11 @@ const ECHO_SAFETY_MS = 5200;
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
-    sfxPop();
+    combo.value += 1;
+    feedback.correct("拍中啦！", "Nice hit!");
+    sfxPop(combo.value);
     hapticSuccess();
     bonked.value = w.id;
-    combo.value += 1;
     if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 先让孩子听清标准音，再请他跟着说（回声里自己会播，别重复播两遍）
@@ -80,6 +83,7 @@ const session = useQuizSession<Word>(() => props.words, {
     }
   },
   onWrong: (picked) => {
+    feedback.wrong();
     sfxWrong();
     combo.value = 0;
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
@@ -527,8 +531,13 @@ onBeforeUnmount(() => {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* 按住地鼠先往里缩一点（scale 属性不冲掉冒头动画的 transform） */
+.mole:active .mole-body {
+  scale: 0.95;
+}
 /* 绝对定位铺满洞口上方（不用 height:100%，百分比在 flex 里会塌成几十像素） */
 .mole-body {
+  transition: scale 0.1s ease;
   position: absolute;
   left: 0;
   right: 0;

@@ -7,11 +7,31 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("canvas-confetti", () => ({ default: vi.fn() }));
-vi.mock("../haptics", () => ({ hapticCelebrate: vi.fn(), hapticSuccess: vi.fn() }));
+vi.mock("../haptics", () => ({
+  hapticCelebrate: vi.fn(),
+  hapticSuccess: vi.fn(),
+  hapticWrong: vi.fn(),
+  hapticTap: vi.fn(),
+  hapticMatch: vi.fn(),
+  hapticChestOpen: vi.fn(),
+  hapticCoin: vi.fn(),
+}));
 vi.mock("../sound", () => ({ soundEnabled: () => true }));
 
 import confetti from "canvas-confetti";
-import { celebrate } from "../effects";
+import {
+  celebrate,
+  sfxAim,
+  sfxCorrect,
+  sfxFire,
+  sfxLevelClear,
+  sfxMatch,
+  sfxPop,
+  sfxStar,
+  sfxTap,
+  sfxWhoosh,
+  sfxWrong,
+} from "../effects";
 
 const callsOf = () => vi.mocked(confetti).mock.calls;
 
@@ -47,5 +67,28 @@ describe("effects · celebrate 三形态轮换", () => {
     callsOf().length = 0;
     celebrate();
     expect(callsOf()[0][0]).toMatchObject({ particleCount: 80 }); // 又是经典款
+  });
+});
+
+/**
+ * 关卡反馈音效（2026-12-16 合成引擎升级）：无 AudioContext 的环境（jsdom）
+ * 必须静默降级为 no-op，绝不因发声失败打断玩法；连对参数 / 新音效均可调用。
+ */
+describe("effects · 关卡音效静默降级与调用安全", () => {
+  it("所有答对/答错/发射/转场/结算音效在无音频设备时不抛错", () => {
+    expect(() => {
+      sfxCorrect();
+      sfxCorrect(3);
+      sfxWrong();
+      sfxTap();
+      sfxAim();
+      sfxMatch(2);
+      sfxPop(2);
+      sfxFire();
+      sfxWhoosh();
+      sfxStar(1);
+      sfxStar(3);
+      sfxLevelClear(3);
+    }).not.toThrow();
   });
 });

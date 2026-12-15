@@ -4,6 +4,7 @@ import { speak } from "../../services/speech";
 import { sfxCorrect, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useSpeechSession } from "../../composables/useSpeechSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import type { Word } from "../../data/lessons";
 import { ChevronRight, Mic, RotateCcw, Square, ThumbsUp, Volume2 } from "@lucide/vue";
@@ -16,6 +17,7 @@ const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 const mascot = useMascot();
+const feedback = useGameFeedback();
 
 /**
  * 跟我读：双模式会话（ASR 自动打分 / 录音回放 + 家长判定）在 useSpeechSession 里，
@@ -25,12 +27,14 @@ const session = useSpeechSession(
   computed(() => props.words),
   {
     onCorrect: (w) => {
-      sfxCorrect();
+      const combo = feedback.correct("读得真棒！", "Well done!");
+      sfxCorrect(combo);
       // 撒花只在关卡完成时（useLessonFlow）触发，单个词读对只用音效+触感反馈
       speak(w.en, { lessonId: w.lessonId, wordId: w.id }).then(() => mascot.cheerEn());
       progress.recordWord(w.lessonId, w.id, { correct: 1 }); // SRS 进一级
     },
     onWrong: (w) => {
+      feedback.wrong();
       sfxWrong();
       mascot.oopsVoice(); // 乐鸟打气（只鼓励不否定）
       progress.recordWord(w.lessonId, w.id, { wrong: 1 }); // 打回 stage 0 → 复习队列

@@ -14,6 +14,7 @@ import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import { useFlyToEl } from "../../composables/useFlyToEl";
 import type { Word } from "../../data/lessons";
@@ -27,6 +28,7 @@ const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 const mascot = useMascot();
+const feedback = useGameFeedback();
 const imgFail = ref<Record<string, boolean>>({});
 
 /* ---------- 喂乐乐鸟（2026-11-15 杠杆③ 皮肤首例，逻辑不动换皮） ----------
@@ -79,7 +81,8 @@ async function feedBird(w: Word) {
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: async (w) => {
-    sfxCorrect();
+    const combo = feedback.correct();
+    sfxCorrect(combo);
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 图卡飞入鸟嘴 → 鸟嚼 → 播单词音 → "太棒了"（串行不互相打断）
     await feedBird(w);
@@ -89,6 +92,7 @@ const session = useQuizSession<Word>(() => props.words, {
     later(advance, 950);
   },
   onWrong: async (picked) => {
+    feedback.wrong();
     sfxWrong();
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
     // 鸟垂头；点错也播放所点单词的读音（孩子知道自己点的是什么）
@@ -251,7 +255,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   overflow: hidden;
   border: 5px solid transparent;
-  transition: border-color 0.2s, transform 0.14s;
+  transition: border-color 0.2s, transform 0.14s, scale 0.12s;
   min-height: 0;
   min-width: 0;
   /* 手作纸卡：四张各歪一点点，像孩子贴在桌上的卡片 */
@@ -262,6 +266,10 @@ onBeforeUnmount(() => {
 }
 .opt:nth-child(3n) {
   transform: rotate(0.3deg);
+}
+/* 按下压一下（scale 独立属性，不冲掉卡片的手作歪斜） */
+.opt:active:not(.right):not(.wrong) {
+  scale: 0.965;
 }
 .tape {
   position: absolute;

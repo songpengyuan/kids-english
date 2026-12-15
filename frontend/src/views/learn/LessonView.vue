@@ -24,6 +24,7 @@ import SongView from "../../components/activities/SongView.vue";
 import SpeakView from "../../components/activities/SpeakView.vue";
 import TalkView from "../../components/activities/TalkView.vue";
 import SpinnerView from "../../components/activities/SpinnerView.vue";
+import FeedbackLayer from "../../components/activities/FeedbackLayer.vue";
 import HeaderBar from "../../components/layout/HeaderBar.vue";
 import LessonResult from "../../components/lesson/LessonResult.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
@@ -40,12 +41,14 @@ import { finaleCue } from "../../utils/actionCue";
 import { adventureStepMeta } from "../../utils/adventurePack";
 import { useContentStore } from "../../stores/content";
 import { speak, speakZh } from "../../services/speech";
+import { sfxWhoosh } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useStreakStore } from "../../stores/streak";
 import { track } from "../../services/telemetry";
 import { useRoute, useRouter } from "vue-router";
 import { useViewport } from "../../composables/useViewport";
 import { useQuest, type QuestAct } from "../../composables/useQuest";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useLessonFlow, type LessonStage } from "../../composables/useLessonFlow";
 import { Apple, BookOpen, Hammer, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Search, Sparkles, Puzzle, Target } from "@lucide/vue";
 
@@ -168,6 +171,14 @@ const {
   afterSong,
   goNextLevel
 } = flow;
+
+/** 答题反馈层（所有玩法共用：答对/答错画面 + 全局解释见 useGameFeedback） */
+const feedback = useGameFeedback();
+/** 换关：清掉上一关的连对/夸奖（不跨关继承），进新玩法给一记轻柔转场声 */
+watch(stage, (s, prev) => {
+  feedback.reset();
+  if (prev !== undefined && s !== "menu" && s !== "result") sfxWhoosh();
+});
 
 /** 菜单数据：玩法 + 已获星徽章（星数来自进度，注入后交给 LessonMenu 纯渲染） */
 const menuActs = computed(() => {
@@ -579,6 +590,9 @@ const playStage = computed(() => {
       @go-adventure-next="goAdventureNext"
       @replay-adventure="replayAdventure"
     />
+
+    <!-- 答题反馈层：所有玩法共用（pointer-events:none，不挡触控；对话/确认弹窗在其上） -->
+    <FeedbackLayer v-if="isPlay" />
 
     <!-- 玩法中退出确认：孩子误触左上角的高频兜底 -->
     <AppDialog v-if="showLeaveConfirm" aria-label="确认离开" @close="showLeaveConfirm = false">

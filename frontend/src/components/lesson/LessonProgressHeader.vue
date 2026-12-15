@@ -74,6 +74,19 @@ const doneCount = computed(() => Math.round((props.playPct / 100) * props.playTo
 .dot.done {
   background: var(--brand);
   border-color: var(--brand);
+  /* 点亮瞬间弹一下：进度推进有"接住了"的手感 */
+  animation: dot-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes dot-pop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .dot.cur {
   background: var(--c-orange);

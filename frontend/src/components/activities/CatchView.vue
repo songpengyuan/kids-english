@@ -16,6 +16,7 @@ import { celebrate, sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/
 import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
@@ -25,6 +26,7 @@ const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /** 四条道：左右位置 / 一圈用时 / 起始错位（负数延迟 = 一进场就已在下落途中）。
  *  延迟按周期均匀错开 0 / 25% / 50% / 75% —— 四颗果子永远各占一段高度，
@@ -55,11 +57,12 @@ function later(fn: () => void, ms: number) {
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
-    sfxPop();
+    combo.value += 1;
+    feedback.correct("接住啦！", "Nice catch!");
+    sfxPop(combo.value);
     sfxCollect();
     hapticSuccess();
     caught.value = w.id;
-    combo.value += 1;
     if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     const shownAt = Date.now();
@@ -68,6 +71,7 @@ const session = useQuizSession<Word>(() => props.words, {
     });
   },
   onWrong: (picked) => {
+    feedback.wrong();
     sfxWrong();
     combo.value = 0;
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
@@ -411,7 +415,11 @@ onBeforeUnmount(() => {
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   animation: fruit-fall var(--dur) linear var(--delay) infinite;
+  transition: scale 0.1s ease;
   -webkit-tap-highlight-color: transparent;
+}
+.fruit:active:not(.caught) {
+  scale: 0.92;
 }
 @keyframes fruit-fall {
   0% {

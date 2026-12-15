@@ -48,6 +48,7 @@ import { speak, speakText, stopSpeaking } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
 import { sfxCorrect, sfxWrong, bigCelebrate } from "../../services/effects";
 import { useSpeechSession } from "../../composables/useSpeechSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useProgressStore } from "../../stores/progress";
 import { talkQa } from "../../utils/talkQa";
 import type { Lesson, Word, Phrase } from "../../data/lessons";
@@ -60,6 +61,7 @@ import GameScene from "./GameScene.vue";
 const props = defineProps<{ lesson: Lesson; words?: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /** 本轮词表：LessonView 按词群传入（l11 颜色/动物各一段）；无分组课时等于全课词表 */
 const words = computed(() => (props.words?.length ? props.words : props.lesson.words ?? []));
@@ -120,7 +122,8 @@ const session = useSpeechSession(
   {
     onCorrect: (w) => {
       passedIds.value = new Set(passedIds.value).add(w.id);
-      sfxCorrect();
+      const combo = feedback.correct("说对啦！", "Great talking!");
+      sfxCorrect(combo);
       // 孩子"发消息"：大图 + 答句 + 识别文本
       pushKid(w, heard.value || undefined);
       if (!allPassed.value) {
@@ -128,7 +131,10 @@ const session = useSpeechSession(
       }
       // 最后一轮的庆祝交给 finish()（「我都会啦」），这里不再放一次
     },
-    onWrong: () => sfxWrong(),
+    onWrong: () => {
+      feedback.wrong();
+      sfxWrong();
+    },
     // 完成一次真实张口尝试即计"今日开口"（鼓励向，不影响首次通过率星级）
     onSpeakAttempt: () => progress.addSpeakAttempt(),
   },
@@ -241,6 +247,7 @@ function judgeMiss() {
 
 function finish() {
   if (!allPassed.value) return;
+  feedback.correct("我都会啦！", "You did it!");
   sfxCorrect();
   bigCelebrate();
   emit("done", stars.value);

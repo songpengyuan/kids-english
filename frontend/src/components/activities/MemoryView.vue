@@ -12,6 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { shuffleWith } from "../../utils/quizSession";
 import type { Word } from "../../data/lessons";
 import GameScene from "./GameScene.vue";
@@ -20,6 +21,7 @@ const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 interface Card {
   uid: string; // 唯一 id（同词图卡/词卡不同）
@@ -144,7 +146,8 @@ async function flipCard(card: Card) {
     matchedUids.value.add(b.uid);
     solvedPairs.value++;
     flipped.value = [];
-    sfxCorrect();
+    const combo = feedback.correct("配对成功！", "It's a match!");
+    sfxCorrect(combo);
     progress.recordWord(a.word.lessonId, a.word.id, { correct: 1 });
     speak(a.word.en, { lessonId: a.word.lessonId, wordId: a.word.id });
   } else {
@@ -153,6 +156,7 @@ async function flipCard(card: Card) {
     wrongCount.value++;
     progress.recordWord(a.word.lessonId, a.word.id, { wrong: 1 });
     progress.recordWord(b.word.lessonId, b.word.id, { wrong: 1 });
+    feedback.wrong();
     sfxWrong();
     await new Promise((r) => setTimeout(r, 1000));
     flipped.value = [];
@@ -251,6 +255,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
   /* 手作感：卡片各歪一点点（配对后扶正），像孩子散在桌上的纸牌 */
   transform: rotate(var(--tilt, 0deg));
+  transition: scale 0.12s ease;
+}
+.m-card:active:not(.matched) {
+  scale: 0.955;
 }
 .m-card:nth-child(4n + 1) { --tilt: -1.1deg; }
 .m-card:nth-child(4n + 2) { --tilt: 0.8deg; }

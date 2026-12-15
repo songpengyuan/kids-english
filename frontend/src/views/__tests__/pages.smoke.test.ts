@@ -56,6 +56,12 @@ vi.mock("../../services/effects", () => ({
   sfxSticker: vi.fn(),
   sfxChestOpen: vi.fn(),
   sfxCollect: vi.fn(),
+  sfxPop: vi.fn(),
+  sfxAim: vi.fn(),
+  sfxFire: vi.fn(),
+  sfxWhoosh: vi.fn(),
+  sfxStar: vi.fn(),
+  sfxLevelClear: vi.fn(),
   celebrate: vi.fn(),
   bigCelebrate: vi.fn(),
 }));

@@ -8,10 +8,11 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ChevronLeft, ChevronRight, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
-import { celebrate, sfxAim, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
+import { celebrate, sfxAim, sfxFire, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
@@ -21,6 +22,7 @@ const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /**
  * 扇形四位：相对炮口的瞄准角（度），0=竖直向上，负左正右。
@@ -96,14 +98,15 @@ function later(fn: () => void, ms: number) {
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
-    sfxPop();
+    combo.value += 1;
+    feedback.correct("打中啦！", "Great shot!");
+    sfxPop(combo.value);
     hapticSuccess();
     hitFlash.value = true;
     missCue.value = false;
     firing.value = true;
     hitId.value = w.id;
     reveal.value = w;
-    combo.value += 1;
     if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     const shownAt = Date.now();
@@ -116,6 +119,7 @@ const session = useQuizSession<Word>(() => props.words, {
     }, 520);
   },
   onWrong: (picked) => {
+    feedback.wrong();
     sfxWrong();
     combo.value = 0;
     missCue.value = true;
@@ -278,7 +282,8 @@ function replay() {
 
 function fire() {
   if (locked.value || hitId.value || shellFlying.value || !q.value) return;
-  sfxTap();
+  // 发射炮声（原先复用轻点 sfxTap，听不出"开炮"的分量）
+  sfxFire();
   const aimed = findAimedOption();
   let endAngle = aimDeg.value;
   if (aimed) {

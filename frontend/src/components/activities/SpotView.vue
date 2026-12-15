@@ -16,6 +16,7 @@ import { celebrate, sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/ef
 import { hapticSuccess } from "../../services/haptics";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
@@ -27,6 +28,7 @@ const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /** 一屏最多摆几张（3×3）；词表不足就少摆几张 */
 const SCENE_MAX = 9;
@@ -60,11 +62,12 @@ const ECHO_SAFETY_MS = 5200;
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
-    sfxPop();
-    sfxMatch();
+    combo.value += 1;
+    feedback.correct("找到啦！", "Found it!");
+    sfxPop(combo.value);
+    sfxMatch(combo.value);
     hapticSuccess();
     found.value = w.id;
-    combo.value += 1;
     if (combo.value >= 2) celebrate();
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     // 先让孩子听清标准音（回声自己会播，别重复播两遍），再请他跟着说
@@ -79,6 +82,7 @@ const session = useQuizSession<Word>(() => props.words, {
     }
   },
   onWrong: (picked) => {
+    feedback.wrong();
     sfxWrong();
     combo.value = 0;
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
@@ -394,8 +398,11 @@ onBeforeUnmount(() => {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   transform: rotate(var(--tilt));
   cursor: pointer;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  transition: opacity 0.25s ease, filter 0.25s ease, scale 0.12s ease;
   -webkit-tap-highlight-color: transparent;
+}
+.card:active:not(.found) {
+  scale: 0.955;
 }
 .pic {
   width: 100%;

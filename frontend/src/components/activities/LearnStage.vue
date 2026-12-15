@@ -4,6 +4,7 @@ import WordCard from "./WordCard.vue";
 import Pager from "./Pager.vue";
 import { celebrate, bigCelebrate, sfxCorrect, sfxWrong } from "../../services/effects";
 import { useLearnSession } from "../../composables/useLearnSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useSpeechSession } from "../../composables/useSpeechSession";
 import { useWhisperPrompt } from "../../composables/useWhisperPrompt";
 import { useProgressStore } from "../../stores/progress";
@@ -32,6 +33,7 @@ const props = defineProps<{
 const emit = defineEmits(["done", "progress", "total", "home"]);
 const progress = useProgressStore();
 const mascot = useMascot();
+const feedback = useGameFeedback();
 
 const {
   stageEl,
@@ -65,6 +67,7 @@ const allTapped = computed(() => props.words.length > 0 && tappedCount.value >= 
 const remaining = computed(() => Math.max(0, props.words.length - tappedCount.value));
 function finish() {
   if (!canFinish.value) return;
+  feedback.correct("全部学会啦！", "All done!");
   sfxCorrect();
   mascot.cheerEn(); // 全部点完：乐鸟英文夸一句（结算报星紧随其后，语音不冲突——报星走 speakZh，speak 打断语义保证先后）
   bigCelebrate();
@@ -102,7 +105,8 @@ const session = useSpeechSession(computed(() => props.words), {
   onCorrect: (w) => {
     if (!props.dialog) return;
     passedIds.value = new Set(passedIds.value).add(w.id);
-    sfxCorrect();
+    const combo = feedback.correct("说对啦！", "Great talking!");
+    sfxCorrect(combo);
     emit("total", 1);
     emit("progress", Math.round((passedIds.value.size / props.words.length) * 100));
     if (allPassed.value) {
@@ -116,6 +120,7 @@ const session = useSpeechSession(computed(() => props.words), {
   },
   onWrong: () => {
     if (props.dialog) {
+      feedback.wrong();
       sfxWrong();
       mascot.oopsVoice(); // 亲子对话答错：乐鸟打气（不否定）
     }

@@ -17,6 +17,7 @@ import { speak } from "../../services/speech";
 import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Word } from "../../data/lessons";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
@@ -25,6 +26,7 @@ const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 /**
  * 泡泡位（容器百分比）：固定四个位，按题号轮换映射。
@@ -56,7 +58,8 @@ function later(fn: () => void, ms: number) {
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
   onCorrect: (w) => {
-    sfxPop();
+    const combo = feedback.correct("戳破啦！", "Pop!");
+    sfxPop(combo);
     popped.value = w.id;
     progress.recordWord(w.lessonId, w.id, { correct: 1 });
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
@@ -64,6 +67,7 @@ const session = useQuizSession<Word>(() => props.words, {
     later(advance, 820);
   },
   onWrong: (picked) => {
+    feedback.wrong();
     sfxWrong();
     progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
     wobId.value = picked.id;
@@ -358,7 +362,12 @@ onBeforeUnmount(() => {
   cursor: pointer;
   color: var(--pop-ink);
   animation: bub-float 3.4s ease-in-out infinite;
+  transition: scale 0.12s ease;
   -webkit-tap-highlight-color: transparent;
+}
+/* 按下去泡泡轻轻一瘪：戳破前先有"按到了"的手感 */
+.bubble:active:not(.popped) {
+  scale: 0.93;
 }
 /* 缓慢上下浮动：位移只有 4px、周期 3.4s —— 看得见"在动"，但不至于让孩子戳空 */
 @keyframes bub-float {

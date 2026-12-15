@@ -17,6 +17,8 @@ import { lessons } from "../../../data/lessons";
 vi.mock("../../../services/speech", () => ({ speak: vi.fn(), speakZh: vi.fn() }));
 vi.mock("../../../services/effects", () => ({
   sfxCorrect: vi.fn(), sfxWrong: vi.fn(), sfxTap: vi.fn(), celebrate: vi.fn(), bigCelebrate: vi.fn(),
+  sfxWhoosh: vi.fn(), sfxFire: vi.fn(), sfxPop: vi.fn(), sfxAim: vi.fn(), sfxMatch: vi.fn(),
+  sfxStar: vi.fn(), sfxLevelClear: vi.fn(),
 }));
 vi.mock("../../../services/haptics", () => ({ hapticTap: vi.fn() }));
 

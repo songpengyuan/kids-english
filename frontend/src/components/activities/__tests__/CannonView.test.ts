@@ -14,6 +14,7 @@ vi.mock("../../../services/effects", () => ({
   sfxPop: vi.fn(),
   sfxWrong: vi.fn(),
   sfxTap: vi.fn(),
+  sfxFire: vi.fn(),
   sfxAim: vi.fn(),
   celebrate: vi.fn(),
 }));

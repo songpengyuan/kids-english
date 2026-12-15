@@ -14,12 +14,12 @@
  * - 底部动作：下一关/开宝箱/下一课（quest）、回菜单继续学（free），由父组件处理。
  */
 import { Star } from "@lucide/vue";
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import PathIcon from "../PathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import { speak, speakText, speakZh } from "../../services/speech";
-import { celebrate } from "../../services/effects";
+import { celebrate, sfxLevelClear, sfxStar, sfxWhoosh } from "../../services/effects";
 
 const props = defineProps<{
   mode: "quest" | "free";
@@ -78,7 +78,20 @@ function onQuestChestDone() {
 /* 点读（2026-11-14）：结算页此前全程哑巴——孩子不识字，星星数/下一步去哪
  * 都要用耳朵接收。结算出现时自动报星数；按钮点了念按钮名。
  * 音乐门自动放行：结算页没有背景歌（玩法与歌曲互斥）。 */
+/** 结算音效定时器（逐星叮 + 小号角），离场时清掉避免响在别的页面 */
+const soundTimers: number[] = [];
 onMounted(() => {
+  // 入场轻风声 → 每颗星按 0.28s 错峰"叮"一声（与 .star 弹出动画 --d 完全对齐）
+  // → 全部弹完接小号角。星落有声音，孩子不看屏幕也知道自己拿了几颗。
+  sfxWhoosh();
+  const max = props.maxStars || 3;
+  const earned = Math.max(0, Math.min(props.stars, max));
+  for (let n = 1; n <= earned; n++) {
+    soundTimers.push(window.setTimeout(() => sfxStar(n), Math.round(n * 280)));
+  }
+  if (earned > 0) {
+    soundTimers.push(window.setTimeout(() => sfxLevelClear(earned), Math.round(earned * 280) + 180));
+  }
   if (props.adventureProgress?.done) {
     celebrate();
     void speakZh(`冒险完成，获得 ${props.stars} 颗星`).finally(() => {
@@ -88,6 +101,10 @@ onMounted(() => {
   } else {
     void speakZh(`真棒，获得 ${props.stars} 颗星`);
   }
+});
+onBeforeUnmount(() => {
+  for (const t of soundTimers) clearTimeout(t);
+  soundTimers.length = 0;
 });
 function say(text: string) {
   void speakZh(text);
@@ -228,6 +245,39 @@ function nav(fn: () => void) {
 </template>
 
 <style scoped>
+/* 结算背景：极淡的暖金光芒缓缓旋转（给"过关"一点仪式感，不抢星星与按钮） */
+.result {
+  isolation: isolate;
+}
+.result::before {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  width: min(150vmax, 1180px);
+  height: min(150vmax, 1180px);
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 9deg,
+    color-mix(in srgb, var(--gold) 13%, transparent) 9deg 13deg,
+    transparent 13deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.85) 0%, transparent 60%);
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.85) 0%, transparent 60%);
+  animation: result-rays 42s linear infinite;
+}
+@keyframes result-rays {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 /* 冒险收尾：奶油光斑 + 暖底，不依赖 finale.webp */
 .result.finale {
   background:

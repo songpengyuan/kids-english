@@ -7,6 +7,7 @@ import { sfxMatch, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useViewport } from "../../composables/useViewport";
 import { useMatchSession } from "../../composables/useMatchSession";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { BookOpenText, Link2, Volume2 } from "@lucide/vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import StageHead from "./StageHead.vue";
@@ -15,6 +16,7 @@ const props = defineProps<{ words: Word[]; colorPairs?: MatchColorPair[] | null 
 const emit = defineEmits<{ done: [stars: number]; progress: [pct: number]; total: [n: number]; home: [] }>();
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 const { sizeTier, isNarrow } = useViewport();
 
@@ -31,11 +33,13 @@ const {
   sizeTier,
   {
     onMatched: (w) => {
-      sfxMatch();
+      const combo = feedback.correct("配对成功！", "Nice match!");
+      sfxMatch(combo);
       speak(w.en, { lessonId: w.lessonId, wordId: w.id });
       progress.recordWord(w.lessonId, w.id, { correct: 1 });
     },
     onWrong: (a, b) => {
+      feedback.wrong();
       sfxWrong();
       // 统一错误反馈（与听音选图一致）：连错只标红，不自动读答案、不揭示；
       // 两个词都记一次错误 → 进入复习池

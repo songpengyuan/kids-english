@@ -19,6 +19,7 @@ import { speak, speakText } from "../../services/speech";
 import { sfxCorrect, sfxTap } from "../../services/effects";
 import { celebrate } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
+import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import { shuffleWith } from "../../utils/quizSession";
 import { createRecorder, recorderSupported } from "../../utils/speechScore";
@@ -39,6 +40,7 @@ const mascot = useMascot();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
+const feedback = useGameFeedback();
 
 const total = computed(() => props.words.length);
 watch(total, () => emit("total", total.value), { immediate: true });
@@ -171,7 +173,8 @@ async function stopListening() {
     URL.revokeObjectURL(url);
     micPhase.value = "done";
     progress.addSpeakAttempt();
-    sfxCorrect();
+    const combo = feedback.correct("读得真棒！", "Well read!");
+    sfxCorrect(combo);
     mascot.cheerEn(); // 乐鸟用英文夸一句（说完一词的正反馈）
   } else {
     micPhase.value = "idle";
