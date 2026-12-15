@@ -331,6 +331,29 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(w.find(".dl-bar").exists()).toBe(false);
   });
 
+  it("关卡世界：l16 有「今日冒险」金键进 puzzle?adventure=1；l4 无金键仍有关卡", async () => {
+    const router: Router = createRouter({ history: createMemoryHistory(), routes: appRoutes });
+    await router.push("/course/l16");
+    await router.isReady();
+    const w16 = mount(CourseDetailView, { global: { plugins: [createPinia(), router] } });
+    await flushPromises();
+    expect(w16.find(".lll-adv").exists()).toBe(true);
+    expect(w16.find(".lll-adv").text()).toContain("今日冒险");
+    expect(w16.findAll(".lll-row").length).toBeGreaterThan(0);
+    await w16.find(".lll-adv").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe("/course/l16/puzzle");
+    expect(router.currentRoute.value.query.adventure).toBe("1");
+    expect(lessons.find((l) => l.id === "l16")?.games?.includes("cannon")).toBe(true);
+
+    const w4 = await mountPage(CourseDetailView, "/course/l4");
+    await flushPromises();
+    expect(w4.find(".lll-adv").exists()).toBe(false);
+    expect(w4.findAll(".lll-row").length).toBeGreaterThan(0);
+    expect(lessons.find((l) => l.id === "l4")?.games?.includes("cannon") ?? false).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   it("闯关玩法页（quest 薄壳 → LessonView，闯关身份由路由名识别）", async () => {
     const w = await mountPage(QuestView, "/course/l4/game/quest", { step: "learn" });
     await flushPromises();
