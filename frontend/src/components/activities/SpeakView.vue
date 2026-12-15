@@ -313,7 +313,7 @@ function next() {
   width: clamp(110px, min(40vh, 42vw), 380px);
   height: clamp(110px, min(40vh, 42vw), 380px);
   flex: none;
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius);
   /* 贴纸描边 + 实心厚度阴影，多邻国式"厚卡" */
   box-shadow: var(--sticker), var(--shadow-hard);
@@ -382,15 +382,10 @@ function next() {
   font-size: clamp(26px, min(6vh, 4.6vw), 46px);
   border: none;
   cursor: pointer;
-  /* 高光用半透明白叠加而不是写死的浅黄，深色主题下同样是"打光"而不是发白 */
-  background: radial-gradient(
-      circle at 35% 30%,
-      rgba(255, 255, 255, 0.42),
-      rgba(255, 255, 255, 0) 62%
-    ),
-    var(--orange);
+  /* 软胶玩具机 L2：顶面高光 + 实心底座厚度，按下塌陷 */
+  background: var(--sk-gloss), var(--orange);
   color: var(--on-tone);
-  box-shadow: 0 8px 0 var(--orange-dark), 0 12px 22px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 var(--sk-depth-lg) 0 var(--orange-dark), var(--sk-shadow);
   transition: transform 0.1s, box-shadow 0.1s;
   touch-action: none;
   display: flex;
@@ -399,8 +394,8 @@ function next() {
 }
 .mic:active,
 .mic.live {
-  transform: translateY(6px);
-  box-shadow: 0 2px 0 var(--orange-dark);
+  transform: translateY(calc(var(--sk-depth-lg) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--orange-dark);
 }
 .mic.live {
   animation: mic-start 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), pulse 1s 0.35s infinite;
@@ -409,7 +404,7 @@ function next() {
 @keyframes mic-start {
   0% { transform: scale(1); }
   50% { transform: scale(1.15); }
-  100% { transform: translateY(6px) scale(1); }
+  100% { transform: scale(1); }
 }
 @keyframes pulse {
   0%,
@@ -484,10 +479,11 @@ function next() {
   padding: var(--gap-s) var(--gap-m);
   border: none;
   border-radius: var(--radius);
-  background: var(--grad-gold);
+  background: var(--sk-gloss), var(--gold);
   color: var(--on-gold);
-  box-shadow: 0 var(--press) 0 rgba(0, 0, 0, 0.18);
+  box-shadow: 0 var(--press) 0 rgba(0, 0, 0, 0.18), var(--sk-shadow);
   cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .replay-btn .k-ico {
   width: 36px;
@@ -508,13 +504,13 @@ function next() {
   gap: 6px;
   min-height: var(--tap-min);
   padding: 4px 16px;
-  border: 1.5px solid var(--line);
-  background: var(--card-bg);
+  border: none;
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius-pill);
   color: var(--ink-soft);
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--line), var(--sk-shadow);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.1s, box-shadow 0.1s;
@@ -524,7 +520,8 @@ function next() {
   height: 20px;
 }
 .replay-chip:active {
-  transform: translateY(1px);
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--line);
 }
 
 .feedback {

@@ -695,9 +695,9 @@ onBeforeUnmount(() => {
 }
 
 .cell {
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius-s);
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 var(--sk-depth-sm) 0 color-mix(in srgb, var(--line) 70%, transparent), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -711,7 +711,7 @@ onBeforeUnmount(() => {
 .cell.pic {
   cursor: grab;
   /* 图片解码完成前的暖底占位（同 QuizView）：避免首帧深色空卡 */
-  background: var(--media-bg);
+  background: var(--sk-gloss), var(--media-bg);
 }
 .cell.pic:active {
   cursor: grabbing;
@@ -781,10 +781,10 @@ onBeforeUnmount(() => {
 .mode-switch {
   display: inline-flex;
   gap: 4px;
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius-pill);
   padding: 3px;
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 75%, transparent), var(--sk-shadow);
   flex: none;
 }
 .mode-btn {
@@ -804,6 +804,11 @@ onBeforeUnmount(() => {
 .mode-btn.on {
   background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
+  box-shadow: 0 2px 0 var(--blue-dark);
+}
+.mode-btn.on:active {
+  transform: translateY(1px) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--blue-dark);
 }
 .mode-btn .k-ico {
   width: 1em;

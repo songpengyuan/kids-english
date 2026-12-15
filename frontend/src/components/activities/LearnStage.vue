@@ -499,7 +499,7 @@ function playAnswerBubble() {
   -webkit-tap-highlight-color: transparent;
 }
 .dlg-bubble.q {
-  background: var(--talk-ask-bg);
+  background: var(--sk-gloss), var(--talk-ask-bg);
   border: 2px solid var(--talk-ask-line);
   align-self: flex-start;
   margin-left: 14px;
@@ -557,18 +557,21 @@ function playAnswerBubble() {
   width: 168px;
   height: 168px;
   border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08), var(--shadow-hard);
+  background: var(--sk-gloss), var(--white);
+  box-shadow: 0 var(--sk-depth-sm) 0 rgba(0, 0, 0, 0.08), var(--sk-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  transition: transform 0.1s;
+  transition: transform 0.1s, box-shadow 0.1s;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.dlg-animal:active { transform: scale(0.94); }
+.dlg-animal:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
 .dlg-emoji {
   font-size: 76px;
   line-height: 1;
@@ -621,9 +624,9 @@ function playAnswerBubble() {
   height: 76px;
   border-radius: 50%;
   border: none;
-  background: var(--mic-face);
+  background: var(--sk-gloss), var(--mic-face);
   color: var(--on-tone);
-  box-shadow: 0 6px 0 var(--mic-base), var(--shadow-hard);
+  box-shadow: 0 var(--sk-depth) 0 var(--mic-base), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -631,15 +634,18 @@ function playAnswerBubble() {
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s, box-shadow 0.1s;
 }
-.mic-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--mic-base); }
+.mic-btn:active {
+  transform: translateY(calc(var(--sk-depth) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--mic-base);
+}
 .mic-btn.listening {
-  background: var(--mic-rec-face);
-  box-shadow: 0 6px 0 var(--mic-rec-base), 0 0 0 10px rgba(230, 57, 57, 0.18);
+  background: var(--sk-gloss), var(--mic-rec-face);
+  box-shadow: 0 var(--sk-depth) 0 var(--mic-rec-base), 0 0 0 10px rgba(230, 57, 57, 0.18);
   animation: mic-pulse 1s ease-in-out infinite;
 }
 @keyframes mic-pulse {
-  0%, 100% { box-shadow: 0 6px 0 var(--mic-rec-base), 0 0 0 8px rgba(230, 57, 57, 0.16); }
-  50% { box-shadow: 0 6px 0 var(--mic-rec-base), 0 0 0 16px rgba(230, 57, 57, 0.3); }
+  0%, 100% { box-shadow: 0 var(--sk-depth) 0 var(--mic-rec-base), 0 0 0 8px rgba(230, 57, 57, 0.16); }
+  50% { box-shadow: 0 var(--sk-depth) 0 var(--mic-rec-base), 0 0 0 16px rgba(230, 57, 57, 0.3); }
 }
 .mic-ico {
   width: 30px;
@@ -686,23 +692,24 @@ function playAnswerBubble() {
   gap: 6px;
   min-height: var(--tap-min);
   padding: 4px 16px;
-  border: 1.5px solid var(--line);
-  background: var(--card-bg);
+  border: none;
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius-pill);
   color: var(--ink-soft);
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--line), var(--sk-shadow);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.1s;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .dlg-replay .k-ico {
   width: 20px;
   height: 20px;
 }
 .dlg-replay:active {
-  transform: translateY(1px);
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--line);
 }
 .dlg-audio {
   display: none;
@@ -728,7 +735,7 @@ function playAnswerBubble() {
 }
 /* 沉浸舞台固定浅面：草地场景在暗色主题下不变色，卡片若跟着翻转就成了"深底灯箱" */
 .learn-body :deep(.word-card) {
-  background: var(--quiz-card);
+  background: var(--sk-gloss), var(--quiz-card);
   box-shadow: var(--sticker), 0 5px 0 rgba(122, 88, 46, 0.16);
 }
 .learn-body :deep(.word-card .pic) {
@@ -781,13 +788,18 @@ function playAnswerBubble() {
   min-height: 36px; /* 次级触控目标 ≥36px */
   padding: 6px 16px;
   border-radius: var(--radius-s);
-  border: 1.5px solid rgba(122, 88, 46, 0.18);
-  background: var(--quiz-card);
+  border: none;
+  background: var(--sk-gloss), var(--quiz-card);
   color: var(--brand-dark);
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);
+  box-shadow: 0 2px 0 rgba(122, 88, 46, 0.18);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.whisper-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(122, 88, 46, 0.18);
 }
 .whisper-btn.listening {
   border-color: var(--brand);

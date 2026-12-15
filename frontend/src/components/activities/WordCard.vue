@@ -108,7 +108,7 @@ function onWord() {
 
 <style scoped>
 .word-card {
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-hard);
   padding: var(--gap-xs);

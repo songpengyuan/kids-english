@@ -558,6 +558,10 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
 }
+.big-speaker:active {
+  transform: translateY(2px) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--game-hud-edge);
+}
 .tip {
   margin: 0;
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
@@ -841,7 +845,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .aim-btn:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--game-hud-edge);
 }
 .aim-btn:disabled {
@@ -1041,7 +1045,7 @@ onBeforeUnmount(() => {
   padding: 10px 22px;
   border: 0;
   border-radius: 999px;
-  background: var(--cannon-fire-btn);
+  background: var(--sk-gloss), var(--cannon-fire-btn);
   color: var(--cannon-fire-ink);
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);
@@ -1049,7 +1053,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .fire-btn:active:not(:disabled) {
-  transform: translateX(-50%) translateY(4px);
+  transform: translateX(-50%) translateY(4px) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--cannon-fire-edge);
 }
 .fire-btn:disabled {

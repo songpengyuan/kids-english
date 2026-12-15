@@ -660,16 +660,25 @@ const playStage = computed(() => {
   font-size: var(--fs-btn);
   font-weight: var(--fw-strong);
   cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .leave-stay {
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 4px 0 var(--brand-dark);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
+}
+.leave-stay:active {
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 .leave-go {
-  background: var(--btn-plain-bg);
+  background: var(--sk-gloss), var(--btn-plain-bg);
   color: var(--ink-soft);
-  box-shadow: 0 4px 0 var(--btn-plain-deep);
+  box-shadow: 0 var(--press) 0 var(--btn-plain-deep), var(--sk-shadow);
+}
+.leave-go:active {
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--btn-plain-deep);
 }
 
 .group-switch {

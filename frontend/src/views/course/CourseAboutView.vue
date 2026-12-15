@@ -707,16 +707,17 @@ function goBack() {
   min-height: 52px;
   border: none;
   border-radius: 999px;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-size: var(--fs-btn);
   font-weight: var(--fw-strong);
   cursor: pointer;
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .cta:active {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-soft);
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--brand-dark);
 }
 .cta--adventure {
   background: var(--sk-gloss), var(--adv-face);

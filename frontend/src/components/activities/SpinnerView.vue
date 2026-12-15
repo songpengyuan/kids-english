@@ -573,23 +573,26 @@ function playInvite() {
   display: flex;
   align-items: center;
   gap: var(--gap-m);
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border: 2px solid var(--line);
   border-radius: var(--radius);
   padding: var(--gap-m);
+  padding-bottom: calc(var(--gap-m) + var(--sk-depth-sm));
   min-height: 112px;
   min-width: min(88vw, 380px);
   max-width: min(92vw, 420px);
   justify-content: center;
-  /* 整卡即按钮：去掉默认外观，保留原卡片样子 */
+  /* 整卡即按钮：软胶词卡，整张可按听标准发音 */
   font: inherit;
   color: inherit;
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--line), var(--sk-shadow);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .current:active {
-  transform: scale(0.98);
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--line);
 }
 .current:focus-visible {
   outline: 2px solid var(--blue);
@@ -657,7 +660,13 @@ function playInvite() {
   color: var(--brand-deep);
   font-size: var(--fs-body);
   font-weight: var(--fw-mid);
+  box-shadow: 0 var(--sk-depth-sm) 0 color-mix(in srgb, var(--brand-deep) 30%, transparent), var(--sk-shadow);
   cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.invite-btn:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brand-deep) 30%, transparent);
 }
 .say-ok {
   margin: 0;
@@ -707,14 +716,9 @@ function playInvite() {
   border-radius: 50%;
   border: none;
   cursor: pointer;
-  background: radial-gradient(
-      circle at 35% 30%,
-      rgba(255, 255, 255, 0.42),
-      rgba(255, 255, 255, 0) 62%
-    ),
-    var(--orange);
+  background: var(--sk-gloss), var(--orange);
   color: var(--on-tone);
-  box-shadow: 0 6px 0 var(--orange-dark), 0 10px 18px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 var(--sk-depth) 0 var(--orange-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -724,7 +728,7 @@ function playInvite() {
 .mic .k-ico { width: 30px; height: 30px; }
 .mic:active,
 .mic.live {
-  transform: translateY(5px);
+  transform: translateY(calc(var(--sk-depth) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--orange-dark);
 }
 .mic.live {
@@ -754,10 +758,14 @@ function playInvite() {
   min-height: 52px;
   padding: var(--gap-s) var(--gap-l);
   cursor: pointer;
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 var(--press) 0 var(--ok-dark), var(--sk-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .next-btn .k-ico { width: 20px; height: 20px; }
-.next-btn:active { transform: translateY(1px); }
+.next-btn:active {
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--ok-dark);
+}
 .mic-blocked {
   display: flex;
   flex-direction: column;
@@ -790,7 +798,12 @@ function playInvite() {
   min-height: 52px;
   padding: var(--gap-s) var(--gap-l);
   cursor: pointer;
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 var(--press) 0 var(--orange-dark), var(--sk-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.spin-btn:active:not(:disabled) {
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--orange-dark);
 }
 .spin-btn:disabled {
   opacity: 0.55;
@@ -843,16 +856,17 @@ function playInvite() {
   }
   .say { width: auto; gap: 4px; }
   .current {
-    min-height: 48px;
+    min-height: 52px;
     min-width: min(64vw, 300px);
     padding: 4px var(--gap-m);
+    padding-bottom: calc(4px + var(--sk-depth-sm));
     gap: var(--gap-s);
   }
   .current-art { width: 44px; height: 44px; }
   .current-en { font-size: var(--fs-title); }
   .current-speak { width: 28px; height: 28px; }
-  .mic { width: 46px; height: 46px; }
-  .mic .k-ico { width: 21px; height: 21px; }
+  .mic { width: 52px; height: 52px; }
+  .mic .k-ico { width: 22px; height: 22px; }
   .mic-label { font-size: var(--fs-small); line-height: 1.2; }
   .next-btn { padding: 6px var(--gap-m); }
   .spin-btn { padding: 6px var(--gap-m); }

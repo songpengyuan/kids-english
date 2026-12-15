@@ -498,6 +498,10 @@ function onVideoError() {
   color: var(--on-tone);
   box-shadow: 0 2px 0 var(--blue-dark);
 }
+.tab.on:active {
+  transform: translateY(1px) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--blue-dark);
+}
 
 /* ---------- 视频模式（通用播放器 embedded 形态：画面比例/限高由组件自管） ---------- */
 .video-zone {
@@ -514,12 +518,18 @@ function onVideoError() {
   display: flex;
   align-items: center;
   gap: var(--gap-m);
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 var(--sk-depth-sm) 0 color-mix(in srgb, var(--line) 80%, transparent), var(--sk-shadow);
   padding: var(--gap-s) var(--gap-m);
+  padding-bottom: calc(var(--gap-s) + var(--sk-depth-sm));
   cursor: pointer;
   min-height: clamp(64px, 12vh, 96px);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.audio-bar:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--line);
 }
 .audio-text {
   min-width: 0;
@@ -694,8 +704,8 @@ function onVideoError() {
 }
 
 .play-btn {
-  width: clamp(48px, min(11vh, 9vw), 76px);
-  height: clamp(48px, min(11vh, 9vw), 76px);
+  width: clamp(52px, min(11vh, 9vw), 76px);
+  height: clamp(52px, min(11vh, 9vw), 76px);
   border-radius: 50%;
   background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
@@ -737,15 +747,15 @@ function onVideoError() {
   width: 100%;
 }
 .chip {
-  background: var(--card-bg);
+  background: var(--sk-gloss), var(--card-bg);
   border-radius: var(--radius-s);
   padding: clamp(3px, 0.8vh, 6px) clamp(8px, 1.2vw, 12px);
   font-weight: var(--fw-strong);
-  box-shadow: var(--shadow-hard);
+  box-shadow: 0 2px 0 var(--line), var(--sk-shadow);
   font-size: var(--fs-small);
   white-space: nowrap;
   color: var(--ink);
-  /* 词条是点读入口（点一下读这个单词）：去掉按钮默认外观，保留原胶囊的样子 */
+  /* 词条是点读入口（点一下读这个单词）：软胶小键，保留原胶囊的样子 */
   border: none;
   font-family: inherit;
   cursor: pointer;
@@ -782,12 +792,16 @@ function onVideoError() {
   width: clamp(40px, 7vh, 52px);
   height: clamp(40px, 7vh, 52px);
   border-radius: 50%;
-  background: var(--card-bg);
-  box-shadow: var(--shadow-hard);
+  background: var(--sk-gloss), var(--card-bg);
+  box-shadow: 0 2px 0 var(--line), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink);
+}
+.track-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--line);
 }
 .track-btn:disabled { opacity: 0.4; }
 .track-pos {

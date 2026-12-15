@@ -243,8 +243,8 @@ onBeforeUnmount(() => {
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius);
-  background: var(--quiz-card);
-  box-shadow: var(--shadow-hard);
+  background: var(--sk-gloss), var(--quiz-card);
+  box-shadow: 0 var(--sk-depth-sm) 0 rgba(122, 88, 46, 0.18), var(--sk-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
