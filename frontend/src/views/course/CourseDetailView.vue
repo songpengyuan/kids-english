@@ -12,7 +12,6 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import PageShell from "../../components/ui/PageShell.vue";
 import LessonLevelList from "../../components/game/LessonLevelList.vue";
-import LessonPathMap from "../../components/game/LessonPathMap.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
 import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, type Lesson } from "../../data/lessons";
@@ -52,11 +51,7 @@ watch(lesson, (l) => {
   }
 });
 
-/** 学习路径原型灰度名单：先只给 l12 试手感，其余课继续用大卡列表 */
-const PATH_PROTO = new Set(["l12"]);
-const usePathMap = computed(() => !!lesson.value && PATH_PROTO.has(lesson.value.id));
-
-/** 视图：game=地图（默认），menu=卡片目录 */
+/** 视图：game=关卡世界（默认），menu=卡片目录。全课统一一套关卡世界（旧的 l12 路径原型已并回） */
 const view = ref<"game" | "menu">(
   route.query.view === "menu" ? "menu" : "game"
 );
@@ -190,9 +185,8 @@ function openActivity(key: string) {
     <!-- 每课主题条：本课的场景名 + 主题色，先于内容出现，让孩子知道进了哪个世界 -->
     <LessonThemeBanner v-if="lesson" :lesson="lesson" />
 
-    <!-- game 视图：l12 走「学习路径」原型（多邻国式从下往上），其余课仍是关卡大卡列表 -->
-    <LessonPathMap v-if="lesson && view === 'game' && usePathMap" :lesson="lesson" />
-    <LessonLevelList v-else-if="lesson && view === 'game'" :lesson="lesson" />
+    <!-- game 视图：关卡世界（分站纵向旅程，iPad 横屏两列不裁切） -->
+    <LessonLevelList v-if="lesson && view === 'game'" :lesson="lesson" />
 
     <!-- 卡片目录视图 -->
     <div v-else-if="view === 'menu'" class="menu-wrap">

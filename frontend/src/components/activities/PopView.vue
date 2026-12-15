@@ -214,10 +214,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: clamp(4px, 1vh, 10px);
   padding:
-    max(10px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
     0
-    max(12px, env(safe-area-inset-left));
+    max(16px, env(safe-area-inset-left));
 }
 .pond-row {
   display: flex;

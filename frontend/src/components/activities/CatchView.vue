@@ -10,7 +10,7 @@
  * 难度全部留在"听懂是哪个词"上。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Apple, Volume2 } from "@lucide/vue";
+import { Apple, ShoppingBasket, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
@@ -167,38 +167,41 @@ onBeforeUnmount(() => {
       <span class="cloud cloud--a" aria-hidden="true"></span>
       <span class="cloud cloud--b" aria-hidden="true"></span>
 
-      <button
-        v-for="(opt, i) in q.options"
-        :key="`${opt.id}-${idx}`"
-        class="fruit"
-        data-haptic
-        :class="{ caught: caught === opt.id, bump: bumped === opt.id }"
-        :style="{
-          left: `${laneOf(i).x}%`,
-          '--dur': `${laneOf(i).dur}s`,
-          '--delay': `${laneOf(i).delay}s`,
-          '--rest': `${laneOf(i).rest}%`
-        }"
-        :aria-label="opt.en"
-        @click="onFruit(opt)"
-      >
-        <span class="fruit-pic">
-          <span v-if="opt.color" class="dot" :style="{ background: opt.color }"></span>
-          <img
-            v-else-if="!imgFail[opt.id] && opt.image"
-            loading="lazy"
-            decoding="async"
-            :src="opt.image || undefined"
-            :alt="opt.en"
-            @error="imgFail[opt.id] = true"
-          />
-          <span v-else class="ph">{{ opt.emoji }}</span>
-        </span>
-        <span class="en">{{ opt.en }}</span>
-      </button>
+      <!-- 下落跑道：只占 HUD 以下、篮子以上的中间区，果子不会从木牌/进度条后面穿过 -->
+      <div class="runway">
+        <button
+          v-for="(opt, i) in q.options"
+          :key="`${opt.id}-${idx}`"
+          class="fruit"
+          data-haptic
+          :class="{ caught: caught === opt.id, bump: bumped === opt.id }"
+          :style="{
+            left: `${laneOf(i).x}%`,
+            '--dur': `${laneOf(i).dur}s`,
+            '--delay': `${laneOf(i).delay}s`,
+            '--rest': `${laneOf(i).rest}%`
+          }"
+          :aria-label="opt.en"
+          @click="onFruit(opt)"
+        >
+          <span class="fruit-pic">
+            <span v-if="opt.color" class="dot" :style="{ background: opt.color }"></span>
+            <img
+              v-else-if="!imgFail[opt.id] && opt.image"
+              loading="lazy"
+              decoding="async"
+              :src="opt.image || undefined"
+              :alt="opt.en"
+              @error="imgFail[opt.id] = true"
+            />
+            <span v-else class="ph">{{ opt.emoji }}</span>
+          </span>
+          <span class="en">{{ opt.en }}</span>
+        </button>
+      </div>
 
       <div class="basket" :class="{ full: Boolean(caught) }" aria-hidden="true">
-        <span class="basket-face">🧺</span>
+        <span class="basket-face"><ShoppingBasket class="basket-svg" /></span>
         <span class="basket-tip">接住</span>
       </div>
     </div>
@@ -237,8 +240,8 @@ onBeforeUnmount(() => {
   gap: clamp(8px, 2vw, 18px);
 }
 .big-speaker {
-  width: clamp(56px, min(13vh, 11vw), 104px);
-  height: clamp(56px, min(13vh, 11vw), 104px);
+  width: clamp(52px, min(11vh, 9vw), 88px);
+  height: clamp(52px, min(11vh, 9vw), 88px);
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
@@ -300,6 +303,8 @@ onBeforeUnmount(() => {
 
 /* 天空：CSS 为主；纸云 .cloud 在横屏补氛围，不依赖整屏 sky.webp */
 .sky {
+  --catch-runway-top: clamp(172px, 23vh, 204px);
+  --catch-runway-bottom: clamp(110px, 14.5vh, 124px);
   position: relative;
   flex: 1;
   min-height: 0;
@@ -372,11 +377,29 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 跑道：左右/顶部/底部都留安全边界，HUD 与篮子各占自己的带，互不压叠 */
+.runway {
+  position: absolute;
+  top: var(--catch-runway-top);
+  bottom: var(--catch-runway-bottom);
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 1;
+  /* 果子从跑道顶外滑入：裁掉跑道外的部分并从边沿淡入/淡出，
+     不从 HUD 木牌后面穿出来，也不会被硬边切一半 */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, var(--black) 8%, var(--black) 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, var(--black) 8%, var(--black) 92%, transparent 100%);
+  pointer-events: none;
+}
+.runway > * {
+  pointer-events: auto;
+}
 .fruit {
   position: absolute;
   top: -28%;
   transform: translate(-50%, 0);
-  width: clamp(68px, min(17vh, 25vmin), 118px);
+  width: clamp(68px, min(15vh, 22vmin), 112px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -480,7 +503,7 @@ onBeforeUnmount(() => {
 .basket {
   position: absolute;
   left: 50%;
-  bottom: 2%;
+  bottom: max(10px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -489,9 +512,19 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 .basket-face {
-  font-size: clamp(30px, min(7vh, 11vw), 52px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(40px, min(8vh, 13vw), 62px);
+  height: clamp(40px, min(8vh, 13vw), 62px);
   line-height: 1;
+  color: var(--orange-dark);
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+}
+.basket-svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.2;
 }
 .basket-tip {
   font-size: var(--fs-small);
@@ -526,7 +559,8 @@ onBeforeUnmount(() => {
     font-size: 24px;
   }
   .basket-face {
-    font-size: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 

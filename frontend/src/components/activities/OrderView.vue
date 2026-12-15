@@ -269,7 +269,7 @@ function finishEmpty() {
     @home="emit('home')"
   >
     <template #bar>
-      <button class="big-speaker anim-float" data-haptic aria-label="Listen" @click="playSentence">
+      <button class="big-speaker anim-float" data-haptic aria-label="再听一遍" title="再听一遍" @click="playSentence">
         <svg
           width="24"
           height="24"

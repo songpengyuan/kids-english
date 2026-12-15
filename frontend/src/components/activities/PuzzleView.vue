@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
   gap: var(--gap-m);
   width: 100%;
   flex: none;
-  color: var(--ink);
+  color: var(--pz-ink);
 }
 .pz-say {
   width: clamp(52px, min(9vh, 9vw), 72px);
@@ -363,7 +363,8 @@ onBeforeUnmount(() => {
   letter-spacing: 0.4px;
 }
 .pz-zh {
-  color: var(--ink-soft);
+  color: var(--pz-ink);
+  opacity: 0.78;
   font-size: var(--fs-small);
 }
 .pz-stars {

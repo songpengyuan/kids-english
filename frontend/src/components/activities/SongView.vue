@@ -463,6 +463,11 @@ function onVideoError() {
 <style scoped>
 .song {
   flex: 1;
+  /* GameScene 的舞台是横向 flex（align-items:center）：只写 flex:1 时高度按内容撑开，
+     iPad 横屏歌词+词条+完成键会超出舞台 46px 把完成键裁掉。锁死 100% 高度让歌词区自己缩。 */
+  align-self: stretch;
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
   width: 100%;
   display: flex;
@@ -506,7 +511,12 @@ function onVideoError() {
 /* ---------- 视频模式（通用播放器 embedded 形态：画面比例/限高由组件自管） ---------- */
 .video-zone {
   width: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 /* ---------- 动画舞台 ---------- */

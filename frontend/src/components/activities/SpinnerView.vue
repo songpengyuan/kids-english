@@ -333,14 +333,15 @@ function playInvite() {
         </template>
       </div>
 
-      <!-- 起转阶段：屏上只有「转一转」，没有词卡与麦克风 -->
-      <template v-else>
+      <!-- 起转阶段：屏上只有「转一转」，没有词卡与麦克风。
+           提示 + 按钮必须包成一组，否则横屏 flex row 下两者会各自成为独立列、按钮漂到最右。 -->
+      <div v-else class="idle">
         <p class="idle-hint">转盘停到哪个词，就大声读出来</p>
         <button class="spin-btn" :disabled="spinning || finished" data-haptic @click="spin">
           <RotateCw :class="{ spinning: spinning }" class="btn-ico" />
           {{ spinning ? "转动中…" : finished ? "完成啦" : "转一转" }}
         </button>
-      </template>
+      </div>
     </div>
   </div>
 </template>
@@ -389,10 +390,10 @@ function playInvite() {
   flex-direction: column;
   gap: clamp(4px, 1vh, 10px);
   padding:
-    max(10px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
     0
-    max(12px, env(safe-area-inset-left));
+    max(16px, env(safe-area-inset-left));
   z-index: 3;
 }
 .spin-tip {
@@ -421,14 +422,23 @@ function playInvite() {
   gap: var(--gap-m);
   min-height: 0;
   padding:
-    clamp(6px, 1.4vh, 14px)
-    max(12px, env(safe-area-inset-right))
-    max(10px, env(safe-area-inset-bottom))
-    max(12px, env(safe-area-inset-left));
+    clamp(8px, 1.6vh, 16px)
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 /* 停词阶段：圆盘与词卡收紧成一个整体，把屏幕中段让给「说出来」这一组 */
 .board.speaking {
   gap: var(--gap-s);
+}
+/* 起转阶段：提示 + 转一转按钮成组，窄屏居中一列，横屏占右列 */
+.idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-s);
+  width: 100%;
+  min-width: 0;
 }
 
 .wheel-wrap {
@@ -827,7 +837,8 @@ function playInvite() {
   .wheel-wrap {
     width: min(58vh, 44vw, 460px);
   }
-  .say {
+  .say,
+  .idle {
     width: min(380px, 36vw);
     flex: none;
   }
@@ -855,6 +866,7 @@ function playInvite() {
     border-top-width: 20px;
   }
   .say { width: auto; gap: 4px; }
+  .idle { width: auto; gap: 4px; }
   .current {
     min-height: 52px;
     min-width: min(64vw, 300px);

@@ -18,21 +18,40 @@
  *      </StageHead>
  */
 import type { Component } from "vue";
+import PathIcon from "../PathIcon.vue";
 
-defineProps<{
-  /** 左侧进度文本，如 "3 / 7"；给了 #tip 插槽时被取代 */
-  text?: string;
-  /** 右侧玩法标签胶囊；不传则不显示 */
-  tag?: string;
-  /** 标签前的图标（跟随文字色与字号） */
-  icon?: Component;
-  /** 右侧计数文本（tip 形态用：提示在左、计数在右） */
-  rightText?: string;
-}>();
+withDefaults(
+  defineProps<{
+    /** 左侧进度文本，如 "3 / 7"；给了 #tip 插槽时被取代 */
+    text?: string;
+    /** 右侧玩法标签胶囊；不传则不显示 */
+    tag?: string;
+    /** 标签前的图标（跟随文字色与字号） */
+    icon?: Component;
+    /** 右侧计数文本（tip 形态用：提示在左、计数在右） */
+    rightText?: string;
+    /** 沉浸关（无全局顶栏）在信息行左侧挂一个软胶回家键，别让孩子进了关退不出去 */
+    home?: boolean;
+  }>(),
+  { home: false }
+);
+
+const emit = defineEmits<{ home: [] }>();
 </script>
 
 <template>
   <div class="stage-head">
+    <button
+      v-if="home"
+      class="stage-home"
+      data-haptic
+      type="button"
+      aria-label="回家"
+      title="回家"
+      @click="emit('home')"
+    >
+      <PathIcon name="home" />
+    </button>
     <span v-if="$slots.tip" class="tip">
       <slot name="tip" />
     </span>
@@ -59,6 +78,32 @@ defineProps<{
 }
 .stage-head > :first-child {
   min-width: 0;
+}
+/* 回家：软胶圆键，与 GameHud 同一手感（沉浸关的退出入口） */
+.stage-home {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(44px, 9vmin, 56px);
+  height: clamp(44px, 9vmin, 56px);
+  border: none;
+  border-radius: 50%;
+  background: var(--sk-gloss), var(--game-hud-face);
+  color: var(--game-hud-ink);
+  font-size: clamp(18px, 4.4vmin, 24px);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 var(--game-hud-edge),
+    var(--sk-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.stage-home:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow:
+    0 1px 0 var(--game-hud-edge),
+    var(--sk-shadow);
 }
 .prog {
   font-weight: var(--fw-strong);

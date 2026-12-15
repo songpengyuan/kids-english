@@ -12,7 +12,7 @@ import SpeakWave from "../ui/SpeakWave.vue";
 import StageHead from "./StageHead.vue";
 
 const props = defineProps<{ words: Word[]; colorPairs?: MatchColorPair[] | null }>();
-const emit = defineEmits<{ done: [stars: number]; progress: [pct: number]; total: [n: number] }>();
+const emit = defineEmits<{ done: [stars: number]; progress: [pct: number]; total: [n: number]; home: [] }>();
 
 const progress = useProgressStore();
 
@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="match view">
-    <StageHead class="match-head" :right-text="counterText">
+    <StageHead class="match-head" :right-text="counterText" home @home="emit('home')">
       <template #tip>
         <Link2 class="k-ico tip-ico" />
         <!-- 提示语刻意短（右侧还有"看词/听音"切换 + 计数）：390 宽下长提示会被挤成窄条 -->
@@ -632,6 +632,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .match-head {
   margin-bottom: var(--gap-s);
+}
+/* 沉浸关隐藏了全局顶栏：自留顶部安全边距，回家键不贴状态栏/圆角 */
+.match {
+  padding-top: max(10px, env(safe-area-inset-top));
 }
 .tip-ico {
   color: var(--purple);

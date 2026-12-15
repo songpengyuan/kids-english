@@ -337,11 +337,12 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: clamp(4px, 1.2vh, 14px);
+  /* iPad 横屏 env() 为 0 时也要有可见安全边界（≥16px），不能贴边 */
   padding:
-    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
-    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
-    calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px))
-    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
+    max(12px, calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px)))
+    max(16px, calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px)))
+    max(16px, calc(env(safe-area-inset-bottom) + clamp(10px, 1.8vh, 18px)))
+    max(16px, calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px)));
   border-radius: 0;
   /* 草地：CSS 色斑为主；洞口仍用小图 hole.webp。整屏 field/turf 不再默认依赖 */
   background:
@@ -364,6 +365,8 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: clamp(2px, 1vh, 12px);
+  /* 地鼠从洞里往上冒一段：给顶排留出冒头空间，不压到 HUD 木牌 */
+  padding-top: clamp(10px, 2vh, 20px);
 }
 /* 顶部一层很淡的暗角：HUD 元件是奶油色，压在亮草地上需要一点对比才立得住 */
 .field::after {
@@ -476,8 +479,8 @@ onBeforeUnmount(() => {
   bottom: 4%;
   /* 桌面上格子很宽，124cqmin 会把土堆撑到 300px+，压成一整块泥；
      上限 240px，大屏留出草地纵深 */
-  width: clamp(88px, 124cqmin, 240px);
-  height: clamp(88px, 124cqmin, 240px);
+  width: clamp(84px, 100cqmin, 230px);
+  height: clamp(84px, 100cqmin, 230px);
   transform: translateX(-50%);
 }
 /* CSS 土堆兜底：hole.webp 缺失时仍有可辨的洞；有图时叠在上面 */
@@ -529,8 +532,9 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 0;
   right: 0;
-  /* 动物可以比洞口高：往上多伸 32%，脚仍落在洞内深色区底部（素材里洞内到 13% 处） */
-  top: -32%;
+  /* 动物从洞口往上冒：收回到 14%（原 32% 会越过格子压到 HUD/上一排）；
+     脚仍落在洞内深色区底部（素材里洞内到 13% 处） */
+  top: -14%;
   bottom: 12%;
   width: 100%;
   display: flex;

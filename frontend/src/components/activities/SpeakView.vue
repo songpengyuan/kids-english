@@ -12,7 +12,7 @@ import SafeBottom from "../layout/SafeBottom.vue";
 import StageHead from "./StageHead.vue";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total"]);
+const emit = defineEmits(["done", "progress", "total", "home"]);
 
 const progress = useProgressStore();
 const mascot = useMascot();
@@ -121,6 +121,8 @@ function next() {
       :text="progressText"
       :tag="mode === 'asr' ? '小耳朵打分' : '亲子跟读'"
       :icon="Mic"
+      home
+      @home="emit('home')"
     />
 
     <div class="word-zone">
@@ -269,6 +271,8 @@ function next() {
 <style scoped>
 .speak {
   align-items: center;
+  /* 沉浸关隐藏了全局顶栏：自留顶部安全边距，回家键不贴状态栏/圆角 */
+  padding-top: max(10px, env(safe-area-inset-top));
 }
 .word-zone {
   display: flex;

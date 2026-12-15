@@ -1,14 +1,18 @@
 <script setup lang="ts">
 /**
- * 本课关卡列表（#/course/:id 默认 game 视图）。
+ * 本课关卡世界（#/course/:id 默认 game 视图）。
  *
- * 形态：横向分章滚动——每站 2–3 张关卡卡，snap 对齐；末尾单独一站放宝箱。
- * 解锁：玩法全开放、完成才点亮；宝箱仍要全部玩法完成才开。
+ * 形态：纵向旅程——按玩法语义分站（热身 → 练一练 → 说一说 → 运动会 → 表演），
+ * 每站是一张站台卡，站内关卡卡在大屏（iPad 横屏）自动排成两列；
+ * 页面纵向滚动，不再横向滑轨（旧横滑在 iPad 横屏会把每站第 3 张卡裁掉）。
+ *
+ * 解锁：玩法全开放、完成才点亮；宝箱只认「核心玩法」全部完成才开
+ * （戳泡泡 / 拼图 / 试点游戏关是加餐，不进通关口径，见 isBonusActivity）。
  */
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { Lesson } from "../../data/lessons";
-import { splitActKey } from "../../data/lessons";
+import { isBonusActivity, splitActKey } from "../../data/lessons";
 import { lessonLevels, type PathLevel } from "../../data/pathLevels";
 import { useProgressStore } from "../../stores/progress";
 import { speakZh } from "../../services/speech";
@@ -27,6 +31,8 @@ interface Row {
   lv: PathLevel;
   done: boolean;
   stars: number;
+  /** 加餐关（戳泡泡 / 拼图 / 试点游戏关）：可以玩，但不计入通关与宝箱门槛 */
+  bonus: boolean;
 }
 
 /** 本课进度条目（可能为 undefined）；actKey 可能是复合键（learn:colors），按索引取值 */
@@ -44,68 +50,27 @@ const rows = computed<Row[]>(() =>
       const done = completed.value.includes(lv.actKey);
       const raw = rec.value?.[lv.actKey];
       const stars = typeof raw === "number" ? raw : 0;
-      return { lv, done, stars };
+      return { lv, done, stars, bonus: isBonusActivity(lv.actKey) };
     })
 );
 
-/** 推荐关 = 第一个未完成玩法；全部完成则为 null（把注意力让给宝箱） */
-const currentId = computed(() => rows.value.find((r) => !r.done)?.lv.id ?? null);
-const currentRow = computed(() => rows.value.find((r) => r.lv.id === currentId.value) ?? null);
+/** 核心玩法（不含加餐）：通关进度与宝箱门槛只看它 */
+const coreRows = computed(() => rows.value.filter((r) => !r.bonus));
+const coreDone = computed(() => coreRows.value.filter((r) => r.done).length);
+const coreTotal = computed(() => coreRows.value.length);
+const pct = computed(() => (coreTotal.value ? Math.round((coreDone.value / coreTotal.value) * 100) : 0));
 
-const doneCount = computed(() => rows.value.filter((r) => r.done).length);
-const playCount = computed(() => rows.value.length);
-const pct = computed(() => (playCount.value ? Math.round((doneCount.value / playCount.value) * 100) : 0));
+/** 推荐关 = 第一个未完成的核心玩法；全部完成则为 null（把注意力让给宝箱/加餐） */
+const currentId = computed(() => coreRows.value.find((r) => !r.done)?.lv.id ?? null);
+const currentRow = computed(() => coreRows.value.find((r) => r.lv.id === currentId.value) ?? null);
 
-/** 语义分站：热身 → 练 → 说 → 运动会 → 表演；过长再切 2–3 */
+/** 语义分站：按关卡序列连续切站（站内序号与「第 N 关」同向递增） */
 const chapters = computed(() =>
   levelChapters(
     rows.value.map((r) => ({ ...r, actKey: r.lv.actKey })),
     3
   )
 );
-const stationCount = computed(() => chapters.value.length + 1); // + 宝箱站
-const chapterOfCurrent = computed(() => {
-  if (!currentId.value) return chapters.value.length; // 全通 → 宝箱站
-  const i = chapters.value.findIndex((ch) => ch.items.some((r) => r.lv.id === currentId.value));
-  return i >= 0 ? i : 0;
-});
-const activeStation = ref(0);
-const railEl = ref<HTMLElement | null>(null);
-
-function scrollToChapter(index: number, smooth = true) {
-  const rail = railEl.value;
-  if (!rail) return;
-  const panel = rail.querySelectorAll<HTMLElement>(".lll-chapter")[index];
-  if (panel && typeof panel.scrollIntoView === "function") {
-    panel.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
-  }
-  activeStation.value = index;
-}
-
-function onRailScroll() {
-  const rail = railEl.value;
-  if (!rail) return;
-  const panels = [...rail.querySelectorAll<HTMLElement>(".lll-chapter")];
-  if (!panels.length) return;
-  const left = rail.scrollLeft;
-  let best = 0;
-  let bestDist = Infinity;
-  panels.forEach((p, i) => {
-    const d = Math.abs(p.offsetLeft - left);
-    if (d < bestDist) {
-      bestDist = d;
-      best = i;
-    }
-  });
-  activeStation.value = best;
-}
-
-onMounted(() => {
-  void nextTick(() => scrollToChapter(chapterOfCurrent.value, false));
-});
-watch(chapterOfCurrent, (i) => {
-  void nextTick(() => scrollToChapter(i, true));
-});
 
 /** L16 样板：有单词炮 = 可走短冒险（与 CourseAbout 同口径） */
 const hasAdventure = computed(() => !!props.lesson.games?.includes("cannon"));
@@ -121,8 +86,9 @@ function goAdventure() {
 /* ---------- 宝箱关（唯一保留解锁条件的奖励节点） ---------- */
 const chestDone = computed(() => completed.value.includes("chest"));
 const chestOpenable = computed(
-  () => !chestDone.value && playCount.value > 0 && doneCount.value === playCount.value
+  () => !chestDone.value && coreTotal.value > 0 && coreDone.value === coreTotal.value
 );
+const chestRemain = computed(() => Math.max(0, coreTotal.value - coreDone.value));
 const chestOpen = ref(false);
 
 /** 玩法 → 色调（与 LessonMenu 的 ACT_META 一致；仅用于图标着色，不挂全局 .tone-* 卡面类） */
@@ -169,9 +135,9 @@ function onChestDone() {
   chestOpen.value = false;
 }
 function onLockedChest() {
-  speakZh(`先把${playCount.value}个小游戏都完成，就能打开宝箱啦`);
+  speakZh(`先把${coreTotal.value}个核心小游戏都完成，就能打开宝箱啦`);
   // 语音提示可能被音效开关/环境声盖掉：补一条孩子能"看见"的浮动文案（2.6s 自动消失）
-  chestHint.value = `还差 ${playCount.value - doneCount.value} 个玩法就能开宝箱啦`;
+  chestHint.value = `还差 ${chestRemain.value} 关就能开宝箱啦`;
   if (chestHintTimer) clearTimeout(chestHintTimer);
   chestHintTimer = window.setTimeout(() => (chestHint.value = ""), 2600);
 }
@@ -194,14 +160,14 @@ function onChestRow() {
     <div class="lll-inner">
       <section class="lll-summary">
         <div class="lll-summary__row">
-          <span class="lll-count">已完成 {{ doneCount }} / {{ playCount }} 关</span>
+          <span class="lll-count">已完成 {{ coreDone }} / {{ coreTotal }} 关</span>
           <span class="lll-pct">{{ pct }}%</span>
         </div>
         <div class="lll-bar" aria-hidden="true"><i :style="{ width: pct + '%' }"></i></div>
         <p v-if="currentRow" class="lll-hint">
-          先玩「{{ currentRow.lv.name }}」· 左右滑换站
+          先玩「{{ currentRow.lv.name }}」· 往下找到你的下一站
         </p>
-        <p v-else-if="!chestDone" class="lll-hint lll-hint--gold">全部完成，去开宝箱！</p>
+        <p v-else-if="coreTotal && !chestDone" class="lll-hint lll-hint--gold">全部完成，去开宝箱！</p>
         <p v-else class="lll-hint">这节课全部完成啦，真棒！</p>
       </section>
 
@@ -223,23 +189,20 @@ function onChestRow() {
         </ol>
       </section>
 
-      <div
-        ref="railEl"
-        class="lll-rail"
-        role="list"
-        aria-label="关卡分站，左右滑动"
-        @scroll.passive="onRailScroll"
-      >
+      <div class="lll-stations" aria-label="关卡分站">
         <section
           v-for="(chapter, ci) in chapters"
           :key="`${chapter.kind}-${ci}`"
           class="lll-chapter"
-          :class="[`lll-chapter--${chapter.kind}`, { 'is-active': activeStation === ci }]"
+          :class="[`lll-chapter--${chapter.kind}`]"
           role="group"
           :aria-label="`${chapter.title}，${chapter.hint}`"
         >
           <header class="lll-chapter-head">
-            <p class="lll-chapter-label">{{ chapter.title }}</p>
+            <p class="lll-chapter-label">
+              <span class="lll-chapter-no" aria-hidden="true">{{ ci + 1 }}</span>
+              {{ chapter.title }}
+            </p>
             <p class="lll-chapter-hint">{{ chapter.hint }} · {{ chapter.items.length }} 关</p>
           </header>
           <ul class="lll-list">
@@ -251,6 +214,7 @@ function onChestRow() {
               :class="{
                 'is-current': r.lv.id === currentId,
                 'is-done': r.done,
+                'is-bonus': r.bonus,
                 'is-adventure': hasAdventure && (ADVENTURE_SEQ as readonly string[]).includes(r.lv.actKey),
               }"
               :data-tone="rowTone(r.lv)"
@@ -263,7 +227,9 @@ function onChestRow() {
               >
                 <span class="lll-ico"><PathIcon :name="iconName(r.lv)" /></span>
                 <span class="lll-main">
-                  <span class="lll-no">第 {{ r.lv.no }} 关</span>
+                  <span class="lll-no">
+                    第 {{ r.lv.no }} 关<template v-if="r.bonus"> · 加餐</template>
+                  </span>
                   <span class="lll-name">{{ r.lv.name }}</span>
                 </span>
                 <span class="lll-side">
@@ -279,15 +245,13 @@ function onChestRow() {
           </ul>
         </section>
 
-        <section
-          class="lll-chapter lll-chapter--chest"
-          :class="{ 'is-active': activeStation === chapters.length }"
-          role="group"
-          aria-label="奖励站"
-        >
+        <section class="lll-chapter lll-chapter--chest" role="group" aria-label="奖励站">
           <header class="lll-chapter-head">
-            <p class="lll-chapter-label">奖励站</p>
-            <p class="lll-chapter-hint">通关开宝箱</p>
+            <p class="lll-chapter-label">
+              <span class="lll-chapter-no" aria-hidden="true">{{ chapters.length + 1 }}</span>
+              奖励站
+            </p>
+            <p class="lll-chapter-hint">核心玩法全部完成开宝箱</p>
           </header>
           <ul class="lll-list">
             <li
@@ -305,9 +269,7 @@ function onChestRow() {
                 <span class="lll-main">
                   <span class="lll-no">奖励关</span>
                   <span class="lll-name">开宝箱</span>
-                  <span v-if="!chestDone && !chestOpenable" class="lll-sub">
-                    还差 {{ playCount - doneCount }} 关
-                  </span>
+                  <span v-if="!chestDone && !chestOpenable" class="lll-sub">还差 {{ chestRemain }} 关</span>
                 </span>
                 <span class="lll-side">
                   <span v-if="chestDone" class="st st-done">已领取</span>
@@ -315,25 +277,12 @@ function onChestRow() {
                   <span v-else class="st st-locked"><PathIcon name="lock" /></span>
                 </span>
               </button>
-              <Transition name="hint-pop">
-                <p v-if="chestHint" class="lll-chest-hint anim-pop" role="status">{{ chestHint }}</p>
-              </Transition>
             </li>
           </ul>
+          <Transition name="hint-pop">
+            <p v-if="chestHint" class="lll-chest-hint anim-pop" role="status">{{ chestHint }}</p>
+          </Transition>
         </section>
-      </div>
-
-      <div class="lll-dots" role="tablist" aria-label="分站进度">
-        <button
-          v-for="n in stationCount"
-          :key="n"
-          type="button"
-          class="lll-dot"
-          :class="{ on: activeStation === n - 1 }"
-          :aria-label="`第 ${n} 站`"
-          :aria-current="activeStation === n - 1 ? 'true' : undefined"
-          @click="scrollToChapter(n - 1, true)"
-        />
       </div>
     </div>
 
@@ -359,26 +308,31 @@ function onChestRow() {
 }
 .lll-inner {
   width: 100%;
-  max-width: 860px;
+  max-width: 1040px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: var(--gap-s);
-  padding: var(--gap-s) 0 var(--gap-m);
+  padding:
+    var(--gap-s)
+    calc(var(--pad-x) + env(safe-area-inset-right))
+    max(var(--gap-m), env(safe-area-inset-bottom))
+    calc(var(--pad-x) + env(safe-area-inset-left));
   min-height: 0;
-  flex: 1;
 }
 
+/* ---------- 总进度 ---------- */
 .lll-summary {
-  margin-inline: var(--pad-x);
-  background: rgba(255, 253, 246, 0.92);
+  flex: none;
+  background: var(--sk-gloss), var(--adv-panel);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 var(--adv-panel-edge),
+    var(--shadow-soft);
   padding: var(--gap-s) var(--gap-m);
   display: flex;
   flex-direction: column;
   gap: var(--gap-xs);
-  flex: none;
 }
 .lll-summary__row {
   display: flex;
@@ -420,9 +374,8 @@ function onChestRow() {
   font-weight: var(--fw-strong);
 }
 
-/* 短冒险入口：大按钮 + 四步路标 */
+/* ---------- 短冒险入口：大按钮 + 四步路标 ---------- */
 .lll-adv-block {
-  margin-inline: var(--pad-x);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -526,42 +479,24 @@ function onChestRow() {
   max-width: 100%;
 }
 
-/* ---------- 横向分站轨道 ---------- */
-.lll-rail {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px var(--pad-x) 10px;
-  scrollbar-width: none;
-}
-.lll-rail::-webkit-scrollbar {
-  display: none;
-}
-.lll-chapter {
+/* ---------- 纵向分站：一站一张站台卡，站内关卡卡两列 ---------- */
+.lll-stations {
   flex: none;
-  width: min(82vw, 320px);
-  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+}
+.lll-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 14px;
   border-radius: 22px;
   background: var(--sk-gloss), var(--adv-panel);
   box-shadow:
     0 var(--sk-depth) 0 var(--adv-panel-edge),
     var(--sk-shadow);
-  min-height: 0;
   border: 2px solid transparent;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.lll-chapter.is-active {
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
-  transform: translateY(-2px);
 }
 .lll-chapter--warm {
   background: var(--sk-gloss), var(--station-e);
@@ -579,36 +514,56 @@ function onChestRow() {
   background: var(--sk-gloss), var(--station-d);
 }
 .lll-chapter--chest {
-  width: min(74vw, 280px);
   background: var(--sk-gloss), var(--station-e);
 }
 .lll-chapter-head {
-  flex: none;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 4px;
 }
 .lll-chapter-label {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: var(--fs-body);
   font-weight: var(--fw-strong);
-  color: var(--brand-dark);
+  color: var(--ink);
+}
+.lll-chapter-no {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  background: var(--sk-gloss), var(--brand);
+  color: var(--on-tone);
+  box-shadow: 0 2px 0 var(--brand-dark);
 }
 .lll-chapter-hint {
   margin: 0;
   font-size: var(--fs-tiny);
   font-weight: var(--fw-mid);
   color: var(--ink-soft);
+  text-align: right;
 }
 .lll-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  flex: 1;
-  min-height: 0;
+}
+.lll-row {
+  min-width: 0;
+  display: flex;
 }
 .lll-btn {
   width: 100%;
@@ -720,6 +675,7 @@ function onChestRow() {
 .st-open {
   background: var(--sk-gloss), var(--brand-soft);
   color: var(--brand);
+  font-weight: var(--fw-strong);
 }
 .st-done {
   color: var(--gold);
@@ -729,29 +685,6 @@ function onChestRow() {
 .st-locked {
   color: var(--path-lock-ink);
   background: var(--path-face-locked);
-}
-.lll-dots {
-  flex: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  padding: 4px var(--pad-x) 0;
-}
-.lll-dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(122, 88, 46, 0.22);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.lll-dot.on {
-  width: 22px;
-  border-radius: 999px;
-  background: var(--sk-gloss), var(--brand);
 }
 
 /* ---------- 宝箱奖励关 ---------- */
@@ -771,12 +704,46 @@ function onChestRow() {
   color: var(--gold);
 }
 
+/* 宝箱锁定提示条：语音可能听不到/被环境声盖掉，孩子要能"看见"为什么开不了 */
+.lll-chest-hint {
+  margin: 2px auto 0;
+  max-width: 420px;
+  text-align: center;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-mid);
+  color: var(--on-gold);
+  background: var(--grad-gold);
+  border-radius: var(--radius-pill);
+  padding: 10px 20px;
+  box-shadow: var(--shadow-chip);
+}
+.hint-pop-leave-active {
+  transition: opacity var(--dur-base) ease, transform var(--dur-base) ease;
+}
+.hint-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* 平板/桌面：站内关卡卡两列，iPad 横屏一屏能看到整站，不用滑到站内第三张 */
 @media (min-width: 600px) {
-  .lll-chapter {
-    width: min(40vw, 340px);
+  .lll-inner {
+    gap: var(--gap-m);
   }
-  .lll-chapter--chest {
-    width: min(34vw, 300px);
+  .lll-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lll-row--chest {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape) {
+  .lll-inner {
+    max-width: 1080px;
+  }
+  .lll-chapter {
+    padding: 16px 18px;
   }
 }
 
@@ -806,26 +773,5 @@ function onChestRow() {
     padding: 10px;
     gap: 8px;
   }
-}
-
-/* 宝箱锁定提示条：语音可能听不到/被环境声盖掉，孩子要能"看见"为什么开不了 */
-.lll-chest-hint {
-  margin: var(--gap-s) auto 0;
-  max-width: 420px;
-  text-align: center;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-mid);
-  color: var(--on-gold);
-  background: var(--grad-gold);
-  border-radius: var(--radius-pill);
-  padding: 10px 20px;
-  box-shadow: var(--shadow-chip);
-}
-.hint-pop-leave-active {
-  transition: opacity var(--dur-base) ease, transform var(--dur-base) ease;
-}
-.hint-pop-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
 }
 </style>

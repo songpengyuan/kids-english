@@ -40,8 +40,6 @@ const KIND_OF: Record<string, LevelChapterKind> = {
   puzzle: "finale",
 };
 
-const ORDER: LevelChapterKind[] = ["warm", "practice", "speak", "play", "finale"];
-
 export type LevelChapterItem = { actKey: string };
 
 export type LevelChapter<T extends LevelChapterItem> = LevelChapterMeta & {
@@ -53,8 +51,12 @@ function kindOf(actKey: string): LevelChapterKind {
 }
 
 /**
- * @param rows 玩法关（不含宝箱）
- * @param maxPer 单站最多几关（默认 3）；超出再横向切成多屏同名站
+ * 按关卡序列「连续」切站：同站玩法连续出现才并站，站序与「第 N 关」同向递增。
+ * （旧实现按固定 ORDER 分桶，l16 的转盘排在游戏关之后、拼图又在游戏关之后，
+ *  会把表演站提到运动会前面，导致站序号与关卡序号错位。）
+ *
+ * @param rows 玩法关（不含宝箱），按 activityKeys 顺序
+ * @param maxPer 单站最多几关（默认 3）；超出再切多屏同名站（加 1/2 序号）
  */
 export function levelChapters<T extends LevelChapterItem>(
   rows: readonly T[],
@@ -62,25 +64,34 @@ export function levelChapters<T extends LevelChapterItem>(
 ): LevelChapter<T>[] {
   if (!rows.length) return [];
 
-  const buckets = new Map<LevelChapterKind, T[]>();
+  // 1) 先按连续同类归并成「段」
+  const runs: { kind: LevelChapterKind; items: T[] }[] = [];
   for (const r of rows) {
     const k = kindOf(r.actKey);
-    const list = buckets.get(k) ?? [];
-    list.push(r);
-    buckets.set(k, list);
+    const last = runs[runs.length - 1];
+    if (last && last.kind === k) last.items.push(r);
+    else runs.push({ kind: k, items: [r] });
   }
 
+  // 2) 每段再按 maxPer 切屏；同名站出现多次时统一编号，避免出现两个「表演站」
+  const kindTotals = new Map<LevelChapterKind, number>();
+  const split = runs.map((run) => {
+    const chunks = splitStation(run.items, maxPer);
+    kindTotals.set(run.kind, (kindTotals.get(run.kind) ?? 0) + chunks.length);
+    return { kind: run.kind, chunks };
+  });
+
+  const kindSeen = new Map<LevelChapterKind, number>();
   const out: LevelChapter<T>[] = [];
-  for (const kind of ORDER) {
-    const list = buckets.get(kind);
-    if (!list?.length) continue;
+  for (const { kind, chunks } of split) {
     const meta = META[kind];
-    const chunks = splitStation(list, maxPer);
-    chunks.forEach((items, i) => {
-      const multi = chunks.length > 1;
+    const total = kindTotals.get(kind) ?? 1;
+    chunks.forEach((items) => {
+      const idx = (kindSeen.get(kind) ?? 0) + 1;
+      kindSeen.set(kind, idx);
       out.push({
         kind,
-        title: multi ? `${meta.title} ${i + 1}` : meta.title,
+        title: total > 1 ? `${meta.title} ${idx}` : meta.title,
         hint: meta.hint,
         items,
       });

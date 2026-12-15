@@ -70,3 +70,10 @@
   --cannon-fire-edge: #c24c28;
   --cannon-fire-ink: #ffffff;
 }
+
+
+/* 暗色主题：拼图桌面压暗，题面字（--pz-ink）才立得住。
+   其它场景（草地/天空/舞台）是固定的"玩具世界"，保持亮色不跟主题走。 */
+:root[data-theme="dark"] {
+  --puzzle-desk: linear-gradient(180deg, #2e2a36 0%, #262230 55%, #1e1b26 100%);
+}

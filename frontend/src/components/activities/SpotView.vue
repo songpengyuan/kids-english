@@ -356,10 +356,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: clamp(4px, 1.2vh, 14px);
   padding:
-    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
-    calc(env(safe-area-inset-right) + clamp(8px, 1.8vw, 20px))
-    calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px))
-    calc(env(safe-area-inset-left) + clamp(8px, 1.8vw, 20px));
+    max(12px, calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px)))
+    max(16px, calc(env(safe-area-inset-right) + clamp(8px, 1.8vw, 20px)))
+    max(16px, calc(env(safe-area-inset-bottom) + clamp(6px, 1.4vh, 14px)))
+    max(16px, calc(env(safe-area-inset-left) + clamp(8px, 1.8vw, 20px)));
   overflow: hidden;
 }
 /* 卡片区：占满 HUD 以下的全部高度 */
@@ -370,6 +370,8 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: clamp(4px, 1.1vh, 12px);
+  /* 卡片带 −5°~5° 倾斜：给旋转后的角留出 4px 内边距，不贴出安全区 */
+  padding: 4px 6px;
 }
 
 .card {
