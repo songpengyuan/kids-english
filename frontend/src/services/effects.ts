@@ -111,6 +111,15 @@ export function sfxTap() {
   tone(523, 0, 0.07, "square", 0.06);
 }
 
+/**
+ * 炮管转动棘轮声：短、轻、无震动。
+ * 长按连转会连续触发，不能带 haptic，也不能用 sfxTap 那种方波刺耳感。
+ */
+export function sfxAim() {
+  tone(260, 0, 0.035, "triangle", 0.045);
+  tone(390, 0.018, 0.04, "sine", 0.035);
+}
+
 /** 连线成功音效 */
 export function sfxMatch() {
   hapticMatch();
