@@ -547,7 +547,7 @@ onBeforeUnmount(() => {
   height: clamp(52px, 12vw, 64px);
   border: 0;
   border-radius: 50%;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   display: grid;
@@ -562,7 +562,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
@@ -571,7 +571,7 @@ onBeforeUnmount(() => {
 .combo {
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
@@ -734,7 +734,7 @@ onBeforeUnmount(() => {
 .balloon.hit .burst i:nth-child(6) { --dx: -48px; --dy: 4px; background: var(--burst-6); }
 .balloon.hit .burst i:nth-child(7) { --dx: 48px; --dy: 2px; background: var(--burst-7); }
 .balloon.hit .burst i:nth-child(8) { --dx: 12px; --dy: 40px; background: var(--burst-5); }
-.balloon.hit .burst i:nth-child(9) { --dx: -16px; --dy: -40px; background: var(--tip-face); }
+.balloon.hit .burst i:nth-child(9) { --dx: -16px; --dy: -40px; background: var(--sk-gloss), var(--tip-face); }
 .balloon.hit .burst i:nth-child(10) { --dx: 22px; --dy: -18px; background: var(--burst-8); }
 @keyframes burst-out {
   to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
@@ -783,7 +783,7 @@ onBeforeUnmount(() => {
 .sticker-praise {
   padding: 6px 16px;
   border-radius: 999px;
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-weight: var(--fw-strong);
   font-size: var(--fs-body);
@@ -794,7 +794,7 @@ onBeforeUnmount(() => {
 .sticker-cue {
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
@@ -833,7 +833,7 @@ onBeforeUnmount(() => {
   flex: none;
   border: 0;
   border-radius: 50%;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 4px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   display: grid;

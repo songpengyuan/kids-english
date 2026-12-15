@@ -456,7 +456,7 @@ function playAnswerBubble() {
   transform: scale(1.15);
 }
 .dlg-dot.done {
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   box-shadow: none;
 }
 .dlg-scene {
@@ -590,7 +590,7 @@ function playAnswerBubble() {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-weight: var(--fw-strong);
   font-size: 15px;

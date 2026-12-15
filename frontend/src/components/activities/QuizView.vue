@@ -430,16 +430,16 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark);
+  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
 .big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
 

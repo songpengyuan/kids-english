@@ -405,7 +405,7 @@ function onChestRow() {
 .lll-bar i {
   display: block;
   height: 100%;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   border-radius: inherit;
   transition: width 0.5s;
 }
@@ -503,7 +503,7 @@ function onChestRow() {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-size: 11px;
   font-weight: var(--fw-strong);
@@ -629,13 +629,13 @@ function onChestRow() {
   transition: transform var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
 }
 .lll-btn:active {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--adv-panel-edge);
 }
 
 .lll-row.is-current .lll-btn {
   border-color: var(--brand);
-  background: var(--brand-soft);
+  background: var(--sk-gloss), var(--brand-soft);
   box-shadow: 0 var(--sk-depth-sm) 0 color-mix(in srgb, var(--brand) 45%, transparent), var(--sk-shadow);
 }
 .lll-row.is-adventure:not(.is-done) .lll-btn {
@@ -670,7 +670,7 @@ function onChestRow() {
   color: var(--white);
 }
 .lll-row.is-current .lll-ico {
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
 }
 
@@ -713,12 +713,12 @@ function onChestRow() {
   border-radius: var(--radius-pill);
 }
 .st-current {
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-weight: var(--fw-strong);
 }
 .st-open {
-  background: var(--brand-soft);
+  background: var(--sk-gloss), var(--brand-soft);
   color: var(--brand);
 }
 .st-done {
@@ -751,7 +751,7 @@ function onChestRow() {
 .lll-dot.on {
   width: 22px;
   border-radius: 999px;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
 }
 
 /* ---------- 宝箱奖励关 ---------- */

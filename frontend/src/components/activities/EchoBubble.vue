@@ -53,7 +53,7 @@ defineProps<{ phase: EchoPhase; word: Word | null }>();
   height: 34px;
   flex: none;
   border-radius: 50%;
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
   display: grid;
   place-items: center;

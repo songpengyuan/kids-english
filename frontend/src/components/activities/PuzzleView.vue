@@ -338,16 +338,16 @@ onBeforeUnmount(() => {
   height: clamp(52px, min(9vh, 9vw), 72px);
   flex: none;
   border-radius: 50%;
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark);
+  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: clamp(18px, min(3.4vh, 3vw), 28px);
 }
 .pz-say:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
 .pz-word {
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 4px;
   /* 奶油底不跟暗色主题变，压在动物照片上仍能读清「拼好啦」 */
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-weight: var(--fw-strong);
   box-shadow: 0 4px 0 rgba(122, 88, 46, 0.22);

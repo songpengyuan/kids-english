@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--leaf-cool);
+  background: var(--sk-gloss), var(--leaf-cool);
   color: var(--white);
   font-size: clamp(11px, 2vmin, 18px);
   font-weight: var(--fw-strong);
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
   transform: translate(-50%, -50%);
 }
 .m-card.matched .spark i { animation: mleaf-out 0.66s ease-out forwards; }
-.spark i:nth-child(2), .spark i:nth-child(5) { background: var(--leaf-cool); }
+.spark i:nth-child(2), .spark i:nth-child(5) { background: var(--sk-gloss), var(--leaf-cool); }
 .spark i:nth-child(1) { --dx: -1; --dy: -1; }
 .spark i:nth-child(2) { --dx: 0; --dy: -1.25; }
 .spark i:nth-child(3) { --dx: 1; --dy: -0.9; }

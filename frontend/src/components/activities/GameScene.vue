@@ -127,7 +127,7 @@ const emit = defineEmits<{ home: [] }>();
   margin: 0 auto;
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   font-weight: var(--fw-mid);

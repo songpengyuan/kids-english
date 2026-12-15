@@ -621,7 +621,7 @@ function finish() {
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s, box-shadow 0.1s;
 }
-.input-bar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--mic-base); }
+.input-bar:active { transform: translateY(2px) scale(var(--sk-press-scale)); box-shadow: 0 2px 0 var(--mic-base); }
 .input-bar.talking {
   background: var(--mic-rec-face);
   box-shadow: 0 4px 0 var(--mic-rec-base);

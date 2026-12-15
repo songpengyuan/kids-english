@@ -433,7 +433,7 @@ function next() {
 }
 .waves i {
   width: 6px;
-  background: var(--orange);
+  background: var(--sk-gloss), var(--orange);
   border-radius: 3px;
   animation: bounce 0.7s infinite ease-in-out;
 }
@@ -494,7 +494,7 @@ function next() {
   height: 36px;
 }
 .replay-btn:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
 }
 .replay-label {
@@ -600,7 +600,7 @@ function next() {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--sk-gloss), var(--orange);
   animation: grading-bounce 0.9s infinite ease-in-out;
 }
 .grading-dots i:nth-child(2) {

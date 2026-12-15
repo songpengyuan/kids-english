@@ -802,7 +802,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .mode-btn.on {
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
 }
 .mode-btn .k-ico {

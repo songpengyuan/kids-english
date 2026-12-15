@@ -355,7 +355,7 @@ onBeforeUnmount(() => clearInterval(noteTimer));
   background: rgba(74, 63, 53, 0.35);
 }
 .balloon.b1 { left: 12%; background: var(--red); animation-delay: 0s; }
-.balloon.b2 { left: 44%; background: var(--blue); animation-delay: 0.5s; }
+.balloon.b2 { left: 44%; background: var(--sk-gloss), var(--blue); animation-delay: 0.5s; }
 .balloon.b3 { right: 12%; background: var(--purple); animation-delay: 1s; }
 @keyframes balloon-bob {
   0%, 100% { transform: translateY(0) rotate(-3deg); }

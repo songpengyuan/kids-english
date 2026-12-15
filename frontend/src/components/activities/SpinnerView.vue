@@ -402,7 +402,7 @@ function playInvite() {
   gap: 6px;
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
@@ -523,7 +523,7 @@ function playInvite() {
   height: 58px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--sk-gloss), var(--orange);
   color: var(--white);
   display: flex;
   align-items: center;
@@ -627,7 +627,7 @@ function playInvite() {
    位置/尺寸保留，避免整卡布局跳动 */
 .current-speak {
   border: none;
-  background: var(--brand-soft);
+  background: var(--sk-gloss), var(--brand-soft);
   color: var(--brand-deep);
   border-radius: var(--radius-pill);
   width: 34px;
@@ -653,7 +653,7 @@ function playInvite() {
   padding: 10px 16px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--brand-soft);
+  background: var(--sk-gloss), var(--brand-soft);
   color: var(--brand-deep);
   font-size: var(--fs-body);
   font-weight: var(--fw-mid);
@@ -674,7 +674,7 @@ function playInvite() {
   margin: 0;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-size: var(--fs-body);
   font-weight: var(--fw-strong);
@@ -686,7 +686,7 @@ function playInvite() {
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
   border-radius: 999px;
   /* 集市照片上 --ink-faint 会糊掉，跟单词炮提示同一张奶油牌 */
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   color: var(--game-hud-ink);
   font-weight: var(--fw-mid);
@@ -746,7 +746,7 @@ function playInvite() {
   align-items: center;
   gap: 6px;
   border: none;
-  background: var(--ok);
+  background: var(--sk-gloss), var(--ok);
   color: var(--white);
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);
@@ -768,7 +768,7 @@ function playInvite() {
   margin: 0;
   padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow: 0 3px 0 var(--game-hud-edge);
   text-align: center;
   font-weight: var(--fw-mid);
@@ -781,7 +781,7 @@ function playInvite() {
   align-items: center;
   gap: var(--gap-s);
   border: none;
-  background: var(--orange);
+  background: var(--sk-gloss), var(--orange);
   color: var(--white);
   font-weight: var(--fw-strong);
   font-size: var(--fs-btn);

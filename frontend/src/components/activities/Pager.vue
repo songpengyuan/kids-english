@@ -90,24 +90,24 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   height: var(--tap-min);
   flex: none;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-size: var(--fs-btn);
   font-weight: var(--fw-strong);
   line-height: 1;
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   transition: transform 0.08s, box-shadow 0.08s, opacity 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .arrow:active:not(:disabled) {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--brand-dark);
 }
 .arrow:disabled {
   opacity: 0.4;
-  box-shadow: 0 var(--press) 0 var(--btn-off-deep);
+  box-shadow: 0 var(--press) 0 var(--btn-off-deep), var(--sk-shadow);
   background: var(--btn-off-bg);
   color: var(--btn-off-ink);
   cursor: default;
@@ -136,7 +136,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   transition: background 0.2s, transform 0.2s;
 }
 .dot.on {
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   transform: scale(1.3);
 }
 .counter {

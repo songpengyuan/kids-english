@@ -137,10 +137,10 @@ const emit = defineEmits<{ button: [] }>();
   font-size: var(--fs-btn);
   font-weight: var(--fw-strong);
   color: var(--on-tone);
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   border: none;
   border-radius: var(--radius-pill);
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -154,7 +154,7 @@ const emit = defineEmits<{ button: [] }>();
 }
 .lf-btn:disabled {
   background: var(--ink-faint);
-  box-shadow: 0 var(--press) 0 var(--ink-faint);
+  box-shadow: 0 var(--press) 0 var(--ink-faint), var(--sk-shadow);
   cursor: default;
   opacity: 0.85;
 }

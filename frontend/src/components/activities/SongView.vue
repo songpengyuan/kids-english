@@ -494,7 +494,7 @@ function onVideoError() {
   gap: 0.4em;
 }
 .tab.on {
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
   box-shadow: 0 2px 0 var(--blue-dark);
 }
@@ -631,11 +631,11 @@ function onVideoError() {
 }
 .loop-btn.on {
   opacity: 1;
-  background: var(--brand);
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
+  background: var(--sk-gloss), var(--brand);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
 }
 .loop-btn:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
 }
 
 /* 歌词：固定高度窗口，始终可滚（KTV 式跟随 + 手动滑动均可） */
@@ -697,10 +697,10 @@ function onVideoError() {
   width: clamp(48px, min(11vh, 9vw), 76px);
   height: clamp(48px, min(11vh, 9vw), 76px);
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
   font-size: clamp(20px, min(4.4vh, 3.6vw), 30px);
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
+  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
   flex: none;
   display: flex;
   align-items: center;
@@ -711,7 +711,7 @@ function onVideoError() {
   fill: currentColor;
 }
 .play-btn:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--brand-dark);
 }
 .miss {

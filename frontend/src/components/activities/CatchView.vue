@@ -242,16 +242,16 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 50%;
   font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--blue);
+  background: var(--sk-gloss), var(--blue);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark);
+  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
 .big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px));
+  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--blue-dark);
 }
 /* 提示语：挂在云上的小木牌 */
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
   font-weight: var(--fw-mid);
   font-size: var(--fs-small);
   color: var(--game-hud-ink);
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   box-shadow:
     0 2px 0 var(--game-hud-edge),
     0 4px 10px rgba(0, 0, 0, 0.16);
@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
 .combo {
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
   max-width: min(320px, 86vw);
   padding: 8px 16px;
   border-radius: 999px;
-  background: var(--tip-face);
+  background: var(--sk-gloss), var(--tip-face);
   color: var(--tip-ink);
   font-weight: var(--fw-strong);
   font-size: var(--fs-body);

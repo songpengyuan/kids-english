@@ -414,7 +414,7 @@ function finishEmpty() {
   padding: 0 18px;
   border: none;
   border-radius: 999px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   color: var(--order-ink);
   font-size: var(--fs-body);
   font-weight: var(--fw-strong);
@@ -422,7 +422,7 @@ function finishEmpty() {
   cursor: pointer;
 }
 .big-speaker:active {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(var(--sk-press-scale));
   box-shadow: 0 2px 0 var(--game-hud-edge);
 }
 .bs-label {
@@ -646,7 +646,7 @@ function finishEmpty() {
   height: var(--gh);
   margin: calc(var(--gh) / -2) 0 0 calc(var(--gh) / -2);
   padding: 6px;
-  background: var(--game-hud-face);
+  background: var(--sk-gloss), var(--game-hud-face);
   border: 2px solid var(--leaf-cool);
   border-radius: 8px;
   box-shadow: 0 6px 16px rgba(72, 50, 24, 0.3);
@@ -689,15 +689,15 @@ function finishEmpty() {
   padding: clamp(12px, 2vh, 18px) clamp(32px, 7vw, 56px);
   border: none;
   border-radius: 999px;
-  background: var(--leaf-cool);
-  color: rgba(255, 255, 255, 1);
+  background: var(--sk-gloss), var(--leaf-cool);
+  color: var(--on-tone);
   font-weight: var(--fw-strong);
   font-size: clamp(var(--fs-body), 2.4vh, 22px);
   cursor: pointer;
-  box-shadow: 0 5px 0 rgba(72, 112, 44, 0.45);
+  box-shadow: 0 var(--sk-depth) 0 color-mix(in srgb, var(--leaf-cool) 65%, black), var(--sk-shadow);
 }
 .next-btn:active {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(var(--sk-press-scale));
   box-shadow: 0 3px 0 rgba(72, 112, 44, 0.45);
 }
 
