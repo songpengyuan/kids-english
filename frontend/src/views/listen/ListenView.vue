@@ -668,21 +668,38 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 .today-chip {
-  text-align: center;
+  align-self: center;
+  margin-top: max(var(--gap-s), env(safe-area-inset-top));
+  padding: 5px var(--gap-m);
+  border-radius: 999px;
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
-  color: var(--ink-soft);
-  margin-top: max(var(--gap-s), env(safe-area-inset-top));
+  color: var(--listen-key-ink);
+  background: var(--sk-gloss), var(--listen-well-face);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--listen-well-edge);
 }
 .today-chip b {
   color: var(--brand);
   font-size: var(--fs-body);
 }
-/* 课程行：复用全局 .entry-row 骨架；右侧只留一个播放提示 */
+/* 课程行 = 软胶曲目键（L2）：高光顶面 + 实心底座 + 落地投影；按下厚度塌陷 */
 .course-row {
   padding-block: var(--gap-s);
   text-align: left;
   cursor: pointer;
+  min-height: clamp(68px, 11vh, 92px);
+  color: var(--listen-key-ink);
+  background: var(--sk-gloss), var(--listen-key-face);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 var(--listen-key-edge),
+    var(--sk-shadow);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.course-row:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--listen-key-edge), var(--sk-shadow);
 }
 /* 列表封面单独封顶：EmojiTile 的 md/lg 在桌面会被 vh/vw 推到 100px+，
  * 放进课程行会把每张卡撑成一块高墙。48–64px 足够辨认，又不挤压列表。 */
@@ -699,6 +716,8 @@ onBeforeUnmount(() => {
 }
 .course-row .entry-row__desc {
   line-height: 1.5;
+  color: var(--listen-key-ink);
+  opacity: 0.72;
 }
 .course-play {
   flex: none;
@@ -802,9 +821,9 @@ onBeforeUnmount(() => {
 .pl-chip {
   width: 40px;
   height: 40px;
-  background: var(--card-bg);
-  color: var(--ink-soft);
-  box-shadow: var(--shadow-soft);
+  background: var(--sk-gloss), var(--listen-key-face);
+  color: var(--listen-key-ink);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--listen-key-edge), var(--sk-shadow);
   font-size: var(--fs-body);
 }
 /* 循环范围开关：常显文字（家长一眼看出现在是本课还是全部课），
@@ -818,9 +837,9 @@ onBeforeUnmount(() => {
   padding: 0 var(--gap-s);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--card-bg);
-  color: var(--ink-soft);
-  box-shadow: var(--shadow-soft);
+  background: var(--sk-gloss), var(--listen-key-face);
+  color: var(--listen-key-ink);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--listen-key-edge);
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);
   white-space: nowrap;
@@ -830,9 +849,9 @@ onBeforeUnmount(() => {
   height: 1em;
 }
 .pl-scope.on {
-  background: var(--brand-grad);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: var(--shadow-chip);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--brand-dark), var(--sk-shadow);
 }
 .lp-tabs {
   width: 100%;
@@ -956,14 +975,14 @@ onBeforeUnmount(() => {
   gap: var(--gap-2xs, 4px);
   padding: 4px 12px;
   border-radius: var(--radius-pill);
-  background: var(--card-bg);
-  color: var(--ink-soft);
-  box-shadow: var(--shadow-soft);
+  background: var(--sk-gloss), var(--listen-key-face);
+  color: var(--listen-key-ink);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--listen-key-edge);
   font-size: var(--fs-small);
   font-weight: var(--fw-mid);
 }
 .pl-mode.on {
-  background: var(--brand-soft);
+  background: var(--sk-gloss), var(--brand-soft);
   color: var(--brand);
   font-weight: var(--fw-strong);
 }
@@ -983,20 +1002,31 @@ onBeforeUnmount(() => {
   flex: 0 0 var(--gap-xs);
 }
 .pl-side {
-  width: 40px;
-  height: 40px;
-  background: var(--card-bg);
-  color: var(--ink-soft);
-  box-shadow: var(--shadow-soft);
+  width: 44px;
+  height: 44px;
+  background: var(--sk-gloss), var(--listen-key-face);
+  color: var(--listen-key-ink);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--listen-key-edge), var(--sk-shadow);
   font-size: var(--fs-body);
 }
+.pl-side:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--listen-key-edge), var(--sk-shadow);
+}
+/* 玩具唱机主键：整页唯一最大落点，任何档位都不小于 --play-btn（≥64px） */
 .pl-main {
-  width: clamp(52px, 14vw, 60px);
-  height: clamp(52px, 14vw, 60px);
-  background: var(--brand);
+  width: var(--play-btn);
+  height: var(--play-btn);
+  background: var(--sk-gloss), var(--brand);
   color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--shadow-soft);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 var(--brand-dark),
+    var(--sk-shadow);
   font-size: var(--fs-title);
+}
+.pl-main:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--brand-dark), var(--sk-shadow);
 }
 .pl-progress-row {
   display: flex;

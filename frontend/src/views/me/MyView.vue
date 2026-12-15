@@ -1,21 +1,14 @@
 <script setup lang="ts">
 /**
- * 我的（/me）——孩子视角。
+ * 小家（/me）—— 孩子层 + 家长门（2026-12-15 全站游戏化 · 波 C）
  *
- * 设计系统第 ⑤ 层：页面只做**编排**，不写颜色、不写固定尺寸。
- * 所有视觉都来自第 ②③ 层（base.css 工具类 + components/ui 基础组件）。
+ * 孩子第一眼先看到自己的宝贝：荣誉三数字 → 收藏册 / 英雄图鉴入口 → 继续玩。
+ * 家长速览条（学习报告）、家长中心、夜间模式、添加到桌面收进「家长入口」：
+ * 默认只露一枚低调的入口键，答对算术门（ParentGate / auth.parentUnlocked）后才展开。
+ * 这样首屏不再被设置堆叠占掉一半，同时保留奖励 store 原数据结构不变。
  *
- * 2026-11-07 重设计（孩子/家长双受众分工，讨论定稿）：
- *   ① 荣誉头图   → 星星/贝壳/连击三个大数字（孩子的所有权物，全页视觉主角）
- *   ② 家长速览条 → 今天/本周分钟数（只读、免算术门；点进学习报告看细节）
- *      ——「算术门防的是按钮（改设置/删档案），不防看数字」；
- *      家长日常"瞄一眼"从三层+答题降为 0 层。
- *   ③ 主行动     → 继续学习（.entry-row--primary，一页仅一个）
- *   ④ 收藏磁贴   → 宝藏罐 / 学习日历（只做入口，不再复述荣誉条里的数字）
- * 原「今日蓝卡」（今天 X 分钟 + 目标进度条）整体撤下：分钟是家长语言、
- * 孩子读不懂；今日目标/分钟明细在学习报告页（数据同源）。
- *
- * 2026-10-17：下线「我的卡片」收集册（奥特曼卡池）——奖励体系统一到宝藏罐。
+ * 历史：2026-11-07 孩子/家长双受众重设计（荣誉头图 + 速览条 + 主行动 + 收藏磁贴）；
+ * 2026-10-17 下线「我的卡片」收集册，奖励统一到宝藏罐。
  */
 import { computed, onMounted, ref, watch } from "vue";
 import { useProgressStore } from "../../stores/progress";
@@ -26,7 +19,6 @@ import { useRoute, useRouter } from "vue-router";
 import { lessons } from "../../data/lessons";
 import { dueWords } from "../../utils/reviewQueue";
 import PageShell from "../../components/ui/PageShell.vue";
-import SectionTitle from "../../components/ui/SectionTitle.vue";
 import { FORM_TOTAL } from "../../data/heroes";
 import EntryRow from "../../components/ui/EntryRow.vue";
 import IconTile from "../../components/ui/IconTile.vue";
@@ -57,8 +49,12 @@ const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
-/** 家长门禁弹层：家长中心需答对算术题才放行 */
+/** 家长门禁弹层：家长角 / 家长中心需答对算术题才放行 */
 const showGate = ref(false);
+/** 进入门禁前想做什么：'corner' = 就地展开家长角；'parent' = 深链去家长中心 */
+const gateIntent = ref<"corner" | "parent">("corner");
+/** 家长角是否展开（孩子层默认收起，不占首屏） */
+const showParentCorner = ref(auth.parentUnlocked);
 
 /**
  * 添加到桌面：家长从微信链接进来后最缺的一步。
@@ -79,26 +75,33 @@ async function onAddToHome() {
   showAddToHome.value = true;
 }
 
+/** 家长入口：已解锁就展开家长角；未解锁先过算术门 */
 function openParent() {
-  speakZh("家长中心");
+  speakZh("家长入口");
   if (auth.parentUnlocked) {
-    router.push("/me/parent");
+    showParentCorner.value = !showParentCorner.value;
     return;
   }
+  gateIntent.value = "corner";
   showGate.value = true;
 }
 function onGatePass() {
   auth.unlockParent();
   showGate.value = false;
-  router.push("/me/parent");
+  if (gateIntent.value === "parent") {
+    router.push("/me/parent");
+    return;
+  }
+  showParentCorner.value = true;
 }
 function onGateClose() {
   showGate.value = false;
 }
 
 onMounted(() => {
-  // 深链/守卫重定向回来：?parentGate=1 → 弹门禁，并清掉 query（避免刷新重复弹）
+  // 深链/守卫重定向回来：?parentGate=1 → 弹门禁去家长中心，并清掉 query（避免刷新重复弹）
   if (route.query.parentGate === "1") {
+    gateIntent.value = "parent";
     showGate.value = true;
     router.replace({ query: {} });
   }
@@ -139,7 +142,7 @@ const weekMin = computed(() =>
 const ownedForms = computed(() => rewards.ownedCount);
 
 /** 收藏册（2026-11-15 收集生长 v1）：课贴纸 + 英雄，孩子自己的宝贝墙 */
-const { stickersUnlocked, stickersTotal, heroesOwned } = useCollection();
+const { stickersUnlocked, stickersTotal } = useCollection();
 
 /** 主行动：接着上次没学完的那课继续 */
 const continueLesson = computed(
@@ -154,13 +157,16 @@ function goReport() {
   // 只读数据，不设算术门（门禁保护的是家长中心里的操作按钮）
   router.push("/me/report");
 }
+function goParentCenter() {
+  router.push("/me/parent");
+}
 function goContinue() {
-  speakZh("继续学习");
+  speakZh("继续玩");
   const id = continueLesson.value?.id;
   if (id) router.push(`/course/${id}`);
 }
 function goTreasure() {
-  speakZh("宝藏罐");
+  speakZh("英雄图鉴");
   router.push("/me/treasure");
 }
 function goCollection() {
@@ -196,87 +202,88 @@ function goCollection() {
       </button>
     </section>
 
-    <!-- ③ 家长速览条（只读免门禁）：点进学习报告看今日目标/趋势/单词明细 -->
-    <button class="glance" @click="goReport">
-      <Eye class="k-ico" aria-hidden="true" />
-      <span class="glance-text">今天 {{ todayMin }} 分 · 本周 {{ weekMin }} 分</span>
-      <span class="glance-more">学习报告 <ChevronRight class="k-ico" /></span>
-    </button>
+    <!-- ③ 孩子层主角：收藏册（贴纸墙）+ 英雄图鉴（宝藏罐） -->
+    <section class="kids-hub" aria-label="我的宝贝">
+      <div class="hub-grid">
+        <button type="button" class="hub-card" @click="goCollection">
+          <span class="hub-ico" aria-hidden="true"><IconTile tone="gold"><Sticker class="k-ico" /></IconTile></span>
+          <span class="hub-label">我的收藏册</span>
+          <span class="hub-desc">贴纸 {{ stickersUnlocked }}/{{ stickersTotal }}</span>
+        </button>
+        <button type="button" class="hub-card" @click="goTreasure">
+          <span class="hub-ico" aria-hidden="true"><SkIcon name="jar" size="lg" /></span>
+          <span class="hub-label">英雄图鉴</span>
+          <span class="hub-desc">宝藏罐 · {{ ownedForms }}/{{ FORM_TOTAL }}</span>
+        </button>
+      </div>
+      <div class="hub-foot">
+        <button type="button" class="hub-pill" @click="goCalendar">
+          <SkIcon name="calendar" size="sm" />
+          <span>学习日历</span>
+        </button>
+        <button
+          v-if="weakCount > 0"
+          type="button"
+          class="hub-pill"
+          @click="speakZh('复习一下'), router.push('/course/review')"
+        >
+          <SkIcon name="review" size="sm" />
+          <span>复习一下 · {{ weakCount }} 个词</span>
+        </button>
+      </div>
+    </section>
 
-    <!-- ④ 主行动：一页只有一个 -->
+    <!-- ④ 主行动：一页只有一个（继续玩） -->
     <EntryRow
       primary
-      title="继续学习"
+      title="继续玩"
       :desc="continueLesson?.title ?? '挑一课开始吧'"
       @click="goContinue"
     >
       <template #icon><IconTile><Play class="k-ico" /></IconTile></template>
     </EntryRow>
 
-    <!-- 到期复习：有才出现 -->
-    <EntryRow
-      v-if="weakCount > 0"
-      title="复习一下"
-      :extra="`${weakCount} 个词`"
-      @click="speakZh('复习一下'), router.push('/course/review')"
-    >
-      <template #icon>
-        <SkIcon name="review" size="md" />
-      </template>
-    </EntryRow>
+    <!-- ⑤ 家长角：默认收起，只留一枚低调入口；算术门后展开报告/家长中心/夜间模式/添加到桌面 -->
+    <section class="parent-corner" aria-label="家长入口">
+      <button type="button" class="parent-entry" :aria-expanded="showParentCorner" @click="openParent">
+        <Shield class="k-ico" />
+        <span>家长入口</span>
+        <span class="parent-hint">{{ showParentCorner ? '收起' : '需算术口令' }}</span>
+      </button>
 
-    <!-- 收藏册（2026-11-15 收集生长 v1）：孩子的"宝贝墙"，新贴纸/新英雄都在这 -->
-    <EntryRow
-      title="我的收藏册"
-      :desc="`贴纸 ${stickersUnlocked}/${stickersTotal} · 英雄 ${heroesOwned}/${FORM_TOTAL}`"
-      @click="goCollection"
-    >
-      <template #icon>
-        <IconTile tone="gold"><Sticker class="k-ico" /></IconTile>
-      </template>
-    </EntryRow>
+      <div v-if="showParentCorner" class="parent-panel">
+        <!-- 家长速览条（只读免门禁）：点进学习报告看今日目标/趋势/单词明细 -->
+        <button type="button" class="glance" @click="goReport">
+          <Eye class="k-ico" aria-hidden="true" />
+          <span class="glance-text">今天 {{ todayMin }} 分 · 本周 {{ weekMin }} 分</span>
+          <span class="glance-more">学习报告 <ChevronRight class="k-ico" /></span>
+        </button>
 
-    <!-- ⑤ 收藏磁贴：只做入口（数字已在荣誉条，不在这里复述） -->
-    <section class="collection">
-      <SectionTitle>我的收藏</SectionTitle>
-      <div class="collection-grid">
-        <button class="coll-card tone-gold" @click="goTreasure">
-          <span class="coll-ico" aria-hidden="true"><SkIcon name="jar" size="lg" /></span>
-          <span class="coll-label">宝藏罐</span>
-          <span class="coll-desc">英雄 {{ ownedForms }}/{{ FORM_TOTAL }}</span>
+        <button type="button" class="parent-row" @click="goParentCenter">
+          <Shield class="k-ico" aria-hidden="true" />
+          <span>家长中心</span>
+          <ChevronRight class="k-ico parent-row__chev" aria-hidden="true" />
         </button>
-        <button class="coll-card tone-blue" @click="goCalendar">
-          <span class="coll-ico" aria-hidden="true"><SkIcon name="calendar" size="lg" /></span>
-          <span class="coll-label">学习日历</span>
-          <span class="coll-desc">看看你的打卡贴纸</span>
-        </button>
+
+        <!-- 夜间模式：孩子自己切换白天/夜晚 -->
+        <div class="mode-row">
+          <span class="mode-label"><Moon class="k-ico" /> 夜间模式</span>
+          <ThemeToggle />
+        </div>
+
+        <!-- 添加到桌面：已安装时整行隐藏；不给自动弹窗，避免打断孩子 -->
+        <EntryRow
+          v-if="installVisible"
+          title="添加到桌面"
+          desc="一点就开，像 App 一样"
+          @click="onAddToHome"
+        >
+          <template #icon>
+            <IconTile tone="green"><Download class="k-ico" /></IconTile>
+          </template>
+        </EntryRow>
       </div>
     </section>
-
-    <!-- 夜间模式：孩子自己切换白天/夜晚（从家长中心挪出——这是孩子也能玩的开关） -->
-    <div class="mode-row">
-      <span class="mode-label"><Moon class="k-ico" /> 夜间模式</span>
-      <ThemeToggle />
-    </div>
-
-    <!-- 添加到桌面：让 PWA 变成桌面上一个独立图标（家长最需要的"少一步"）。
-         已安装时整行隐藏；不给自动弹窗，避免打断孩子 -->
-    <EntryRow
-      v-if="installVisible"
-      title="添加到桌面"
-      desc="一点就开，像 App 一样"
-      @click="onAddToHome"
-    >
-      <template #icon>
-        <IconTile tone="green"><Download class="k-ico" /></IconTile>
-      </template>
-    </EntryRow>
-
-    <!-- 家长中心：低调的文字入口，避免孩子误点（进去才有算术门） -->
-    <button class="parent-entry" @click="openParent">
-      <Shield class="k-ico" />
-      <span>家长中心</span>
-    </button>
   </PageShell>
 
   <!-- 家长门禁弹层：答对算术题解锁（防孩子误入家长区） -->
@@ -370,7 +377,113 @@ button.honor-stat:active {
   color: var(--tint-yellow);
 }
 
-/* ---------- 家长速览条（只读免门禁，点击进学习报告） ---------- */
+/* ---------- 孩子的宝贝：收藏册 + 英雄图鉴（软胶大键） ---------- */
+.kids-hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-s);
+}
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-xs);
+  min-height: clamp(128px, 19vh, 168px);
+  padding: var(--gap-m) var(--gap-s);
+  border: none;
+  border-radius: var(--radius);
+  text-align: center;
+  /* 软胶玩具机 L2：高光顶面 + 实心底座 */
+  background: var(--sk-gloss), var(--home-island-face);
+  color: var(--home-island-ink);
+  box-shadow:
+    0 var(--sk-depth-sm) 0 var(--home-island-edge),
+    var(--sk-shadow);
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.hub-card:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--home-island-edge), var(--sk-shadow);
+}
+.hub-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.hub-label {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  line-height: 1.15;
+}
+.hub-desc {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  color: var(--home-island-soft);
+  line-height: 1.2;
+}
+.hub-foot {
+  display: flex;
+  gap: var(--gap-s);
+  flex-wrap: wrap;
+}
+.hub-pill {
+  flex: 1 1 140px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-xs);
+  min-height: var(--tap-min);
+  padding: 6px var(--gap-s);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--sk-gloss), var(--home-island-face);
+  color: var(--home-island-ink);
+  box-shadow: 0 var(--sk-depth-sm) 0 var(--home-island-edge);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.hub-pill:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--home-island-edge);
+}
+
+/* ---------- 家长角（成人界面：不拟物，保持低调） ---------- */
+.parent-corner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+  margin-top: var(--gap-s);
+}
+.parent-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  color: var(--ink-faint);
+}
+.parent-hint {
+  font-size: var(--fs-tiny);
+  opacity: 0.8;
+}
+.parent-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+/* 家长速览条（只读免门禁，点击进学习报告） */
 .glance {
   display: flex;
   align-items: center;
@@ -396,45 +509,24 @@ button.honor-stat:active {
   font-weight: var(--fw-mid);
   color: var(--brand);
 }
-
-/* ---------- 我的收藏磁贴 ---------- */
-.collection {
+.parent-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--gap-xs);
-}
-.collection-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  align-items: center;
   gap: var(--gap-s);
-}
-.coll-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gap-xs);
-  padding: var(--gap-m) var(--gap-s);
+  min-height: var(--tap-min);
+  padding: var(--gap-xs) var(--gap-m);
+  border: none;
   border-radius: var(--radius);
-  text-align: center;
-  /* 按下下沉由 tone-* 注入，这里只补过渡 */
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.coll-ico {
-  /* 拟物图标（SkIcon lg=52px）自带尺寸，这里只负责居中对齐；
-   * 不再用 font-size 驱动 —— img 不跟随字号缩放 */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-.coll-label {
+  background: var(--card-bg);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
   font-size: var(--fs-body);
-  font-weight: var(--fw-strong);
-}
-.coll-desc {
-  font-size: var(--fs-small);
   font-weight: var(--fw-mid);
-  opacity: 0.9;
+  text-align: left;
+}
+.parent-row__chev {
+  margin-left: auto;
+  color: var(--ink-faint);
 }
 
 /* ---------- 夜间模式行 ---------- */
@@ -455,17 +547,5 @@ button.honor-stat:active {
   font-size: var(--fs-body);
   font-weight: var(--fw-mid);
   color: var(--ink);
-}
-
-/* ---------- 家长中心 ---------- */
-.parent-entry {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: var(--tap-min);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
-  color: var(--ink-faint);
 }
 </style>

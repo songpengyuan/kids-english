@@ -78,6 +78,7 @@ import GateView from "../../views/GateView.vue";
 import { appRoutes } from "../../router";
 import { usePlayerStore } from "../../stores/player";
 import { useProgressStore } from "../../stores/progress";
+import { useAuthStore } from "../../stores/auth";
 import { lessons, activityKeys, splitActKey } from "../../data/lessons";
 
 /** jsdom 没有 ResizeObserver（LearnView/GamePath 会用到） */
@@ -346,24 +347,42 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 我的域 ---------- */
 
-  it("我的（2026-11-07 重设计：孩子荣誉 + 家长速览条，今日卡撤下）", async () => {
+  it("小家：孩子层先看到荣誉 + 收藏册/英雄图鉴（奖励 store 口径不变）", async () => {
     const w = await mountPage(MyView, "/me");
-    // 荣誉头图三个数字 + 收藏入口 + 家长中心
     expect(w.text()).toContain("星星");
     expect(w.text()).toContain("贝壳");
     expect(w.text()).toContain("连击天");
+    expect(w.text()).toContain("我的收藏册");
+    expect(w.text()).toContain("英雄图鉴");
     expect(w.text()).toContain("宝藏罐");
     expect(w.text()).toContain("学习日历");
-    expect(w.text()).toContain("家长中心");
-    // 家长速览条（只读免门禁，点击进学习报告）：今天/本周分钟
+    // 家长速览/家长中心/主题开关收进家长门，不占孩子首屏
+    expect(w.find(".glance").exists()).toBe(false);
+    expect(w.text()).not.toContain("家长中心");
+    expect(w.text()).not.toContain("夜间模式");
+    expect(w.find(".parent-entry").exists()).toBe(true);
+    // 点入口先弹算术门（未解锁不直接展开）
+    await w.find(".parent-entry").trigger("click");
+    expect(w.find(".gate-card").exists()).toBe(true);
+    expect(w.find(".glance").exists()).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it("小家 · 家长门解锁后展开家长角：速览条/家长中心/夜间模式", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useAuthStore().unlockParent();
+    const w = await mountPage(MyView, "/me", {}, pinia);
     expect(w.find(".glance").text()).toContain("今天");
     expect(w.find(".glance").text()).toContain("本周");
-    // 孩子语言的"目标/分钟明细"已撤到学习报告页，我的页不再出现
+    expect(w.text()).toContain("家长中心");
+    expect(w.text()).toContain("夜间模式");
+    // 专属页：分数/目标明细仍在学习报告，小家不复述
     expect(w.text()).not.toContain("目标：复习");
     expect(errors).toEqual([]);
   });
 
-  it("我的：一屏只允许一个主行动（.entry-row--primary）", async () => {
+  it("小家：一屏只允许一个主行动（.entry-row--primary）", async () => {
     const w = await mountPage(MyView, "/me");
     // 设计系统的硬约束：主行动唯一，否则页面又回到「所有卡片同权重」的老问题。
     // 断言的是结构而不是文案，改动文案不会误伤、加第二个主行动会立刻红。
