@@ -224,7 +224,7 @@ try {
 
   await send("Page.navigate", { url: APP });
   await sleep(2000);
-  const offlineRender = await evalJs(`!!document.querySelector(".lesson-card")`);
+  const offlineRender = await evalJs(`!!document.querySelector(".adv-door")`);
   check("断网刷新仍能渲染首页(壳缓存兜底)", offlineRender === true);
 
   const offlineMedia = await evalJs(`(async () => {
