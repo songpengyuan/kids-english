@@ -164,6 +164,14 @@ export const appRoutes: RouteRecordRaw[] = [
       ],
     },
 
+    // 设计试验页（本地对比用，不进底栏）
+    {
+      path: "/lab/skeuo",
+      name: "lab-skeuo",
+      component: () => import("../views/lab/SkeuoLabView.vue"),
+      meta: { title: "拟物对比" },
+    },
+
     // 未知路径兜底：只匹配不 redirect，交由守卫统一送回课程主页
     { path: "/:pathMatch(.*)*", name: "not-found", component: { render: () => null } },
 ];

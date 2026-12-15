@@ -1,0 +1,94 @@
+/**
+ * 拟物方向试验页专用 token（仅 /lab/skeuo）。
+ * 三种外壳：软胶玩具机 / 糖果灯箱 / 迷你舱面板。
+ * 颜色字面值允许写在 styles/；组件只消费这些变量。
+ */
+
+.skeuo-lab {
+  --sl-scene-a: #d8f0ff;
+  --sl-scene-b: #b8e4a8;
+  --sl-shell: #f4f0e6;
+  --sl-shell-edge: #c9b896;
+  --sl-face: #fffdf7;
+  --sl-face-hi: #ffffff;
+  --sl-ink: #3d3428;
+  --sl-ink-soft: #7a6d5a;
+  --sl-key: #00a3ff;
+  --sl-key-edge: #0077b8;
+  --sl-key-ink: #ffffff;
+  --sl-shadow: rgba(0, 0, 0, 0.18);
+  --sl-ok: #58cc02;
+  --sl-ok-edge: #3f9400;
+  --sl-dot: #d9cbb0;
+  --sl-dot-on: #ffc800;
+  --sl-rim: rgba(255, 255, 255, 0.55);
+  --sl-inset: rgba(0, 0, 0, 0.08);
+  --sl-glow: transparent;
+  --sl-bezel: #e8dfc8;
+}
+
+/* 1 · 软胶玩具机：厚塑料壳、顶缘高光、指示灯式点亮 */
+.skeuo-lab[data-theme="plastic"] {
+  --sl-scene-a: #9ad8ff;
+  --sl-scene-b: #7dcf7a;
+  --sl-shell: #efe6d4;
+  --sl-shell-edge: #b89a6a;
+  --sl-face: #fffaf0;
+  --sl-face-hi: #ffffff;
+  --sl-ink: #3a3126;
+  --sl-ink-soft: #7a6a52;
+  --sl-key: #00a3ff;
+  --sl-key-edge: #0077b8;
+  --sl-ok: #58cc02;
+  --sl-ok-edge: #3f9400;
+  --sl-dot: #cbb89a;
+  --sl-dot-on: #ffc800;
+  --sl-rim: rgba(255, 255, 255, 0.65);
+  --sl-inset: rgba(90, 60, 20, 0.12);
+  --sl-glow: transparent;
+  --sl-bezel: #e4d5b8;
+}
+
+/* 2 · 糖果灯箱：半透明果冻键 + 柔边光（克制，不做霓虹） */
+.skeuo-lab[data-theme="candy"] {
+  --sl-scene-a: #c9f0ff;
+  --sl-scene-b: #ffe0f0;
+  --sl-shell: #e8fbff;
+  --sl-shell-edge: #7ec8e0;
+  --sl-face: rgba(255, 255, 255, 0.72);
+  --sl-face-hi: rgba(255, 255, 255, 0.92);
+  --sl-ink: #2a4a5c;
+  --sl-ink-soft: #5a7a8c;
+  --sl-key: #3ec6ff;
+  --sl-key-edge: #1a9ad0;
+  --sl-ok: #6adf40;
+  --sl-ok-edge: #3faa18;
+  --sl-dot: #b8d8e8;
+  --sl-dot-on: #ff8fd0;
+  --sl-rim: rgba(255, 255, 255, 0.85);
+  --sl-inset: rgba(40, 120, 160, 0.1);
+  --sl-glow: rgba(62, 198, 255, 0.35);
+  --sl-bezel: #d4f4ff;
+}
+
+/* 3 · 迷你舱面板：圆窗 / 仪表环感，偏科幻玩具 */
+.skeuo-lab[data-theme="cabin"] {
+  --sl-scene-a: #1a2a48;
+  --sl-scene-b: #2d4a6e;
+  --sl-shell: #2a3548;
+  --sl-shell-edge: #0e1520;
+  --sl-face: #3a4860;
+  --sl-face-hi: #526480;
+  --sl-ink: #e8f0ff;
+  --sl-ink-soft: #9aacc8;
+  --sl-key: #3ec6ff;
+  --sl-key-edge: #1a7aa8;
+  --sl-ok: #58cc02;
+  --sl-ok-edge: #2e7a00;
+  --sl-dot: #4a5a72;
+  --sl-dot-on: #5ce1ff;
+  --sl-rim: rgba(120, 200, 255, 0.45);
+  --sl-inset: rgba(0, 0, 0, 0.35);
+  --sl-glow: rgba(60, 200, 255, 0.25);
+  --sl-bezel: #1e2838;
+}
