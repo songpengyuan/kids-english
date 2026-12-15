@@ -2152,6 +2152,7 @@
     "stageStyle": "cards",
     "spinner": true,
     "games": [
+      "cannon",
       "whack",
       "catch",
       "spot"
