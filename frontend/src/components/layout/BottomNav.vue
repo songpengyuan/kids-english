@@ -1,26 +1,20 @@
 <script setup lang="ts">
 /**
- * 底部导航（App 风格常驻）：自托管 3D 拟物图标「学习 / 磨耳朵 / 我的」
+ * 底部导航（三房间软胶底栏 · 2026-12-15 全站游戏化 · 波 B）
  *
- * - 学习是独立路由 #/course；游戏入口收在学习页右上角按钮（非底部主 tab）。
- * - 中间位**永远是「磨耳朵」入口**，整格只有一种行为：进/留在磨耳朵页。
- *   图标只是**状态显示**（2026-10-17 反馈：只换图标、不要做成播放键）：
- *     · 没在播 → 拟物耳机；
- *     · 正在播 → 耳机图标右下角叠三根跳动的声波徽章
- *       （与歌单行里的 SpeakWave 同一套"声音在播"语言）。
- *   为什么不在这里放播放/暂停键：tab 的第一职责是导航，键面必须等于行为。
- *   上一版"有歌就整体换成一颗暂停键"，那颗键盖住整格唯一的命中区（52px 图标位
- *   ≈ 整格 60% 高度），孩子点上去只暂停、不导航，而磨耳朵全站只此一个入口，
- *   于是开始播放后从别的 tab 再也回不去（2026-10-17 反馈）。
- *   暂停**不需要**这颗键：磨耳朵列表里当前那首自带 `.sr-play`，播放页有完整 transport。
- *   也不把封面/歌名/进度塞进槽位——那是播放页的事，塞进来只会把歌名截成 "Walki…"。
- * - 我的 tab 高亮覆盖其子页：/me、/treasure、/report、/review。
- * - 播放小圆钮已移除（2026-11-08 用户反馈"播放时点其他地方音乐被暂停"）：
- *   它浮在导航上方的页面内容区里，恰好盖住各页底部中央的元素（我的页的
- *   「家长中心」按钮正下方），点那里被截胡成暂停。它的职责由两处完整接管：
- *   ① 磨耳朵 tab 在有歌时直接落「正在播详情」（大暂停键，ListenView onMounted）；
- *   ② 锁屏/通知栏 MediaSession（player store）。
- * - 玩法页（/course/:id）与播放页（歌词全屏页展开时）不渲染本组件（沉浸，见 App.vue）。
+ * 三颗自托管拟物图标按键：「乐园（/course）/ 音乐屋（/listen）/ 小家（/me）」。
+ * - 软胶玩具机 L2：高光顶面 + 实心底座 + 落地投影；按下厚度塌陷。
+ * - 选中态 = 饱和品牌面 + 顶部指示灯亮起（不只是文字变色）。
+ * - 路由路径不变（/course /listen /me）；显隐规则只认路径（nav-visibility.ts），不掺播放状态。
+ *
+ * 中间位永远只做导航（2026-10-17 反馈：只换图标、不做播放键）：
+ *   · 没在播 → 拟物耳机；
+ *   · 正在播 → 图标右下角叠三根跳动的声波徽章（状态显示，不是键）。
+ *   为什么不做播放/暂停键：tab 的第一职责是导航，键面必须等于行为；上一版做成暂停键后
+ *   盖住整格唯一命中区，孩子点上去只暂停、不导航，开始播放后从别的 tab 回不去音乐屋。
+ *   暂停由音乐屋详情页大圆播放键 + 锁屏 MediaSession 承担。
+ * - 小家 tab 高亮覆盖其子页：/me、/treasure、/report、/review 等。
+ * - 玩法页（/course/:id）等非三首页不渲染本组件（沉浸，见 App.vue / shouldShowNav）。
  */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -46,20 +40,20 @@ const isMe = computed(
 
 function goPractice() {
   hapticTap();
-  speakZh("学习");
+  speakZh("乐园");
   if (isHome.value) return;
   void router.push("/course").catch(() => {});
 }
 function goMe() {
   hapticTap();
-  speakZh("我的");
+  speakZh("小家");
   if (route.name === "me") return;
   void router.push("/me").catch(() => {});
 }
-/** 磨耳朵入口（中间整格，任何状态下都是导航，不做播放控制） */
+/** 音乐屋入口（中间整格，任何状态下都是导航，不做播放控制） */
 function goListen() {
   hapticTap();
-  speakZh("磨耳朵");
+  speakZh("音乐屋");
   if (isListen.value) return;
   void router.push("/listen").catch(() => {});
 }
@@ -70,13 +64,14 @@ function goListen() {
     <button
       role="tab"
       class="bn-tab"
-      aria-label="学习"
+      aria-label="乐园"
       :aria-selected="isHome"
       :class="{ on: isHome }"
       @click="goPractice"
     >
+      <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone"><img class="bn-img" src="/nav/learn.webp" alt="" aria-hidden="true" /></span>
-      <span class="bn-cap">学习</span>
+      <span class="bn-cap">乐园</span>
     </button>
 
     <!-- 中间位：入口形态恒定，只有右下角声波徽章在播/停之间切换。
@@ -84,28 +79,30 @@ function goListen() {
     <button
       role="tab"
       class="bn-tab"
-      :aria-label="player.playing ? '磨耳朵（正在播放）' : '磨耳朵'"
+      :aria-label="player.playing ? '音乐屋（正在播放）' : '音乐屋'"
       :aria-selected="isListen"
       :class="{ on: isListen }"
       @click="goListen"
     >
+      <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone">
         <img class="bn-img" src="/nav/listen.webp" alt="" aria-hidden="true" />
         <span v-if="player.playing" class="bn-eq" aria-hidden="true"><i></i><i></i><i></i></span>
       </span>
-      <span class="bn-cap">磨耳朵</span>
+      <span class="bn-cap">音乐屋</span>
     </button>
 
-    <button role="tab" class="bn-tab" aria-label="我的" :aria-selected="isMe" :class="{ on: isMe }" @click="goMe">
+    <button role="tab" class="bn-tab" aria-label="小家" :aria-selected="isMe" :class="{ on: isMe }" @click="goMe">
+      <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone"><img class="bn-img" src="/nav/me.webp" alt="" aria-hidden="true" /></span>
-      <span class="bn-cap">我的</span>
+      <span class="bn-cap">小家</span>
     </button>
   </nav>
 </template>
 
 <style scoped>
+/* 软胶托板（L3）：整条底栏是实体机壳，三颗按键嵌在上面 */
 .bottom-nav {
-  /* App 化：底栏脱离文档流，固定钉在视口底部（内容再高也不会把它挤出/盖住） */
   position: fixed;
   bottom: 0;
   left: 0;
@@ -114,72 +111,92 @@ function goListen() {
   margin-inline: auto;
   max-width: 1180px; /* 与 #app 同宽居中 */
   display: flex;
-  gap: var(--gap-s);
+  gap: 8px;
   padding:
-    4px
+    10px
     calc(var(--pad-x) + env(safe-area-inset-right))
-    max(4px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-bottom))
     calc(var(--pad-x) + env(safe-area-inset-left));
-  /* 毛玻璃：与 HeaderBar 同一套 token（--bar-bg / --bar-blur） */
-  /* 拟物底栏：像一块微微凸起的软胶托板，顶部有高光、底部压深，
-     三个 tab 是嵌在托板上的独立按键（见 .bn-tab） */
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--card-bg) 84%, white) 0%,
-      var(--card-bg) 52%,
-      color-mix(in srgb, var(--card-bg) 88%, black) 100%);
-  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: var(--sk-gloss), var(--nav-tray-face);
+  border-top: 1px solid color-mix(in srgb, var(--nav-tray-edge) 55%, transparent);
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.08),
-    var(--shadow-bar-up);
-  -webkit-backdrop-filter: blur(var(--bar-blur, 14px));
-  backdrop-filter: blur(var(--bar-blur, 14px));
-  gap: 8px;
-  padding-top: 8px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+    inset 0 2px 0 color-mix(in srgb, var(--white) 55%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--black) 18%, transparent),
+    0 -6px 16px color-mix(in srgb, var(--black) 16%, transparent);
 }
+:root[data-theme="dark"] .bottom-nav {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 10%, transparent),
+    inset 0 -3px 0 var(--nav-tray-edge),
+    0 -6px 18px color-mix(in srgb, var(--black) 45%, transparent);
+}
+/* 单颗按键（L2）：高光顶面 + 实心侧壁 + 落地投影 */
 .bn-tab {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 0 4px;
-  /* 拟物按键：自带厚度的浅色键面 + 底部实心边，按下时下沉、露出内阴影 */
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--card-bg) 88%, white) 0%,
-      var(--card-bg) 100%);
-  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  min-width: 0;
+  padding: 12px 0 5px;
+  border: none;
   border-radius: var(--radius-s);
+  background: var(--sk-gloss), var(--nav-key-face);
+  color: var(--nav-key-ink);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 2px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+    0 var(--sk-depth-sm) 0 var(--nav-key-edge),
+    var(--sk-shadow);
   font-weight: var(--fw-strong);
   font-size: var(--fs-small);
-  color: var(--ink-faint);
-  transition: background var(--dur-base), color var(--dur-base), transform var(--dur-fast), box-shadow var(--dur-fast);
+  transition:
+    background var(--dur-base),
+    color var(--dur-base),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
   /* 移动端：消除轻滑误判成滚动/双击缩放导致的 click 丢失（"有时点不过去"） */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
 }
-.bn-tab:active,
-.bn-tab.on {
-  transform: translateY(2px);
+.bn-tab:active {
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--nav-key-edge), var(--sk-shadow);
 }
+/* 选中：整颗键面饱和品牌色 + 实心底座，顶上指示灯点亮 */
 .bn-tab.on {
-  color: var(--brand);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-soft) 86%, white), var(--brand-soft));
+  background: var(--sk-gloss), var(--brand);
+  color: var(--on-tone);
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.12),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+    0 var(--sk-depth-sm) 0 var(--brand-dark),
+    var(--sk-shadow);
+}
+.bn-tab.on:active {
+  box-shadow: 0 1px 0 var(--brand-dark), var(--sk-shadow);
+}
+/* 指示灯：未选中暗灯（凹槽），选中亮饱和灯 + 浅 rim */
+.bn-lamp {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(14px, 3vw, 20px);
+  height: clamp(4px, 0.8vh, 6px);
+  border-radius: 999px;
+  background: var(--nav-lamp-off);
+  box-shadow: inset 0 1px 1px var(--sk-base);
+  transition: background var(--dur-base), box-shadow var(--dur-base);
+}
+.bn-tab.on .bn-lamp {
+  background: var(--home-lamp-on);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--home-lamp-on) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--white) 55%, transparent);
 }
 /* 命中动画：图标弹跳 + 淡入 */
-.bn-tab.on .bn-ico {
+.bn-tab.on .bn-img {
   animation: tab-pop var(--dur-base) var(--ease-pop);
 }
 .bn-tab.on .bn-cap {
@@ -194,8 +211,7 @@ function goListen() {
   from { opacity: 0.4; }
   to { opacity: 1; }
 }
-/* 图标位：三格统一高度。
- * 三张拟物图标的留白不同，靠固定高的图标位，三格的标签才能落在同一条基线上。 */
+/* 图标位：三格统一高度，标签基线一致 */
 .bn-zone {
   position: relative;
   display: flex;
@@ -219,9 +235,7 @@ function goListen() {
   filter: saturate(1) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
   animation: tab-pop var(--dur-base) var(--ease-pop);
 }
-/* 正在播放：耳机图标右下角的三根声波徽章，不替换整个图标。
- * 这是"状态显示"，不是键 —— 整格都是导航，别给它加 click。
- * 与歌单行里「正在播放」的 SpeakWave 是同一套语言：会动的声波 = 声音在放。 */
+/* 正在播放：耳机图标右下角的三根声波徽章，不替换整个图标（整格都是导航，别给它加 click） */
 .bn-eq {
   position: absolute;
   right: -4px;
@@ -233,7 +247,7 @@ function goListen() {
   padding: 3px 5px;
   border-radius: 8px;
   background: var(--card-bg);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--black) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--white) 60%, transparent);
   color: var(--brand);
   font-size: 10px;
 }
@@ -277,5 +291,7 @@ function goListen() {
 .bn-cap {
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 </style>

@@ -81,7 +81,7 @@ describe("BottomNav · 中间位永远是入口，图标只表达状态", () => 
     expect(w.find(".bn-eq").exists()).toBe(true);
     expect(middleTab(w).find(".bn-img").exists()).toBe(true);
     expect(w.find(".bn-play").exists()).toBe(false);
-    expect(middleTab(w).attributes("aria-label")).toBe("磨耳朵（正在播放）");
+    expect(middleTab(w).attributes("aria-label")).toBe("音乐屋（正在播放）");
 
     await middleTab(w).find(".bn-zone > *").trigger("click");
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe("/listen"));
@@ -136,5 +136,18 @@ describe("BottomNav · 中间位永远是入口，图标只表达状态", () => 
     for (const tab of w.findAll(".bn-tab")) {
       expect(tab.element.tagName.toLowerCase()).toBe("button");
     }
+  });
+
+  it("三房间文案缩短为乐园 / 音乐屋 / 小家，选中态有独立指示灯", async () => {
+    await router.push("/course");
+    await router.isReady();
+    const w = mount(BottomNav, { global: { plugins: [router] } });
+    const tabs = w.findAll(".bn-tab");
+    expect(tabs.map((t) => t.find(".bn-cap").text())).toEqual(["乐园", "音乐屋", "小家"]);
+    // 每颗键都有指示灯；选中项亮灯（on + 饱和面）
+    expect(w.findAll(".bn-lamp")).toHaveLength(3);
+    expect(tabs[0].classes()).toContain("on");
+    expect(tabs[0].find(".bn-lamp").exists()).toBe(true);
+    expect(tabs[0].attributes("aria-selected")).toBe("true");
   });
 });
