@@ -396,6 +396,33 @@
   --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%);
   --sk-press-scale: 0.97;
 
+  /* ---------- 乐园首页 / 音乐屋 / 小家（2026-12-15 全站游戏化 · 波 A–C） ----------
+   * 软胶玩具机材质：首页「今日冒险岛」场景底 + 课时小岛键；
+   * 底栏托板与按键（BottomNav）；音乐屋曲目键。
+   * 亮色是塑料玩具机配色；暗色在 :root[data-theme="dark"] 里同组覆盖（不写死亮色）。 */
+  --home-sky-top: #d8f0ff;
+  --home-sky-bottom: #bfe9ff;
+  --home-hill: #8fd4a6;
+  --home-hill-deep: #5eb184;
+  --home-island-face: #fffaf0;
+  --home-island-edge: #cdb98f;
+  --home-island-ink: #3a3126;
+  --home-island-soft: #7a6a52;
+  --home-lamp-off: #cdbfa4;
+  --home-lamp-on: #ffc800;
+  --home-lamp-done: #58cc02;
+  --nav-tray-face: #efe6d4;
+  --nav-tray-edge: #b89a6a;
+  --nav-key-face: #fffaf0;
+  --nav-key-edge: #b89a6a;
+  --nav-key-ink: #3a3126;
+  --nav-lamp-off: #cbb89a;
+  --listen-key-face: #fffaf0;
+  --listen-key-edge: #cdb98f;
+  --listen-key-ink: #3a3126;
+  --listen-well-face: #efe6d4;
+  --listen-well-edge: #b89a6a;
+
   /* ---------- 字号（流体，同时受宽高约束） ---------- */
   --fs-hero: clamp(24px, min(5vh, 4vw), 40px);
   --fs-title: clamp(17px, min(3.1vh, 2.5vw), 27px);
@@ -583,6 +610,30 @@
   --sk-base: rgba(0, 0, 0, 0.55);
   --sk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
   --sk-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+
+  /* 乐园 / 音乐屋 / 小家（暗色）：场景与软胶面降亮降饱和，底座加深，避免在深底上发光 */
+  --home-sky-top: #1c2a44;
+  --home-sky-bottom: #162238;
+  --home-hill: #244238;
+  --home-hill-deep: #1a3129;
+  --home-island-face: #2f3a52;
+  --home-island-edge: #151c2b;
+  --home-island-ink: #f0e9dc;
+  --home-island-soft: #b0a99c;
+  --home-lamp-off: #4a556e;
+  --home-lamp-on: #ffd166;
+  --home-lamp-done: #7cc94a;
+  --nav-tray-face: #20283b;
+  --nav-tray-edge: #0e1422;
+  --nav-key-face: #2f3a52;
+  --nav-key-edge: #151c2b;
+  --nav-key-ink: #f0e9dc;
+  --nav-lamp-off: #4a556e;
+  --listen-key-face: #2f3a52;
+  --listen-key-edge: #151c2b;
+  --listen-key-ink: #f0e9dc;
+  --listen-well-face: #20283b;
+  --listen-well-edge: #0e1422;
 
   /* 软胶 HUD / 冒险键 · 暗色：降亮降饱和，避免在深底上「发光」 */
   --game-hud-face: linear-gradient(180deg, #3a4860 0%, #2a3548 100%);

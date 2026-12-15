@@ -117,25 +117,46 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 四域主页面 ---------- */
 
-  it("学习主页（自由练习，课程按 date 上课顺序排列）", async () => {
+  it("学习主页（今日冒险岛：首屏主门 + 横向课时小岛，按 date 上课顺序排列）", async () => {
     const w = await mountPage(LearnView, "/course");
-    expect(w.text()).toContain("我是一个音乐人"); // date 最早的课排第一
-    expect(w.text()).toContain("Walking In The Jungle"); // l10 也在列表里
+    const door = w.find(".adv-door");
+    expect(door.exists()).toBe(true);
+    expect(door.text()).toMatch(/继续玩|今日冒险/);
+    // 课时小岛：每课一颗（图 + 英文短标题），按 date 升序 l5 排第一
+    const islands = w.findAll(".island");
+    expect(islands).toHaveLength(lessons.length);
+    expect(islands[0].text()).toContain("I Am the Music Man");
+    expect(w.text()).toContain("Walking In The Jungle");
     expect(errors).toEqual([]);
   });
 
-  it("课程卡片点击 → 课程详情页（不是直接进关卡列表）", async () => {
+  it("课时小岛点击 → 直接进本课关卡世界 #/course/:id（不再经过介绍长文）", async () => {
     const w = await mountPage(LearnView, "/course");
-    const cards = w.findAll(".lesson-card");
-    expect(cards.length).toBe(lessons.length);
-    // 列表按 date 升序：第一张是 l5《我是一个音乐人》
+    const islands = w.findAll(".island");
     const first = [...lessons].sort((a, b) =>
       (a.date ?? "9999-12-31").localeCompare(b.date ?? "9999-12-31")
     )[0];
-    await cards[0].trigger("click");
+    await islands[0].trigger("click");
     await flushPromises();
     const router = (w.vm as unknown as { $router: Router }).$router;
-    expect(router.currentRoute.value.path).toBe(`/course/${first.id}/about`);
+    expect(router.currentRoute.value.path).toBe(`/course/${first.id}`);
+    expect(errors).toEqual([]);
+  });
+
+  it("主门：有进行中的课进那课地图（_last 优先，不识字也能点最大那颗）", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useProgressStore();
+    store.setLastLesson("l10");
+    store.setGameStars("l10", "learn", 2);
+    const w = await mountPage(LearnView, "/course", {}, pinia);
+    const door = w.find(".adv-door");
+    expect(door.text()).toContain("继续玩");
+    expect(door.text()).toContain("Walking In The Jungle");
+    await door.trigger("click");
+    await flushPromises();
+    const router = (w.vm as unknown as { $router: Router }).$router;
+    expect(router.currentRoute.value.path).toBe("/course/l10");
     expect(errors).toEqual([]);
   });
 
