@@ -1,24 +1,38 @@
 <script setup lang="ts">
+/**
+ * BaseDrawer —— 底部抽屉（原手写 Transition + 遮罩）
+ *
+ * 迁移（2026-12-16）：遮罩/弹层行为统一委托 reka-ui Dialog 原语
+ * （role=dialog、焦点陷阱、Esc 关闭、背景 aria-hidden），保留原有
+ * props（open/title/dark）、header 插槽与 close 事件契约。
+ */
+import { DialogRoot, DialogContent, DialogTitle } from "reka-ui";
+
 defineProps<{ open: boolean; title?: string; dark?: boolean }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 </script>
 
 <template>
-  <Transition name="drawer">
-    <div v-if="open" class="drawer-mask" @click.self="emit('close')">
-      <div class="drawer" :class="{ dark }">
+  <div v-if="open" class="drawer-mask" @click.self="emit('close')">
+    <DialogRoot :open="true">
+      <DialogContent
+        class="drawer"
+        :class="{ dark }"
+        :aria-label="title"
+        @escape-key-down.prevent="emit('close')"
+      >
         <div v-if="title || $slots.header" class="drawer-head">
           <slot name="header">
-            <p class="drawer-title">{{ title }}</p>
+            <DialogTitle class="drawer-title">{{ title }}</DialogTitle>
             <button class="drawer-close" aria-label="关闭" @click="emit('close')">✕</button>
           </slot>
         </div>
         <div class="drawer-body">
           <slot />
         </div>
-      </div>
-    </div>
-  </Transition>
+      </DialogContent>
+    </DialogRoot>
+  </div>
 </template>
 
 <style scoped>
@@ -29,6 +43,7 @@ const emit = defineEmits<{ (e: "close"): void }>();
   background: var(--mask-bg-soft);
   display: flex;
   align-items: flex-end;
+  animation: drawer-mask-in var(--dur-base) ease;
 }
 .drawer {
   width: 100%;
@@ -39,6 +54,7 @@ const emit = defineEmits<{ (e: "close"): void }>();
   max-height: 70vh;
   display: flex;
   flex-direction: column;
+  animation: drawer-in var(--dur-base) var(--ease-out);
 }
 .drawer.dark {
   background: var(--player-surface);
@@ -66,8 +82,6 @@ const emit = defineEmits<{ (e: "close"): void }>();
   width: var(--tap-min);
   height: var(--tap-min);
   border-radius: var(--radius-pill);
-  /* 以前这里写的是 var(--tint)——这个变量在 tokens.css 里**根本不存在**，
-   * 于是关闭按钮一直是"没有底色"的（只在按下时才显形）。改用中性控件底色。 */
   background: var(--btn-plain-bg);
   color: var(--ink-soft);
   display: flex;
@@ -88,21 +102,20 @@ const emit = defineEmits<{ (e: "close"): void }>();
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-
-.drawer-enter-active,
-.drawer-leave-active {
-  transition: opacity var(--dur-base);
+@keyframes drawer-mask-in {
+  from {
+    opacity: 0;
+  }
 }
-.drawer-enter-active .drawer,
-.drawer-leave-active .drawer {
-  transition: transform var(--dur-base) var(--ease-out);
+@keyframes drawer-in {
+  from {
+    transform: translateY(100%);
+  }
 }
-.drawer-enter-from,
-.drawer-leave-to {
-  opacity: 0;
-}
-.drawer-enter-from .drawer,
-.drawer-leave-to .drawer {
-  transform: translateY(100%);
+@media (prefers-reduced-motion: reduce) {
+  .drawer-mask,
+  .drawer {
+    animation: none;
+  }
 }
 </style>

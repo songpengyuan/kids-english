@@ -2,22 +2,17 @@
 /**
  * 通用对话框（AppDialog）
  *
- * 用途：玩法引导、规则说明、确认提示等"遮罩 + 居中卡片"形态的统一底座。
- * 抽离原因：TalkView 引导卡等各处在重复"遮罩 + role=dialog + 弹出/收起动画"，
- * 统一后交互一致、样式可集中维护。
+ * 迁移（2026-12-16）：遮罩/弹层行为改由 reka-ui Dialog 原语承担
+ * （role=dialog、焦点陷阱、Esc 关闭、背景 aria-hidden），视觉仍是原有
+ * `.app-dialog-mask` / `.app-dialog-card` + token，退场动画契约不变。
  *
- * 用法（父组件控制 v-if 显示）：
- *   <AppDialog v-if="open" aria-label="玩法说明" @close="open = false">
- *     <template #default="{ close }">
- *       内容……
- *       <button class="k-btn" @click="close">知道了</button>
- *     </template>
- *   </AppDialog>
- *
- * - 点击遮罩或调用 slot 的 close() 会先播放收起动画，再 emit('close') 由父组件移除。
- * - 进入动画用全局 anim-pop；卡片样式走主题 token，深浅色自动适配。
+ * 兼容契约（页面零改动）：
+ * - 父组件仍用 `v-if` 控制显隐，关闭仍 emit('close')；
+ * - 点击遮罩 / Esc / 调用 slot 的 close() 先播 180ms 收起动画再 emit('close')；
+ * - slot 仍暴露 `{ close }`。
  */
 import { ref } from "vue";
+import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
 
 defineProps<{ ariaLabel?: string }>();
 const emit = defineEmits<{ close: [] }>();
@@ -33,18 +28,24 @@ function requestClose() {
 
 <template>
   <div class="app-dialog-mask" :class="{ leaving }" @click.self="requestClose">
-    <div class="app-dialog-card anim-pop" :class="{ leaving }" role="dialog" :aria-label="ariaLabel">
-      <slot :close="requestClose" />
-    </div>
+    <DialogRoot :open="true">
+      <DialogContent
+        class="app-dialog-card anim-pop"
+        :class="{ leaving }"
+        :aria-label="ariaLabel"
+        @escape-key-down.prevent="requestClose"
+        @open-auto-focus="($event) => $event.preventDefault()"
+      >
+        <DialogTitle class="sr-only">{{ ariaLabel || "对话框" }}</DialogTitle>
+        <DialogDescription class="sr-only">{{ ariaLabel || "对话框" }}</DialogDescription>
+        <slot :close="requestClose" />
+      </DialogContent>
+    </DialogRoot>
   </div>
 </template>
 
 <style scoped>
-/* 全部改回本项目的真实 token。
- * 原来这里写的是 --z-modal / --surface / --text / --radius-lg / --shadow-strong ——
- * 这一组"通用命名"在 tokens.css 里**都不存在**，靠 `var(--x, 兜底值)` 硬撑：
- * 于是弹窗底色/字号/圆角实际上从来没有跟随过主题与设计系统，
- * 而且变量名看起来很像真的，走查时极易漏掉。 */
+/* 全部 token 化：--z-mask / --card-bg / --radius / --shadow-float 等真实存在。 */
 .app-dialog-mask {
   position: fixed;
   inset: 0;

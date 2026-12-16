@@ -60,7 +60,7 @@ const emit = defineEmits<{ back: [] }>();
     >
       <template #title>
         <slot name="title">
-          <PathIcon v-if="icon" :name="icon" class="ps-ico" />
+          <PathIcon v-if="icon" :name="icon" class="ps-ico text-brand" />
           <span v-if="title">{{ title }}</span>
         </slot>
       </template>
@@ -76,11 +76,6 @@ const emit = defineEmits<{ back: [] }>();
   </div>
 </template>
 
-<style scoped>
-.ps-ico {
-  color: var(--brand);
-}
-</style>
 
 <style>
 /* 骨架的模式变体改的是 base.css 里的全局类，所以放在非 scoped 块里 */

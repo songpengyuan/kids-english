@@ -2,10 +2,14 @@
 /**
  * 静音开关：一键关/开"音效 + 中文提示语"（单词与童谣发音不受影响，见 services/sound.ts）。
  * 公共场合/睡前刚需；家长也能在"我的"页切换。
+ *
+ * 迁移（2026-12-16）：按钮基座改用 shadcn Button 原语（card + icon 变体），
+ * 触感仍由组件自己按语义调 hapticTap()，故关掉原语的全局 data-haptic 防双震。
  */
 import { soundOn, toggleSound } from "../../services/sound";
 import { hapticTap } from "../../services/haptics";
 import { Volume2, VolumeX } from "@lucide/vue";
+import { Button } from "../ui/shadcn";
 
 function onToggle() {
   hapticTap();
@@ -14,7 +18,10 @@ function onToggle() {
 </script>
 
 <template>
-  <button
+  <Button
+    variant="card"
+    size="icon"
+    :haptic="false"
     class="sound-toggle"
     :class="{ off: !soundOn }"
     :aria-label="soundOn ? '关闭音效与提示语' : '打开音效与提示语'"
@@ -24,27 +31,11 @@ function onToggle() {
   >
     <VolumeX v-if="!soundOn" class="k-ico" />
     <Volume2 v-else class="k-ico" />
-  </button>
+  </Button>
 </template>
 
 <style scoped>
-.sound-toggle {
-  background: var(--card-bg);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hard);
-  width: var(--tap-min);
-  height: var(--tap-min);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(18px, min(3.4vh, 2.8vw), 26px);
-  color: var(--ink-soft);
-  flex: none;
-}
 .sound-toggle.off {
   color: var(--ink-faint);
-}
-.sound-toggle:active {
-  transform: translateY(calc(var(--press) - 1px));
 }
 </style>

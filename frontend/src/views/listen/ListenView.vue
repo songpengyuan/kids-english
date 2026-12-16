@@ -33,6 +33,7 @@ import {
 import BaseDrawer from "../../components/ui/BaseDrawer.vue";
 import SegmentedTabs from "../../components/ui/SegmentedTabs.vue";
 import EmojiTile from "../../components/ui/EmojiTile.vue";
+import EntryRow from "../../components/ui/EntryRow.vue";
 import SpeakWave from "../../components/ui/SpeakWave.vue";
 import VideoPlayer, { type VideoItem } from "../../components/listen/VideoPlayer.vue";
 import LessonClipPlayer from "../../components/listen/LessonClipPlayer.vue";
@@ -581,52 +582,58 @@ onBeforeUnmount(() => {
     <template v-if="!activeLesson && !activeSong">
       <div class="today-chip">🎵 今天听了 <b>{{ Math.floor((progStore.todayStats.listenSec ?? 0) / 60) }}</b> 分钟啦</div>
       <div class="view-body body">
-        <button
+        <EntryRow
           v-for="l in listenLessons"
           :key="l.id"
-          class="entry-row course-row"
+          class="course-row"
+          :title="l.title"
+          :arrow="false"
           @click="openCourse(l)"
         >
-          <EmojiTile :emoji="l.emoji" :tone="l.tone" size="md" />
-          <span class="entry-row__body">
+          <template #icon><EmojiTile :emoji="l.emoji" :tone="l.tone" size="md" /></template>
+          <template #title>
             <span class="sr-title-row">
-              <span class="entry-row__title sr-title">{{ l.title }}</span>
+              <span class="sr-title">{{ l.title }}</span>
               <SpeakWave
                 v-if="songEntriesFor(l).some(({ song }) => player.currentSong?.id === song.id) && player.playing"
                 size="sm"
                 tone="var(--brand)"
               />
             </span>
-            <span class="entry-row__desc">
-              {{ l.titleZh }} · 歌曲 · 视频 · {{ l.words.length }} 词 / {{ l.phrases.length }} 句
-            </span>
-          </span>
-          <span class="course-play"><Play class="k-ico" /></span>
-        </button>
+          </template>
+          <template #desc>
+            {{ l.titleZh }} · 歌曲 · 视频 · {{ l.words.length }} 词 / {{ l.phrases.length }} 句
+          </template>
+          <template #right><span class="course-play"><Play class="k-ico" /></span></template>
+        </EntryRow>
 
         <!-- 纯听儿歌歌单：没有课时词表，只在磨耳朵里听（不进关卡/单词玩法） -->
         <template v-if="extraEntries.length">
           <p class="playlist-head">🎧 儿歌歌单 · 纯听 {{ extraEntries.length }} 首</p>
-          <button
+          <EntryRow
             v-for="entry in extraEntries"
             :key="entry.song.id"
-            class="entry-row course-row extra-row"
+            class="course-row extra-row"
+            :title="entry.song.title"
+            :arrow="false"
             @click="openExtraSong(entry.song, entry.index)"
           >
-            <EmojiTile :emoji="entry.song.emoji" :tone="entry.song.tone as Lesson['tone']" size="md" />
-            <span class="entry-row__body">
+            <template #icon>
+              <EmojiTile :emoji="entry.song.emoji" :tone="entry.song.tone as Lesson['tone']" size="md" />
+            </template>
+            <template #title>
               <span class="sr-title-row">
-                <span class="entry-row__title sr-title">{{ entry.song.title }}</span>
+                <span class="sr-title">{{ entry.song.title }}</span>
                 <SpeakWave
                   v-if="player.currentIdx === entry.index && player.playing"
                   size="sm"
                   tone="var(--brand)"
                 />
               </span>
-              <span class="entry-row__desc">{{ entry.song.titleZh }} · 儿歌 · 纯听</span>
-            </span>
-            <span class="course-play"><Play class="k-ico" /></span>
-          </button>
+            </template>
+            <template #desc>{{ entry.song.titleZh }} · 儿歌 · 纯听</template>
+            <template #right><span class="course-play"><Play class="k-ico" /></span></template>
+          </EntryRow>
         </template>
       </div>
     </template>
@@ -732,6 +739,7 @@ onBeforeUnmount(() => {
 }
 .sr-title {
   display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

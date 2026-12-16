@@ -15,6 +15,8 @@ type Props = ButtonVariantsProps & {
   as?: string;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  /** 是否叠加全局触感（元素带 data-haptic）；调用方已自行 hapticTap 时关掉避免双震 */
+  haptic?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -23,7 +25,9 @@ const props = withDefaults(defineProps<Props>(), {
   size: "md",
   block: false,
   audience: "kid",
+  haptic: true,
 });
+
 
 const classes = computed(() =>
   cn(
@@ -38,7 +42,7 @@ const classes = computed(() =>
 </script>
 
 <template>
-  <Primitive :as="as" :as-child="false" :type="as === 'button' ? type ?? 'button' : undefined" :class="classes" :disabled="as === 'button' ? disabled : undefined" :data-haptic="disabled ? undefined : ''">
+  <Primitive :as="as" :as-child="false" :type="as === 'button' ? type ?? 'button' : undefined" :class="classes" :disabled="as === 'button' ? disabled : undefined" :data-haptic="disabled || !haptic ? undefined : ''">
     <slot />
   </Primitive>
 </template>

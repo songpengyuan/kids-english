@@ -2,16 +2,8 @@
 /**
  * IconTile —— 图标砖（设计系统第 ③ 层）
  *
- * 替代页面里的装饰性 emoji。原因：
- *   1. emoji 在 iOS / Android / 桌面渲染差异极大（🎴 在部分机型是红色扑克牌，
- *      与"我的卡片"的语义完全不符）；
- *   2. emoji 无法随主题变色，暗黑模式下会变成一块突兀的高饱和色；
- *   3. 尺寸不受排版系统控制（emoji 的字号与中文字号对不齐）。
- *
- * 统一成"圆角色块 + lucide 图标"后：尺寸跟 em 走（配合流体字号），
- * 配色直接复用 .tone-* 色调板，暗黑模式自动适配。
- *
- * 用法：<IconTile tone="gold"><Star class="k-ico" /></IconTile>
+ * 迁移（2026-12-16）：布局/尺寸改走 Tailwind token 工具类，配色仍复用
+ * 全局 .tone-* 色调板（全站唯一允许的彩色来源）。
  */
 import type { Tone } from "../../types";
 
@@ -27,8 +19,8 @@ withDefaults(
 
 <template>
   <span
-    class="icon-tile"
-    :class="[`tone-${tone}`, { 'icon-tile--sm': size === 'sm' }]"
+    class="icon-tile inline-flex items-center justify-center flex-none rounded-tile [&>.k-ico]:w-[0.5em] [&>.k-ico]:h-[0.5em]"
+    :class="[`tone-${tone}`, size === 'sm' ? 'w-[1.8em] h-[1.8em]' : 'w-[2.2em] h-[2.2em]']"
     aria-hidden="true"
   >
     <slot />

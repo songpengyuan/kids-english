@@ -11,6 +11,7 @@
  * 姿势索引与主图区共用（v-model:index）——两份索引迟早会不同步。
  */
 import { ref } from "vue";
+import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
 import PathIcon from "../PathIcon.vue";
 import HeroFormThumbs from "./HeroFormThumbs.vue";
 import type { FlatForm } from "../../data/heroes";
@@ -60,7 +61,14 @@ function stepPose(d: number) {
     :class="{ leaving }"
     @click.self="requestClose"
   >
-    <div class="zoom-card" role="dialog" :aria-label="`${heroName}${formName}大图`">
+    <DialogRoot :open="true">
+      <DialogContent
+        class="zoom-card"
+        :aria-label="`${heroName}${formName}大图`"
+        @escape-key-down.prevent="requestClose"
+      >
+      <DialogTitle class="sr-only">{{ heroName }}{{ formName }}大图</DialogTitle>
+      <DialogDescription class="sr-only">放大查看英雄形态图片，可切换姿势与形态</DialogDescription>
       <button class="zoom-close" aria-label="关闭大图" @click="requestClose">
         <PathIcon name="close" />
       </button>
@@ -116,7 +124,8 @@ function stepPose(d: number) {
       />
 
       <p v-if="forms.length > 1" class="zoom-tip">左右箭头换姿势，下方缩略图换形态</p>
-    </div>
+      </DialogContent>
+    </DialogRoot>
   </div>
 </template>
 

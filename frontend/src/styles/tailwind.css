@@ -99,18 +99,22 @@
   --text-emoji-xl: var(--fs-emoji-xl);
   --text-emoji-l: var(--fs-emoji-l);
 
-  /* ---- 字重（Baloo 2 上限 800，不用 900） ---- */
-  --font-mid: var(--fw-mid);
-  --font-heavy: var(--fw-strong);
+  /* ---- 字重（Baloo 2 上限 800，不用 900） ----
+   * 必须挂在 --font-weight-* 命名空间：--font-* 在 Tailwind v4 里生成的是
+   * font-family，会把 font-heavy 编译成非法的 font-family: 600（无任何视觉反馈）。 */
+  --font-weight-mid: var(--fw-mid);
+  --font-weight-heavy: var(--fw-strong);
 
   /* ---- 阴影 / 动效 ---- */
   --shadow-card: var(--shadow-hard);
   --shadow-tile: var(--shadow-soft);
   --shadow-floaty: var(--shadow-float);
   --shadow-chip-sm: var(--shadow-chip);
-  --duration-fast: var(--dur-fast);
-  --duration-base: var(--dur-base);
-  --duration-slow: var(--dur-slow);
+  /* Tailwind v4 的 duration-* 读 --transition-duration-*（不是 --duration-*），
+   * 写成 --duration-* 会静默不生成 .duration-fast 类（按钮过渡直接失效）。 */
+  --transition-duration-fast: var(--dur-fast);
+  --transition-duration-base: var(--dur-base);
+  --transition-duration-slow: var(--dur-slow);
   --ease-poppy: var(--ease-pop);
   --ease-bouncy: var(--ease-bounce);
 }

@@ -31,6 +31,16 @@ describe("shadcn Button", () => {
     expect(w.attributes("disabled")).toBeDefined();
     expect(w.attributes("data-haptic")).toBeUndefined();
   });
+
+  it("card + icon 变体用于图标开关；haptic=false 时不强加全局触感", () => {
+    const w = mount(Button, {
+      props: { variant: "card", size: "icon", haptic: false },
+      slots: { default: "x" },
+    });
+    expect(w.classes()).toContain("rounded-capsule");
+    expect(w.classes()).toContain("bg-card");
+    expect(w.attributes("data-haptic")).toBeUndefined();
+  });
 });
 
 describe("shadcn Tabs", () => {

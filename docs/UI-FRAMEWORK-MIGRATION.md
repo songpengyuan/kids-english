@@ -123,19 +123,50 @@ node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
    reka-ui DialogContent 默认 Teleport 到 body，会破坏 DOM 层级与动画 → 保留手写实现，
    reka-ui Dialog 只作为新原语供新组件用。
 
-## 6. 迁移进度
+## 6. 迁移进度（2026-12-16 已收口）
 
 - [x] 架构底座：依赖、`@tailwindcss/vite`、`@theme inline` 映射、`cn()`、dark 变体、`.k-surface`、文档
 - [x] 反馈层：`useFeedback()`（强反馈原则的语义封装）+ 单测
 - [x] shadcn 原语层：`Button` / `Dialog` / `Tabs` / `Switch`（reka-ui + cva + Tailwind）+ 契约测试
-- [x] 基础组件替换：`SegmentedTabs` 内部委托 Tabs 原语（对外契约不变，22 个既有测试全过）
-- [ ] 其余基础组件（EmptyState / EntryRow / IconTile / MetricTile 等）——纯展示件，迁移收益低，**默认保留**
-- [ ] layout / 领域组件——行为复杂、契约敏感，**逐个按需评估**，不盲目全改
-- [ ] 全量验证 + 上线
+- [x] 基础组件替换：
+  - `SegmentedTabs` → Tabs 原语（对外契约不变）
+  - `BaseButton` → `Button` 原语（保留 `.k-btn*` 纯标记类；缩放/位移/禁用态/`data-haptic` 由原语统一）
+  - `AppDialog` → reka-ui Dialog（role/焦点陷阱/Esc；保留 180ms 退场 + `#close` 插槽契约）
+  - `BaseDrawer` → reka-ui Dialog（底部抽屉形态；保留 open/title/dark/header/close 契约）
+  - `AddToHomeDialog` → `BaseButton` + `AppDialog`
+  - 展示件全部改 Tailwind token 工具类（去掉 base.css 对应的重复全局样式）：
+    `EmptyState` / `EntryRow` / `IconTile` / `MetricTile` / `EmojiTile` / `SectionTitle` / `PageShell`
+  - `EntryRow` 同时收编了 `ListenView` 里两处手写 `.entry-row` 列表行（课程/纯听歌单）
+- [x] layout 交互件：`SoundToggle` / `ThemeToggle` → `Button` 的 `card + icon` 变体；
+  二者自行调 `hapticTap()`，因此 `:haptic="false"` 避免 `data-haptic` 造成双震
+- [x] 领域弹层：`ParentGate`（算术门）、`HeroZoomViewer`（大图查看）→ reka-ui Dialog
+  （`ParentGate` 用 `:modal="false" + aria-modal + trap-focus`：jsdom 下 modal 的 aria-hidden
+  与页面冒烟测试捕获 console.warn 冲突，真实阅读器语义仍由 aria-modal 承担）
+- [x] 全量验证 + 上线（108 文件 960 用例、type-check、guard-tokens、validate-data、构建、smoke）
 
 > **迁移原则**：reka-ui 的价值在「交互行为」（焦点、键盘、状态机），
-> 纯展示/已良好设计的组件不强行迁移。全量替换 = 所有**适合**的交互组件完成替换，
-> 而非把 90 个 `.vue` 无差别重写（那只会制造回归）。
+> 纯展示件也有组件壳就迁到 Tailwind token 工具类，但**保留兼容标记类**
+> （`.k-btn*` / `.entry-row*` / `.emoji-tile` / `.spk*`），既有测试选择器、
+> 父级 `:deep()` 尺寸微调与设计系统守卫无需改口径。
+
+---
+
+## 8. 第三批（2026-12-16 组件收口）踩坑记录
+
+1. **Tailwind v4 主题键的命名空间不能省**：
+   - 字重必须写 `--font-weight-mid` / `--font-weight-heavy`；写成 `--font-mid` 会被当成
+     `font-family`，`.font-heavy` 静默编译成非法的 `font-family: 600`（无视觉反馈）。
+   - 时长必须写 `--transition-duration-fast/base/slow`；写成 `--duration-*` 不生成任何
+     `.duration-*` 工具类（过渡直接退化为默认 150ms 甚至无过渡）。
+   - 排查手段：构建后直接在产物 CSS 里 `grep` 目标类名，而不是只看构建成功。
+2. **base.css 是 unlayered CSS，特异性再低也压过 Tailwind utilities**：
+   组件迁到 Tailwind 后必须把 base.css 里同名的旧规则**删掉**，否则旧样式仍生效；
+   只保留确需给原生标记用的兼容类名（如 `.entry-row` 已被 `EntryRow` 组件替代）。
+3. **reka-ui Dialog 的 `aria-hidden` 在脱离 document 的 jsdom 挂载下会 console.warn**；
+   页面冒烟测试会捕获 console.warn 并断言 `errors=[]`。非必须锁滚动/隐藏背景的弹层
+   可改用 `:modal="false" + aria-modal="true" + trap-focus`。
+4. **`EntryRow` 的标题插槽**：为 `ListenView` 的「标题 + 朗读声波」补 `#title` 插槽；
+   行内标题 `min-width: 0` 是 flex 子项省略号生效的必要条件。
 
 ---
 

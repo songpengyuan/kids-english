@@ -17,7 +17,10 @@ export const buttonVariants = cva(
     'rounded-tile text-on-tone font-mid',
     'transition-[transform,box-shadow] duration-fast',
     'active:translate-y-[calc(var(--press)_-_1px)] active:scale-[var(--sk-press-scale)]',
-    'disabled:opacity-60 disabled:pointer-events-none',
+    // 禁用态对齐原 .k-btn:disabled：明显变灰、去掉下压反馈（不能只靠透明度，
+    // 孩子分不清"没点中"还是"不让点"）。
+    'disabled:bg-none disabled:bg-[var(--btn-off-bg)] disabled:text-[var(--btn-off-ink)]',
+    'disabled:shadow-[0_var(--press)_0_var(--btn-off-deep)] disabled:pointer-events-none',
   ].join(' '),
   {
     variants: {
@@ -28,10 +31,14 @@ export const buttonVariants = cva(
         blue: 'k-surface [--surface-face:var(--blue)] [--surface-edge:var(--blue-dark)]',
         orange: 'k-surface [--surface-face:var(--orange)] [--surface-edge:var(--orange-dark)]',
         gray: 'k-surface [--surface-face:var(--btn-plain-bg)] [--surface-edge:var(--btn-plain-deep)] [--surface-ink:var(--ink)]',
+        // 卡片面图标钮（静音/主题切换）：沿用软胶立体投影语言，但不叠高光渐变
+        card: 'bg-card text-ink-soft shadow-card',
       },
       size: {
         md: 'text-btn px-[clamp(20px,3vw,32px)] py-[clamp(10px,1.8vh,14px)]',
         lg: 'text-title px-[clamp(28px,4vw,48px)] py-[clamp(14px,2.4vh,20px)]',
+        // 正方形图标钮：热区取 --tap-min，圆角胶囊，字号随视口流体缩放
+        icon: 'w-[var(--tap-min)] h-[var(--tap-min)] rounded-capsule p-0 text-[clamp(18px,min(3.4vh,2.8vw),26px)]',
       },
       block: {
         true: 'w-full',
@@ -57,8 +64,8 @@ export const buttonVariants = cva(
  * "Failed to resolve index type into finite keys"，导致 SFC 无法编译。
  */
 export interface ButtonVariantsProps {
-  variant?: "green" | "blue" | "orange" | "gray";
-  size?: "md" | "lg";
+  variant?: "green" | "blue" | "orange" | "gray" | "card";
+  size?: "md" | "lg" | "icon";
   block?: boolean;
   audience?: "kid" | "parent";
 }

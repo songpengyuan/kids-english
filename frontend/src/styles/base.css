@@ -365,79 +365,11 @@ html.no-bottom-nav #app {
   color: var(--on-tone);
 }
 
-/* ---------- 通用按钮 ---------- */
-/* inline-flex 而不是默认的 inline-block：按钮里要能放图标 + 文字并自动居中、留间距 */
-.k-btn {
-  /* 软胶玩具机 L2：高光顶面 + 实心底座厚度 */
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
-  font-size: var(--fs-btn);
-  font-weight: var(--fw-mid);
-  padding: clamp(10px, 1.8vh, 14px) clamp(20px, 3vw, 32px);
-  border-radius: var(--radius-s);
-  box-shadow:
-    0 var(--press) 0 var(--brand-dark),
-    var(--sk-shadow);
-  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
-  min-height: var(--tap-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-}
-.k-btn:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-/* 变体。名称用 `k-btn-<variant>` 与 BaseButton 的 ButtonVariant 一一对应。
- * 注意：`green` 变体**没有单独规则**——它是本应用的默认品牌色。
- * 历史上品牌主色走过一段"绿色 → 水蓝"的迁移，`--green` 至今是 `--brand` 的别名，
- * 所以 `.k-btn-green` 落到上面的 .k-btn 默认值就是对的，不需要再写一遍。
- * （以前这里的变体写作 `.k-btn.blue` 这种复合选择器，而组件实际渲染的是
- *  `.k-btn-blue`，两边对不上——BaseButton 因此又自带了一份 scoped 的 .k-btn 全套。
- *  现在统一成一种命名，BaseButton 不再自带样式。） */
-.k-btn-blue {
-  background: var(--sk-gloss), var(--blue);
-  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
-}
-.k-btn-blue:active {
-  box-shadow: 0 1px 0 var(--blue-dark);
-}
-.k-btn-orange {
-  background: var(--sk-gloss), var(--orange);
-  box-shadow: 0 var(--press) 0 var(--orange-dark), var(--sk-shadow);
-}
-.k-btn-orange:active {
-  box-shadow: 0 1px 0 var(--orange-dark);
-}
-.k-btn-gray {
-  background: var(--sk-gloss), var(--btn-plain-bg);
-  color: var(--ink);
-  box-shadow: 0 var(--press) 0 var(--btn-plain-deep), var(--sk-shadow);
-}
-.k-btn-gray:active {
-  box-shadow: 0 1px 0 var(--btn-plain-deep);
-}
-/* 尺寸 / 布局变体 */
-.k-btn-block {
-  width: 100%;
-}
-.k-btn-lg {
-  padding: clamp(14px, 2.4vh, 20px) clamp(28px, 4vw, 48px);
-  font-size: var(--fs-title);
-}
-/* 未达成条件时的禁用态：明显变灰且不再有下压反馈，避免孩子误以为没点中 */
-.k-btn:disabled {
-  background: var(--btn-off-bg);
-  color: var(--btn-off-ink);
-  box-shadow: 0 var(--press) 0 var(--btn-off-deep);
-  cursor: default;
-}
-.k-btn:disabled:active {
-  transform: none;
-  box-shadow: 0 var(--press) 0 var(--btn-off-deep);
-}
-
+/* ---------- 通用按钮 ----------
+ * 视觉已迁移到 shadcn Button 原语（components/ui/shadcn/button-variants.ts + .k-surface）。
+ * 这里不再保留第二份 .k-btn 样式：unlayered 的旧规则会盖住 Tailwind 工具类。
+ * 组件仍输出 .k-btn* 作为兼容标记类（测试选择器 / 布局微调），但无样式。
+ */
 /* 按钮行：小屏自动换行，避免挤压 */
 .btn-row {
   display: flex;
@@ -510,16 +442,6 @@ html.no-bottom-nav #app {
   border: 1px solid var(--line);
 }
 
-/* ---------- 区块小标题 ----------
- * 卡片组之上那行小字（"我的收藏"、"今日目标"……），统一色阶与缩进。 */
-.section-title {
-  margin: 0;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-strong);
-  color: var(--ink-soft);
-  padding-left: var(--gap-xs);
-}
-
 /* ---------- 卡片内标题 ----------
  * 卡片**内部**那一行的标题（家长报告里的"今日概览""掌握度趋势"……）。
  * 与 .section-title 的分工：
@@ -531,115 +453,6 @@ html.no-bottom-nav #app {
   font-size: var(--fs-body);
   font-weight: var(--fw-strong);
   color: var(--ink);
-}
-
-/* ---------- 入口行：图标 + 主文案 + 副文案 + 箭头 ----------
- * 全站出现过 6 次以上的重复实现（闯关/复习/家长中心/日历……），
- * 以前每处圆角、padding、箭头颜色都不一样。统一后只写一次。
- * 用法：
- *   <button class="entry-row">
- *     <span class="icon-tile tone-purple"><Gamepad /></span>
- *     <span class="entry-row__body">
- *       <span class="entry-row__title">闯关挑战</span>
- *       <span class="entry-row__desc">打完单词，赢英雄卡</span>
- *     </span>
- *     <ChevronRight class="k-ico entry-row__arrow" />
- *   </button>
- */
-.entry-row {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-s);
-  width: 100%;
-  min-height: var(--tap-min);
-  padding: var(--gap-s) var(--gap-m);
-  background: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-hard);
-  text-align: left;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.entry-row:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(0.98);
-}
-/* 主行动变体：品牌蓝实底，一页只允许出现一个 */
-.entry-row--primary {
-  background: var(--brand);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark);
-}
-.entry-row--primary:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(0.98);
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-.entry-row__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.entry-row__title {
-  font-size: var(--fs-body);
-  font-weight: var(--fw-strong);
-  color: inherit;
-}
-.entry-row__desc {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
-  color: var(--ink-faint);
-}
-.entry-row--primary .entry-row__desc {
-  color: var(--on-tone);
-  opacity: 0.85;
-}
-/* 主行动是实底蓝，里面的图标砖改成半透明白块，避免"色块叠色块" */
-.entry-row--primary .icon-tile {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: none;
-  color: var(--on-tone);
-}
-/* 右侧补充说明（如"3 个词"） */
-.entry-row__extra {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
-  color: var(--ink-soft);
-  flex: none;
-}
-.entry-row__arrow {
-  color: var(--ink-faint);
-  flex: none;
-  font-size: var(--fs-body);
-}
-.entry-row--primary .entry-row__arrow {
-  color: var(--on-tone);
-  opacity: 0.85;
-}
-
-/* ---------- 图标砖（替代 emoji） ----------
- * emoji 在 iOS / Android / 桌面渲染差异极大（🎴 在部分机型是红色扑克牌），
- * 且无法随主题变色。统一改为"圆角色块 + lucide 图标"，配色直接复用 .tone-*。
- * 用法：<span class="icon-tile tone-gold"><Star class="k-ico" /></span>
- * 尺寸用 em：跟着父级 font-size 缩放，与流体字号体系一致。
- */
-.icon-tile {
-  width: 2.2em;
-  height: 2.2em;
-  border-radius: var(--radius-s);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-/* 图标相对色块收一档，四周留白才均匀 */
-.icon-tile > .k-ico {
-  width: 0.5em;
-  height: 0.5em;
-}
-/* 小尺寸变体（指标块内、紧凑行内） */
-.icon-tile--sm {
-  width: 1.8em;
-  height: 1.8em;
 }
 
 /* ---------- 正圆控件 ----------
@@ -667,38 +480,6 @@ html.no-bottom-nav #app {
   height: 1.8em;
 }
 
-/* ---------- 指标块：大数字 + 小分母 + 标签 ----------
- * 「3/81」这类分数以前是等宽平铺，孩子分不清哪个是成果、哪个是总量。
- * 改成两级排版：分子大且深、分母小且浅。
- * 用法：
- *   <div class="metric">
- *     <span class="metric__num">3<small>/81</small></span>
- *     <span class="metric__label">英雄</span>
- *   </div>
- */
-.metric {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gap-xs);
-}
-.metric__num {
-  font-size: var(--fs-title);
-  font-weight: var(--fw-strong);
-  color: var(--ink);
-  line-height: 1.1;
-}
-.metric__num small {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
-  color: var(--ink-faint);
-}
-.metric__label {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-mid);
-  color: var(--ink-faint);
-}
-
 /* ---------- 表单输入 ----------
  * 家长中心的字段、口令页的输入框各自写了一份（一个 15px、一个 padding 10px 12px、
  * 一个 2px 实线边框），这里统一。跟随主题，暗黑模式下不会闪白。 */
@@ -720,26 +501,6 @@ html.no-bottom-nav #app {
 .field:focus {
   border-color: var(--brand);
   outline: none;
-}
-
-/* ---------- 空状态 ----------
- * 以前每个"还没有数据"的页面各自写一个居中块，字号行高都不一样。 */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-s);
-  text-align: center;
-}
-.empty__title {
-  font-size: var(--fs-title);
-  font-weight: var(--fw-strong);
-  color: var(--ink-soft);
-}
-.empty__desc {
-  font-size: var(--fs-small);
-  color: var(--ink-faint);
 }
 
 /* ---------- 动画 ---------- */
@@ -791,23 +552,6 @@ html.no-bottom-nav #app {
  * 不会出现"点了还悬着"的悬浮态。hover 上浮、:active 下压互不冲突。
  */
 @media (hover: hover) and (pointer: fine) {
-  .k-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 calc(var(--press) + 2px) 0 var(--brand-dark);
-  }
-  .k-btn-blue:hover {
-    box-shadow: 0 calc(var(--press) + 2px) 0 var(--blue-dark);
-  }
-  .k-btn-orange:hover {
-    box-shadow: 0 calc(var(--press) + 2px) 0 var(--orange-dark);
-  }
-  .k-btn-gray:hover {
-    box-shadow: 0 calc(var(--press) + 2px) 0 var(--btn-plain-deep);
-  }
-  .k-btn:disabled:hover {
-    transform: none;
-    box-shadow: 0 var(--press) 0 var(--btn-off-deep);
-  }
   .tone-blue:hover,
   .tone-green:hover,
   .tone-orange:hover,

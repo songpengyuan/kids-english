@@ -13,6 +13,7 @@
 import { computed } from "vue";
 import { MoreHorizontal, Share, Smartphone } from "@lucide/vue";
 import AppDialog from "./AppDialog.vue";
+import BaseButton from "./BaseButton.vue";
 import type { InstallPlatform } from "../../composables/useAddToHome";
 
 const props = defineProps<{ platform: InstallPlatform }>();
@@ -80,7 +81,7 @@ const needBrowserHint = computed(
           需要在 Safari 或 Chrome 里打开才行，微信里点不开这个选项。
         </p>
 
-        <button type="button" class="k-btn addhome__ok" @click="close">知道了</button>
+        <BaseButton class="addhome__ok" block @click="close">知道了</BaseButton>
       </div>
     </template>
   </AppDialog>
@@ -153,6 +154,5 @@ const needBrowserHint = computed(
 }
 .addhome__ok {
   margin-top: var(--gap-xs);
-  width: 100%;
 }
 </style>

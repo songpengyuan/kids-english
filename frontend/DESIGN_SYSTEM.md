@@ -8,7 +8,7 @@
 | 层 | 位置 | 职责 | 允许写什么 |
 |----|------|------|-----------|
 | ① Token | `src/styles/tokens.css` | 唯一的值来源 | 颜色 / 间距 / 圆角 / 字号 / 字重 / 阴影 / 时长 / 缓动 / 层级 |
-| ② 工具类 | `src/styles/base.css` | 跨 3 处以上重复出现的样式 | `.tone-*` `.card` `.entry-row` `.icon-tile` `.badge` `.progress` `.k-btn` `.field` `.empty` `.round` … |
+| ② 工具类 | `src/styles/base.css` | 跨页共用的结构/色调类 | `.tone-*` `.card` `.badge` `.progress` `.field` `.round` …；（`.k-btn*`/`.entry-row*`/`.empty*` 等已迁入组件 Tailwind，仅保留兼容标记类） |
 | ③ 基础组件 | `src/components/ui/` | 可复用积木 | `PageShell` `EmptyState` `EntryRow` `IconTile` `EmojiTile` `MetricTile` `SectionTitle` `SegmentedTabs` `SpeakWave` `BaseButton` `BaseDrawer` `AppDialog` |
 | ④ 领域组件 | `src/components/{activities,lesson,game,rewards,treasure,report}/` | 玩法/业务块 | 可以有自己的布局，但颜色/尺寸仍走 ①② |
 | ⑤ 页面 | `src/views/` | 编排：取数、串流程、摆积木 | 只允许写"这一个页面独有"的布局，不写色值/字号 |
@@ -245,7 +245,7 @@
 | `SegmentedTabs` | 分段控件（正式课/加餐、歌曲/视频） |
 | `SpeakWave` | 「正在朗读 / 正在播放」声波，`size: sm/md/lg`，`tone` 默认跟随 `currentColor` |
 | `SpeakText` | 跟读文字展示 |
-| `BaseButton` | 主按钮（`variant: green/blue/orange/gray`、`block`、`size: lg`）。**只做类名映射，样式全在 base.css** |
+| `BaseButton` | 主按钮（`variant: green/blue/orange/gray`、`block`、`size: lg`）。内部委托 `ui/shadcn/Button.vue`（cva + `.k-surface`）；保留 `.k-btn*` 纯标记类 |
 | `BaseDrawer` | 底部抽屉（`dark` 属性切深色） |
 | `AppDialog` | 居中弹窗 |
 
