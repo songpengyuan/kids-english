@@ -50,16 +50,23 @@ describe("lessonGameKeys：白名单清洗", () => {
 describe("activityKeys：游戏关的插入位置", () => {
   it("l16：四关都在，且排在 spinner 之后、puzzle 之前", () => {
     const keys = activityKeys(L16);
+    // l16 自 2026-12-16 起是双词群课（动物 / 动作）：learn/quiz/memory/speak/talk
+    // 按群展开成两个入口，其余关卡保持单条。
     expect(keys).toEqual([
       "song",
       "pop",
-      "learn",
-      "quiz",
-      "memory",
+      "learn:animals",
+      "learn:actions",
+      "quiz:animals",
+      "quiz:actions",
+      "memory:animals",
+      "memory:actions",
       "match",
-      "speak",
+      "speak:animals",
+      "speak:actions",
       "order",
-      "talk",
+      "talk:animals",
+      "talk:actions",
       "spinner",
       "cannon",
       "whack",
@@ -78,7 +85,7 @@ describe("activityKeys：游戏关的插入位置", () => {
   it("游戏关不插到学单词前面（奖励关不抢开局注意力）", () => {
     const keys = activityKeys(L16);
     for (const g of LESSON_GAMES) {
-      expect(keys.indexOf(g)).toBeGreaterThan(keys.indexOf("speak"));
+      expect(keys.indexOf(g)).toBeGreaterThan(keys.indexOf("speak:animals"));
     }
   });
 });
@@ -92,7 +99,7 @@ describe("奖励关口径：不计入通关", () => {
   it("coreActivityKeys 不数游戏关", () => {
     const core = coreActivityKeys(L16);
     for (const g of LESSON_GAMES) expect(core).not.toContain(g);
-    expect(core).toContain("learn");
+    expect(core).toContain("learn:animals");
     expect(core).toContain("spinner");
   });
 });

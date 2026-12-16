@@ -34,8 +34,8 @@ describe("buildLessonTrail · 本课关卡逐个铺开", () => {
     const rec = { completed: ["song", "pop"], song: 1, pop: 3 };
     const t = buildLessonTrail(l16, rec);
     expect(t.done.map((n) => n.lv.actKey)).toEqual(["song", "pop"]);
-    expect(t.current?.lv.actKey).toBe("learn");
-    expect(t.next?.lv.actKey).toBe("quiz");
+    expect(t.current?.lv.actKey).toBe("learn:animals");
+    expect(t.next?.lv.actKey).toBe("learn:actions");
     expect(t.visible.map((n) => n.state)).toEqual(["done", "done", "current", "next"]);
     expect(t.hiddenCount).toBe(t.nodes.length - 4 - 1);
   });
@@ -48,7 +48,7 @@ describe("buildLessonTrail · 本课关卡逐个铺开", () => {
     expect(t.visible.map((n) => n.lv.actKey)).toEqual(["song", "pop", "cannon", "whack"]);
     expect(t.visible.map((n) => n.state)).toEqual(["current", "next", "done", "done"]);
     // 中间的 learn/quiz… 仍然藏着
-    expect(t.visible.some((n) => n.lv.actKey === "learn")).toBe(false);
+    expect(t.visible.some((n) => n.lv.actKey === "learn:animals")).toBe(false);
   });
 
   it("核心全部完成：宝箱已可开，剩下的加餐关作为 current 继续铺", () => {

@@ -2224,7 +2224,8 @@
         "zh": "企鹅",
         "emoji": "🐧",
         "image": "/lessons/l16/words/penguin.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/penguin.mp3"
+        "audio": "/lessons/l16/audio/penguin.mp3",
+        "group": "animals"
       },
       {
         "id": "giraffe",
@@ -2232,7 +2233,8 @@
         "zh": "长颈鹿",
         "emoji": "🦒",
         "image": "/lessons/l16/words/giraffe.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/giraffe.mp3"
+        "audio": "/lessons/l16/audio/giraffe.mp3",
+        "group": "animals"
       },
       {
         "id": "buffalo",
@@ -2240,7 +2242,8 @@
         "zh": "野牛",
         "emoji": "🦬",
         "image": "/lessons/l16/words/buffalo.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/buffalo.mp3"
+        "audio": "/lessons/l16/audio/buffalo.mp3",
+        "group": "animals"
       },
       {
         "id": "monkey",
@@ -2248,7 +2251,8 @@
         "zh": "猴子",
         "emoji": "🐒",
         "image": "/lessons/l16/words/monkey.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/monkey.mp3"
+        "audio": "/lessons/l16/audio/monkey.mp3",
+        "group": "animals"
       },
       {
         "id": "seal",
@@ -2256,7 +2260,8 @@
         "zh": "海豹",
         "emoji": "🦭",
         "image": "/lessons/l16/words/seal.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/seal.mp3"
+        "audio": "/lessons/l16/audio/seal.mp3",
+        "group": "animals"
       },
       {
         "id": "gorilla",
@@ -2264,7 +2269,8 @@
         "zh": "大猩猩",
         "emoji": "🦍",
         "image": "/lessons/l16/words/gorilla.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/gorilla.mp3"
+        "audio": "/lessons/l16/audio/gorilla.mp3",
+        "group": "animals"
       },
       {
         "id": "cat",
@@ -2272,7 +2278,8 @@
         "zh": "猫",
         "emoji": "🐱",
         "image": "/lessons/l16/words/cat.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/cat.mp3"
+        "audio": "/lessons/l16/audio/cat.mp3",
+        "group": "animals"
       },
       {
         "id": "crocodile",
@@ -2280,7 +2287,8 @@
         "zh": "鳄鱼",
         "emoji": "🐊",
         "image": "/lessons/l16/words/crocodile.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/crocodile.mp3"
+        "audio": "/lessons/l16/audio/crocodile.mp3",
+        "group": "animals"
       },
       {
         "id": "camel",
@@ -2288,7 +2296,8 @@
         "zh": "骆驼",
         "emoji": "🐫",
         "image": "/lessons/l16/words/camel.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/camel.mp3"
+        "audio": "/lessons/l16/audio/camel.mp3",
+        "group": "animals"
       },
       {
         "id": "donkey",
@@ -2296,7 +2305,8 @@
         "zh": "驴子",
         "emoji": "🫏",
         "image": "/lessons/l16/words/donkey.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/donkey.mp3"
+        "audio": "/lessons/l16/audio/donkey.mp3",
+        "group": "animals"
       },
       {
         "id": "elephant",
@@ -2304,7 +2314,8 @@
         "zh": "大象",
         "emoji": "🐘",
         "image": "/lessons/l16/words/elephant.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/elephant.mp3"
+        "audio": "/lessons/l16/audio/elephant.mp3",
+        "group": "animals"
       },
       {
         "id": "parrot",
@@ -2312,7 +2323,116 @@
         "zh": "鹦鹉",
         "emoji": "🦜",
         "image": "/lessons/l16/words/parrot.webp?v=20261123a",
-        "audio": "/lessons/l16/audio/parrot.mp3"
+        "audio": "/lessons/l16/audio/parrot.mp3",
+        "group": "animals"
+      },
+      {
+        "id": "turnhead",
+        "en": "turn my head",
+        "zh": "转动头部",
+        "emoji": "🔄",
+        "image": "/lessons/l16/words/turnhead.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/turnhead.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "bendneck",
+        "en": "bend my neck",
+        "zh": "弯曲脖子",
+        "emoji": "🙇",
+        "image": "/lessons/l16/words/bendneck.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/bendneck.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "raiseshoulders",
+        "en": "raise my shoulders",
+        "zh": "耸起肩膀",
+        "emoji": "🤷",
+        "image": "/lessons/l16/words/raiseshoulders.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/raiseshoulders.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "wavearms",
+        "en": "wave my arms",
+        "zh": "挥动手臂",
+        "emoji": "👋",
+        "image": "/lessons/l16/words/wavearms.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/wavearms.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "claphands",
+        "en": "clap my hands",
+        "zh": "拍拍手掌",
+        "emoji": "👏",
+        "image": "/lessons/l16/words/claphands.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/claphands.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "thumpchest",
+        "en": "thump my chest",
+        "zh": "捶打胸部",
+        "emoji": "✊",
+        "image": "/lessons/l16/words/thumpchest.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/thumpchest.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "archback",
+        "en": "arch my back",
+        "zh": "拱起背部",
+        "emoji": "🤸",
+        "image": "/lessons/l16/words/archback.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/archback.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "wrigglehips",
+        "en": "wriggle my hips",
+        "zh": "扭动臀部",
+        "emoji": "🕺",
+        "image": "/lessons/l16/words/wrigglehips.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/wrigglehips.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "bendknees",
+        "en": "bend my knees",
+        "zh": "弯曲膝盖",
+        "emoji": "🧎",
+        "image": "/lessons/l16/words/bendknees.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/bendknees.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "kicklegs",
+        "en": "kick my legs",
+        "zh": "踢动双腿",
+        "emoji": "🦵",
+        "image": "/lessons/l16/words/kicklegs.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/kicklegs.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "stompfoot",
+        "en": "stomp my foot",
+        "zh": "跺脚",
+        "emoji": "👣",
+        "image": "/lessons/l16/words/stompfoot.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/stompfoot.mp3",
+        "group": "actions"
+      },
+      {
+        "id": "wiggletoe",
+        "en": "wiggle my toe",
+        "zh": "晃动脚趾",
+        "emoji": "🦶",
+        "image": "/lessons/l16/words/wiggletoe.webp?v=20261123a",
+        "audio": "/lessons/l16/audio/wiggletoe.mp3",
+        "group": "actions"
       }
     ],
     "phrases": [
@@ -2435,6 +2555,18 @@
         "en": "Yes! I can do it!",
         "zh": "可以！我能做到！",
         "audio": "/lessons/l16/audio/ph-24.mp3"
+      }
+    ],
+    "wordGroups": [
+      {
+        "key": "animals",
+        "name": "Animals",
+        "nameZh": "动物"
+      },
+      {
+        "key": "actions",
+        "name": "Actions",
+        "nameZh": "动作"
       }
     ]
   }

@@ -1914,90 +1914,210 @@
       ]
     },
     "intro": "《From Head to Toe》是艾瑞·卡尔（Eric Carle）的经典拼贴绘本：一页一种动物，动物先亮出自己的招牌动作——企鹅转头、长颈鹿弯脖、野牛耸肩、猴子挥手、海豹拍手、大猩猩捶胸、猫咪拱背、鳄鱼扭屁股、骆驼弯膝、驴踢腿、大象跺脚——再问一句「Can you do it?」，孩子跟着做，回答「I can do it!」。最后一页轮到「我」，动动脚趾收尾。整本书只有两个句式，孩子听几遍就能一边念一边动。\n\n重点单词：penguin 企鹅｜giraffe 长颈鹿｜buffalo 野牛｜monkey 猴子｜seal 海豹｜gorilla 大猩猩｜cat 猫｜crocodile 鳄鱼｜camel 骆驼｜donkey 驴子｜elephant 大象｜parrot 鹦鹉\n\n动作词组：turn my head 转头｜bend my neck 弯脖子｜raise my shoulders 耸肩膀｜wave my arms 挥手臂｜clap my hands 拍手｜thump my chest 捶胸｜arch my back 拱背｜wriggle my hips 扭屁股｜bend my knees 弯膝盖｜kick my legs 踢腿｜stomp my foot 跺脚｜wiggle my toe 动脚趾\n\n核心句型：I am a ... and I .... Can you do it? / I can do it!\n\n小提示：每念完一句就和孩子一起做动作，做到了再一起喊 I can do it!",
+    "wordGroups": [
+      {
+        "key": "animals",
+        "name": "Animals",
+        "nameZh": "动物"
+      },
+      {
+        "key": "actions",
+        "name": "Actions",
+        "nameZh": "动作"
+      }
+    ],
     "words": [
       {
         "id": "penguin",
         "en": "penguin",
         "zh": "企鹅",
         "emoji": "🐧",
-        "image": "/lessons/l16/words/penguin.webp"
+        "image": "/lessons/l16/words/penguin.webp",
+        "group": "animals"
       },
       {
         "id": "giraffe",
         "en": "giraffe",
         "zh": "长颈鹿",
         "emoji": "🦒",
-        "image": "/lessons/l16/words/giraffe.webp"
+        "image": "/lessons/l16/words/giraffe.webp",
+        "group": "animals"
       },
       {
         "id": "buffalo",
         "en": "buffalo",
         "zh": "野牛",
         "emoji": "🦬",
-        "image": "/lessons/l16/words/buffalo.webp"
+        "image": "/lessons/l16/words/buffalo.webp",
+        "group": "animals"
       },
       {
         "id": "monkey",
         "en": "monkey",
         "zh": "猴子",
         "emoji": "🐒",
-        "image": "/lessons/l16/words/monkey.webp"
+        "image": "/lessons/l16/words/monkey.webp",
+        "group": "animals"
       },
       {
         "id": "seal",
         "en": "seal",
         "zh": "海豹",
         "emoji": "🦭",
-        "image": "/lessons/l16/words/seal.webp"
+        "image": "/lessons/l16/words/seal.webp",
+        "group": "animals"
       },
       {
         "id": "gorilla",
         "en": "gorilla",
         "zh": "大猩猩",
         "emoji": "🦍",
-        "image": "/lessons/l16/words/gorilla.webp"
+        "image": "/lessons/l16/words/gorilla.webp",
+        "group": "animals"
       },
       {
         "id": "cat",
         "en": "cat",
         "zh": "猫",
         "emoji": "🐱",
-        "image": "/lessons/l16/words/cat.webp"
+        "image": "/lessons/l16/words/cat.webp",
+        "group": "animals"
       },
       {
         "id": "crocodile",
         "en": "crocodile",
         "zh": "鳄鱼",
         "emoji": "🐊",
-        "image": "/lessons/l16/words/crocodile.webp"
+        "image": "/lessons/l16/words/crocodile.webp",
+        "group": "animals"
       },
       {
         "id": "camel",
         "en": "camel",
         "zh": "骆驼",
         "emoji": "🐫",
-        "image": "/lessons/l16/words/camel.webp"
+        "image": "/lessons/l16/words/camel.webp",
+        "group": "animals"
       },
       {
         "id": "donkey",
         "en": "donkey",
         "zh": "驴子",
         "emoji": "🫏",
-        "image": "/lessons/l16/words/donkey.webp"
+        "image": "/lessons/l16/words/donkey.webp",
+        "group": "animals"
       },
       {
         "id": "elephant",
         "en": "elephant",
         "zh": "大象",
         "emoji": "🐘",
-        "image": "/lessons/l16/words/elephant.webp"
+        "image": "/lessons/l16/words/elephant.webp",
+        "group": "animals"
       },
       {
         "id": "parrot",
         "en": "parrot",
         "zh": "鹦鹉",
         "emoji": "🦜",
-        "image": "/lessons/l16/words/parrot.webp"
+        "image": "/lessons/l16/words/parrot.webp",
+        "group": "animals"
+      },
+      {
+        "id": "turnhead",
+        "en": "turn my head",
+        "zh": "转动头部",
+        "emoji": "🔄",
+        "image": "/lessons/l16/words/turnhead.webp",
+        "group": "actions"
+      },
+      {
+        "id": "bendneck",
+        "en": "bend my neck",
+        "zh": "弯曲脖子",
+        "emoji": "🙇",
+        "image": "/lessons/l16/words/bendneck.webp",
+        "group": "actions"
+      },
+      {
+        "id": "raiseshoulders",
+        "en": "raise my shoulders",
+        "zh": "耸起肩膀",
+        "emoji": "🤷",
+        "image": "/lessons/l16/words/raiseshoulders.webp",
+        "group": "actions"
+      },
+      {
+        "id": "wavearms",
+        "en": "wave my arms",
+        "zh": "挥动手臂",
+        "emoji": "👋",
+        "image": "/lessons/l16/words/wavearms.webp",
+        "group": "actions"
+      },
+      {
+        "id": "claphands",
+        "en": "clap my hands",
+        "zh": "拍拍手掌",
+        "emoji": "👏",
+        "image": "/lessons/l16/words/claphands.webp",
+        "group": "actions"
+      },
+      {
+        "id": "thumpchest",
+        "en": "thump my chest",
+        "zh": "捶打胸部",
+        "emoji": "✊",
+        "image": "/lessons/l16/words/thumpchest.webp",
+        "group": "actions"
+      },
+      {
+        "id": "archback",
+        "en": "arch my back",
+        "zh": "拱起背部",
+        "emoji": "🤸",
+        "image": "/lessons/l16/words/archback.webp",
+        "group": "actions"
+      },
+      {
+        "id": "wrigglehips",
+        "en": "wriggle my hips",
+        "zh": "扭动臀部",
+        "emoji": "🕺",
+        "image": "/lessons/l16/words/wrigglehips.webp",
+        "group": "actions"
+      },
+      {
+        "id": "bendknees",
+        "en": "bend my knees",
+        "zh": "弯曲膝盖",
+        "emoji": "🧎",
+        "image": "/lessons/l16/words/bendknees.webp",
+        "group": "actions"
+      },
+      {
+        "id": "kicklegs",
+        "en": "kick my legs",
+        "zh": "踢动双腿",
+        "emoji": "🦵",
+        "image": "/lessons/l16/words/kicklegs.webp",
+        "group": "actions"
+      },
+      {
+        "id": "stompfoot",
+        "en": "stomp my foot",
+        "zh": "跺脚",
+        "emoji": "👣",
+        "image": "/lessons/l16/words/stompfoot.webp",
+        "group": "actions"
+      },
+      {
+        "id": "wiggletoe",
+        "en": "wiggle my toe",
+        "zh": "晃动脚趾",
+        "emoji": "🦶",
+        "image": "/lessons/l16/words/wiggletoe.webp",
+        "group": "actions"
       }
     ],
     "phrases": [
