@@ -143,4 +143,35 @@ describe("ReviewView 到期复习：切题后的朗读必须是当前题的词",
     expect(speakMock.mock.calls.length).toBe(5); // 第 4 次=答对重念 wipers，第 5 次=切到 wheels
     expect(speakMock.mock.calls[4][0]).toBe("wheels");
   });
+
+  it("有 listen 维度记忆状态时按自适应顺序出题（最紧迫的先出，不洗牌）", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useProgressStore();
+    // door 更早答错过（更紧迫）；wheels 次之。两条都同时写旧 SRS 与 listen 维度状态，
+    // 模拟真实事件链落库后的数据形态。
+    vi.setSystemTime(new Date("2026-11-04T10:00:00+08:00"));
+    store.recordWord("l12", "door", { wrong: 1 });
+    store.recordDimension("l12", "door", "listen", 1);
+    vi.setSystemTime(new Date("2026-11-06T10:00:00+08:00"));
+    store.recordWord("l12", "wheels", { wrong: 1 });
+    store.recordDimension("l12", "wheels", "listen", 1);
+    vi.setSystemTime(new Date("2026-11-08T10:00:00+08:00"));
+
+    zeroRng(); // 若走洗牌，[door,wheels] 会变成 [wheels,door] —— 断言能区分两种路径
+    const router = createRouter({ history: createMemoryHistory(), routes: appRoutes });
+    await router.push("/course/review");
+    await router.isReady();
+    const w = mount(ReviewView, { global: { plugins: [pinia, router] } });
+    await flushPromises();
+
+    // 自适应排序：最紧迫的 door 排第一（洗牌则会先读 wheels）
+    expect(speakMock.mock.calls[0][0]).toBe("door");
+    await optionByLabel(w, "door")!.trigger("click");
+    await flushPromises();
+    expect(correctMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1200);
+    await flushPromises();
+    expect(speakMock.mock.calls[2][0]).toBe("wheels");
+  });
 });

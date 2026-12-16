@@ -31,6 +31,11 @@ export interface QuizSessionHooks<T> {
   distractors?: () => T[];
   /** 词的唯一键（默认 id；复习页用 "lessonId:id"，跨课同 id 不串） */
   keyOf?: (word: T) => string;
+  /**
+   * 保持传入词序（自适应队列：按记忆紧迫度排好的顺序出题）。
+   * 默认 false = 洗牌；传函数时在每次重建题目时求值（页面切换自适应/默认模式用）。
+   */
+  preserveOrder?: boolean | (() => boolean);
 }
 
 export function useQuizSession<T extends QuizWord>(
@@ -40,9 +45,14 @@ export function useQuizSession<T extends QuizWord>(
   const wrongFlashMs = hooks.wrongFlashMs ?? 600;
   const keyOf = hooks.keyOf ?? ((w: T) => w.id);
 
+  const preserveOrder = (): boolean =>
+    typeof hooks.preserveOrder === "function" ? hooks.preserveOrder() : !!hooks.preserveOrder;
+
   /** 主线题目：每个词一题 */
   const mainQuestions = computed(() =>
-    buildQuizQuestions(words(), Math.random, hooks.distractors?.() ?? words(), keyOf)
+    buildQuizQuestions(words(), Math.random, hooks.distractors?.() ?? words(), keyOf, {
+      preserveOrder: preserveOrder(),
+    })
   );
   /** 错题加赛题目：主线结束后由错过的词生成 */
   const catchQuestions = shallowRef<QuizQuestion<T>[]>([]);
@@ -131,7 +141,8 @@ export function useQuizSession<T extends QuizWord>(
       missedWords,
       Math.random,
       hooks.distractors?.() ?? words(),
-      keyOf
+      keyOf,
+      { preserveOrder: preserveOrder() }
     );
     inCatchUp.value = true;
     idx.value = 0;

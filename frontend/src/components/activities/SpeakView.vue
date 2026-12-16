@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxWrong } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useSpeechSession } from "../../composables/useSpeechSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
@@ -15,7 +15,6 @@ import StageHead from "./StageHead.vue";
 const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const mascot = useMascot();
 const feedback = useGameFeedback();
 
@@ -26,21 +25,37 @@ const feedback = useGameFeedback();
 const session = useSpeechSession(
   computed(() => props.words),
   {
-    onCorrect: (w) => {
+    onCorrect: (w, firstTry) => {
       const combo = feedback.correct("读得真棒！", "Well done!");
       sfxCorrect(combo);
       // 撒花只在关卡完成时（useLessonFlow）触发，单个词读对只用音效+触感反馈
       speak(w.en, { lessonId: w.lessonId, wordId: w.id }).then(() => mascot.cheerEn());
-      progress.recordWord(w.lessonId, w.id, { correct: 1 }); // SRS 进一级
+      // 掌握度由 domain 投影器落库（说话维度按 FSRS-lite 排期）
+      emitItemAnswered({
+        lessonId: w.lessonId,
+        wordId: w.id,
+        correct: true,
+        firstTry,
+        activity: "speak",
+        source: "lesson",
+      });
     },
     onWrong: (w) => {
       feedback.wrong();
       sfxWrong();
       mascot.oopsVoice(); // 乐鸟打气（只鼓励不否定）
-      progress.recordWord(w.lessonId, w.id, { wrong: 1 }); // 打回 stage 0 → 复习队列
+      emitItemAnswered({
+        lessonId: w.lessonId,
+        wordId: w.id,
+        correct: false,
+        firstTry: false,
+        activity: "speak",
+        source: "lesson",
+      });
     },
     // 完成一次真实张口尝试即计"今日开口"（鼓励向，retry/录音也计；不影响星级）
-    onSpeakAttempt: () => progress.addSpeakAttempt(),
+    onSpeakAttempt: (w) =>
+      emitSpeakAttempted({ activity: "speak", lessonId: w.lessonId, wordId: w.id }),
   },
   // 跟我读：ASR 自动打分模式也并行录一份本机回放（仅内存、不上传不入库）；
   // TalkView 不传此开关，保持其原有行为

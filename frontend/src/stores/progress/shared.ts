@@ -17,6 +17,7 @@
  */
 import { seedFromCounts } from "../../utils/reviewSchedule";
 import type { SrsState } from "../../utils/reviewSchedule";
+import type { MemoryState, SkillDimension } from "../../domain/learning";
 import { lessons, migrateLegacyActivityKeys } from "../../data/lessons";
 
 /** 单个单词的掌握度记录 */
@@ -33,6 +34,11 @@ export interface WordStat {
   stage?: number;
   /** 间隔重复：下次到期时间戳（已掌握为 0） */
   dueAt?: number;
+  /**
+   * 维度化掌握度（阶段 2 学习引擎，FSRS-lite）：listen 听音辨义 / read 图文认读 / speak 开口跟读，
+   * 每个维度独立记忆状态（稳定性/难度/到期时间）。缺省 = 尚未产生维度数据（退回旧的 stage/dueAt）。
+   */
+  dims?: Partial<Record<SkillDimension, MemoryState>>;
 }
 
 /** 单课进度：各玩法星数 + 玩过的玩法列表 + 单词掌握度 */

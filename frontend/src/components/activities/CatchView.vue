@@ -14,7 +14,7 @@ import { Apple, ShoppingBasket, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
@@ -25,7 +25,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /** 四条道：左右位置 / 一圈用时 / 起始错位（负数延迟 = 一进场就已在下落途中）。
@@ -56,7 +55,7 @@ function later(fn: () => void, ms: number) {
 
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     combo.value += 1;
     feedback.correct("接住啦！", "Nice catch!");
     sfxPop(combo.value);
@@ -64,7 +63,14 @@ const session = useQuizSession<Word>(() => props.words, {
     hapticSuccess();
     caught.value = w.id;
     if (combo.value >= 2) celebrate();
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "catch",
+      source: "lesson",
+    });
     const shownAt = Date.now();
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
       later(advance, Math.max(0, 980 - (Date.now() - shownAt)));
@@ -74,7 +80,14 @@ const session = useQuizSession<Word>(() => props.words, {
     feedback.wrong();
     sfxWrong();
     combo.value = 0;
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
+    emitItemAnswered({
+      lessonId: picked.lessonId,
+      wordId: picked.id,
+      correct: false,
+      firstTry: false,
+      activity: "catch",
+      source: "lesson",
+    });
     bumped.value = picked.id;
     later(() => {
       if (bumped.value === picked.id) bumped.value = null;

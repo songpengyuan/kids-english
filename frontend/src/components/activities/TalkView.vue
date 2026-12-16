@@ -49,7 +49,7 @@ import { hapticTap } from "../../services/haptics";
 import { sfxCorrect, sfxWrong, bigCelebrate } from "../../services/effects";
 import { useSpeechSession } from "../../composables/useSpeechSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
-import { useProgressStore } from "../../stores/progress";
+import { emitSpeakAttempted } from "../../domain";
 import { talkQa } from "../../utils/talkQa";
 import type { Lesson, Word, Phrase } from "../../data/lessons";
 import { Check, Mic, Square, Volume2 } from "@lucide/vue";
@@ -60,7 +60,6 @@ import GameScene from "./GameScene.vue";
 
 const props = defineProps<{ lesson: Lesson; words?: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /** 本轮词表：LessonView 按词群传入（l11 颜色/动物各一段）；无分组课时等于全课词表 */
@@ -136,7 +135,7 @@ const session = useSpeechSession(
       sfxWrong();
     },
     // 完成一次真实张口尝试即计"今日开口"（鼓励向，不影响首次通过率星级）
-    onSpeakAttempt: () => progress.addSpeakAttempt(),
+    onSpeakAttempt: () => emitSpeakAttempted({ activity: "talk" }),
   },
   // 孩子的录音播完后补一遍标准答句：先听自己说的、再听该怎么说
   { afterReplay: () => playAnswer(cur.value) }

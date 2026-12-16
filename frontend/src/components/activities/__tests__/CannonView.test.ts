@@ -22,7 +22,13 @@ vi.mock("../../../services/haptics", () => ({
   hapticSuccess: vi.fn(),
 }));
 vi.mock("../../../stores/progress", () => ({
-  useProgressStore: () => ({ recordWord: vi.fn() }),
+  useProgressStore: () => ({
+    recordWord: vi.fn(),
+    recordDimension: vi.fn(),
+    addSpeakAttempt: vi.fn(),
+    addDailyActivity: vi.fn(),
+    setGameStars: vi.fn(),
+  }),
 }));
 
 import { speak } from "../../../services/speech";

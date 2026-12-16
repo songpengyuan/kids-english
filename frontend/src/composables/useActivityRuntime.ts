@@ -30,6 +30,8 @@ export interface ActivityRuntimeOptions<T extends QuizWord> {
   distractors?: () => T[];
   /** 词的唯一键（默认 id；复习页用 lessonId:id） */
   keyOf?: (word: T) => string;
+  /** 保持传入词序（自适应队列用；默认洗牌） */
+  preserveOrder?: boolean | (() => boolean);
   /** 选错标红停留时长（毫秒） */
   wrongFlashMs?: number;
   /** 表现层钩子：先发领域事件，再回调这里做音效/朗读/动画 */
@@ -67,6 +69,7 @@ export function useActivityRuntime<T extends QuizWord>(options: ActivityRuntimeO
     wrongFlashMs: options.wrongFlashMs,
     distractors: options.distractors,
     keyOf: options.keyOf,
+    preserveOrder: options.preserveOrder,
     onProgress: (percent) => options.onProgress?.(percent),
     onCorrect: (word, firstTry) => {
       correctCount.value += 1;

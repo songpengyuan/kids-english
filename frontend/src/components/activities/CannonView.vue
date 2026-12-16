@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxAim, sfxFire, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
@@ -21,7 +21,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /**
@@ -97,7 +96,7 @@ function later(fn: () => void, ms: number) {
 
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     combo.value += 1;
     feedback.correct("打中啦！", "Great shot!");
     sfxPop(combo.value);
@@ -108,7 +107,14 @@ const session = useQuizSession<Word>(() => props.words, {
     hitId.value = w.id;
     reveal.value = w;
     if (combo.value >= 2) celebrate();
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "cannon",
+      source: "lesson",
+    });
     const shownAt = Date.now();
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
       later(advance, Math.max(0, 1100 - (Date.now() - shownAt)));
@@ -126,7 +132,14 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       missCue.value = false;
     }, 900);
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
+    emitItemAnswered({
+      lessonId: picked.lessonId,
+      wordId: picked.id,
+      correct: false,
+      firstTry: false,
+      activity: "cannon",
+      source: "lesson",
+    });
     wobId.value = picked.id;
     later(() => {
       if (wobId.value === picked.id) wobId.value = null;

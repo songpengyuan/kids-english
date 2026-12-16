@@ -46,6 +46,13 @@ describe("buildQuizQuestions", () => {
     expect(qs[0].options).toHaveLength(3);
   });
 
+  it("preserveOrder=true 保持传入词序（自适应队列），默认会洗牌", () => {
+    const kept = buildQuizQuestions(words, () => 0, words, (w) => w.id, { preserveOrder: true });
+    expect(kept.map((q) => q.target.id)).toEqual(["a", "b", "c", "d", "e"]);
+    const shuffled = buildQuizQuestions(words, () => 0, words, (w) => w.id);
+    expect(shuffled.map((q) => q.target.id)).toEqual(["b", "c", "d", "e", "a"]);
+  });
+
   it("干扰项可从外部词库取（复习页跨课出题）", () => {
     const lesson4 = [{ id: "blue", en: "blue", lessonId: "l4" }];
     const pool = [

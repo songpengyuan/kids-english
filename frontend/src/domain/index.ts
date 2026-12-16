@@ -22,6 +22,7 @@ import { useStreakStore } from "../stores/streak";
 
 export * from "./events";
 export * from "./bus";
+export * from "./learning";
 export type {
   ProgressProjection,
   ProjectorDependencies,

@@ -7,7 +7,7 @@ import { useLearnSession } from "../../composables/useLearnSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useSpeechSession } from "../../composables/useSpeechSession";
 import { useWhisperPrompt } from "../../composables/useWhisperPrompt";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useMascot } from "../../composables/useMascot";
 import { speak, speakText } from "../../services/speech";
 import type { Word, Phrase } from "../../data/lessons";
@@ -31,7 +31,6 @@ const props = defineProps<{
   phrases?: Phrase[];
 }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
-const progress = useProgressStore();
 const mascot = useMascot();
 const feedback = useGameFeedback();
 
@@ -102,8 +101,16 @@ const canFinish = computed(() =>
 
 /** 亲子对话录音会话：ASR 自动打分 / 录音回放+家长判定（与跟我读同一会话逻辑） */
 const session = useSpeechSession(computed(() => props.words), {
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     if (!props.dialog) return;
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "learn:dialog",
+      source: "lesson",
+    });
     passedIds.value = new Set(passedIds.value).add(w.id);
     const combo = feedback.correct("说对啦！", "Great talking!");
     sfxCorrect(combo);
@@ -118,16 +125,26 @@ const session = useSpeechSession(computed(() => props.words), {
       }, 900);
     }
   },
-  onWrong: () => {
+  onWrong: (w) => {
     if (props.dialog) {
+      emitItemAnswered({
+        lessonId: w.lessonId,
+        wordId: w.id,
+        correct: false,
+        firstTry: false,
+        activity: "learn:dialog",
+        source: "lesson",
+      });
       feedback.wrong();
       sfxWrong();
       mascot.oopsVoice(); // 亲子对话答错：乐鸟打气（不否定）
     }
   },
   // 仅 dialog 亲子对话计开口；cards 点读卡的轻跟读由独立 composable 计数，避免重复
-  onSpeakAttempt: () => {
-    if (props.dialog) progress.addSpeakAttempt();
+  onSpeakAttempt: (w) => {
+    if (props.dialog) {
+      emitSpeakAttempted({ activity: "learn:dialog", lessonId: w.lessonId, wordId: w.id });
+    }
   },
 });
 /** 解构会话状态/方法（模板中 ref 自动解包；total/stars 与 cards 冲突用别名） */
@@ -141,7 +158,7 @@ const {
   listening: whisperListening,
   toggle: whisperToggle,
 } = useWhisperPrompt(computed(() => props.words), {
-  onAttempt: () => progress.addSpeakAttempt(),
+  onAttempt: () => emitSpeakAttempted({ activity: "learn" }),
 });
 /** 轻跟读反馈文案（idle 为空，不占位） */
 const whisperFeedback = computed(() => {

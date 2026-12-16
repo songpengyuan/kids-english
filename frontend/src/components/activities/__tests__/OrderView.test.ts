@@ -16,7 +16,14 @@ vi.mock("../../../services/effects", () => ({
   sfxTap: vi.fn(),
 }));
 vi.mock("../../../stores/progress", () => ({
-  useProgressStore: () => ({ progress: {} }),
+  useProgressStore: () => ({
+    progress: {},
+    recordWord: vi.fn(),
+    recordDimension: vi.fn(),
+    addSpeakAttempt: vi.fn(),
+    addDailyActivity: vi.fn(),
+    setGameStars: vi.fn(),
+  }),
 }));
 
 import OrderView from "../OrderView.vue";

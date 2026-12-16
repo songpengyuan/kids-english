@@ -3,6 +3,7 @@
  * 单测可注入假体，不需要拉起整套 store / Pinia。
  */
 import type { DomainEventBus } from "../bus";
+import type { Rating, SkillDimension } from "../learning";
 
 /** 进度域投影接口（对应 useProgressStore 的对应 action） */
 export interface ProgressProjection {
@@ -10,6 +11,13 @@ export interface ProgressProjection {
     lessonId: string,
     wordId: string,
     delta: { seen?: number; correct?: number; wrong?: number }
+  ): void;
+  /** 阶段 2 学习引擎：按维度更新 FSRS-lite 记忆状态 */
+  recordDimension(
+    lessonId: string,
+    wordId: string,
+    dimension: SkillDimension,
+    rating: Rating
   ): void;
   addDailyActivity(durationSec: number): void;
   addSpeakAttempt(): void;

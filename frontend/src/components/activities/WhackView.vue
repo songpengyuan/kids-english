@@ -16,7 +16,7 @@ import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
@@ -29,7 +29,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /** 九个洞的位置（3×3）。四只地鼠按题号在九个洞里换位，避免答案总在同一个角。 */
@@ -55,7 +54,7 @@ function later(fn: () => void, ms: number) {
 
 /** 回声：拍中后请孩子跟着说一遍；不支持识别的设备整段隐藏 */
 const echo = useEchoSay({
-  onAttempt: () => progress.addSpeakAttempt(),
+  onAttempt: () => emitSpeakAttempted({ activity: "whack" }),
   onSettle: () => later(advance, 700),
 });
 /** 回声兜底：识别卡住（个别机型 onend 不回调）时也要继续，不能把孩子锁死在这一题 */
@@ -63,14 +62,21 @@ const ECHO_SAFETY_MS = 5200;
 
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     combo.value += 1;
     feedback.correct("拍中啦！", "Nice hit!");
     sfxPop(combo.value);
     hapticSuccess();
     bonked.value = w.id;
     if (combo.value >= 2) celebrate();
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "whack",
+      source: "lesson",
+    });
     // 先让孩子听清标准音，再请他跟着说（回声里自己会播，别重复播两遍）
     const started = echo.say(w);
     if (started) {
@@ -86,7 +92,14 @@ const session = useQuizSession<Word>(() => props.words, {
     feedback.wrong();
     sfxWrong();
     combo.value = 0;
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
+    emitItemAnswered({
+      lessonId: picked.lessonId,
+      wordId: picked.id,
+      correct: false,
+      firstTry: false,
+      activity: "whack",
+      source: "lesson",
+    });
     dipped.value = picked.id;
     later(() => {
       if (dipped.value === picked.id) dipped.value = null;

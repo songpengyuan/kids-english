@@ -10,6 +10,7 @@ function setup() {
   const bus = createDomainEventBus();
   const progress = {
     recordWord: vi.fn(),
+    recordDimension: vi.fn(),
     addDailyActivity: vi.fn(),
     addSpeakAttempt: vi.fn(),
     setGameStars: vi.fn(),
@@ -60,6 +61,62 @@ describe("mastery projector", () => {
     const { bus, progress } = setup();
     bus.emit("word_seen", { lessonId: "l4", wordId: "boat", activity: "learn" });
     expect(progress.recordWord).toHaveBeenCalledWith("l4", "boat", { seen: 1 });
+  });
+});
+
+describe("memory projector（阶段 2 · FSRS-lite 维度掌握度）", () => {
+  const answer = {
+    lessonId: "l4",
+    wordId: "boat",
+    correct: true,
+    firstTry: true,
+    activity: "quiz",
+    source: "lesson" as const,
+  };
+
+  it("答对（一次对 → good=3）/ 提示后对（hard=2）/ 答错（again=1）按活动维度落库", () => {
+    const { bus, progress } = setup();
+    bus.emit("item_answered", answer);
+    expect(progress.recordDimension).toHaveBeenCalledWith("l4", "boat", "listen", 3);
+
+    bus.emit("item_answered", { ...answer, wordId: "sea", firstTry: false });
+    expect(progress.recordDimension).toHaveBeenCalledWith("l4", "sea", "listen", 2);
+
+    bus.emit("item_answered", { ...answer, wordId: "sun", correct: false, firstTry: false });
+    expect(progress.recordDimension).toHaveBeenCalledWith("l4", "sun", "listen", 1);
+  });
+
+  it("玩法 → 维度：speak / learn:dialog → speak；memory / match → read；match:sound → listen", () => {
+    const { bus, progress } = setup();
+    bus.emit("item_answered", { ...answer, wordId: "a", activity: "speak" });
+    bus.emit("item_answered", { ...answer, wordId: "b", activity: "learn:dialog" });
+    bus.emit("item_answered", { ...answer, wordId: "c", activity: "memory" });
+    bus.emit("item_answered", { ...answer, wordId: "d", activity: "match" });
+    bus.emit("item_answered", { ...answer, wordId: "e", activity: "match:sound" });
+    expect(progress.recordDimension.mock.calls).toEqual([
+      ["l4", "a", "speak", 3],
+      ["l4", "b", "speak", 3],
+      ["l4", "c", "read", 3],
+      ["l4", "d", "read", 3],
+      ["l4", "e", "listen", 3],
+    ]);
+  });
+
+  it("词群复合键回退基础玩法（learn:colors → read）；非词级玩法不写维度", () => {
+    const { bus, progress } = setup();
+    bus.emit("item_answered", { ...answer, wordId: "a", activity: "learn:colors" });
+    bus.emit("item_answered", { ...answer, wordId: "b", activity: "talk" });
+    bus.emit("item_answered", { ...answer, wordId: "c", activity: "song" });
+    expect(progress.recordDimension).toHaveBeenCalledTimes(1);
+    expect(progress.recordDimension).toHaveBeenCalledWith("l4", "a", "read", 3);
+  });
+
+  it("word_seen / speak_attempted 没有对错证据，不参与记忆排期", () => {
+    const { bus, progress } = setup();
+    bus.emit("word_seen", { lessonId: "l4", wordId: "boat", activity: "learn" });
+    bus.emit("speak_attempted", { activity: "speak", lessonId: "l4", wordId: "boat" });
+    expect(progress.recordDimension).not.toHaveBeenCalled();
+    expect(progress.addSpeakAttempt).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -198,6 +255,7 @@ describe("streak projector", () => {
       firstTime: true,
     });
     expect(progress.recordWord).not.toHaveBeenCalled();
+    expect(progress.recordDimension).not.toHaveBeenCalled();
     expect(progress.setGameStars).not.toHaveBeenCalled();
     expect(progress.addDailyActivity).not.toHaveBeenCalled();
   });

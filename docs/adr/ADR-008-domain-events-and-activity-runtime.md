@@ -92,6 +92,12 @@ Accepted（2026-12-16 落地：`frontend/src/domain/` 事件总线 + 投影器�
 - **引入 mitt / tiny-emitter 等第三方事件库**：类型收窄（事件名→载荷的判别联合）与错误隔离仍要自己包一层，80 行原生实现零依赖更合适；放弃。
 - **一步到位改完全部 16 个玩法**：回归面大，且当前工作区有并行会话在改 l16 内容/LessonView；先试点 QuizView + ReviewView + 结算通路，验证等价后再铺开。
 
+## 后续（2026-12-16 同日）
+
+ADR-009（阶段 2 学习引擎）已把其余 13 个词级玩法全部迁到领域事件入口（`item_answered` /
+`word_seen` / `speak_attempted`），并新增 `memory` 投影器消费 `item_answered` 写维度化掌握度；
+"事件入口 + 旧直调两套写法"的迁移债清零。
+
 ## 实测结果（2026-12-16）
 
 - 新增 5 个测试文件 28 条用例：`bus.test.ts`（5）、`projectors.test.ts`（9）、

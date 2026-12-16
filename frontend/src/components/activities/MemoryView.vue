@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Motion } from "motion-v";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { SPRING } from "../../lib/motion";
 import { shuffleWith } from "../../utils/quizSession";
@@ -22,7 +22,6 @@ import GameScene from "./GameScene.vue";
 const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 interface Card {
@@ -150,14 +149,29 @@ async function flipCard(card: Card) {
     flipped.value = [];
     const combo = feedback.correct("配对成功！", "It's a match!");
     sfxCorrect(combo);
-    progress.recordWord(a.word.lessonId, a.word.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: a.word.lessonId,
+      wordId: a.word.id,
+      correct: true,
+      firstTry: true,
+      activity: "memory",
+      source: "lesson",
+    });
     speak(a.word.en, { lessonId: a.word.lessonId, wordId: a.word.id });
   } else {
     // 配错：锁盘 1 秒后翻回
     lockBoard.value = true;
     wrongCount.value++;
-    progress.recordWord(a.word.lessonId, a.word.id, { wrong: 1 });
-    progress.recordWord(b.word.lessonId, b.word.id, { wrong: 1 });
+    for (const card of [a, b]) {
+      emitItemAnswered({
+        lessonId: card.word.lessonId,
+        wordId: card.word.id,
+        correct: false,
+        firstTry: false,
+        activity: "memory",
+        source: "lesson",
+      });
+    }
     feedback.wrong();
     sfxWrong();
     await new Promise((r) => setTimeout(r, 1000));

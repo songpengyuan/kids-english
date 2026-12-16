@@ -77,6 +77,54 @@ describe("领域事件层 · 真实 store 集成", () => {
     expect(localStorage.getItem("kids-english-progress-v1")).toContain('"boat"');
   });
 
+  it("item_answered → 维度记忆状态落库（quiz=listen / speak=speak / memory=read），旧计数照常", () => {
+    const progress = useProgressStore();
+    emitItemAnswered({
+      lessonId: "l4",
+      wordId: "boat",
+      correct: true,
+      firstTry: true,
+      activity: "quiz",
+      source: "lesson",
+    });
+    emitItemAnswered({
+      lessonId: "l4",
+      wordId: "sea",
+      correct: false,
+      firstTry: false,
+      activity: "speak",
+      source: "lesson",
+    });
+    emitItemAnswered({
+      lessonId: "l4",
+      wordId: "sun",
+      correct: true,
+      firstTry: true,
+      activity: "memory",
+      source: "lesson",
+    });
+
+    const boat = progress.progress.l4.words!.boat;
+    const sea = progress.progress.l4.words!.sea;
+    const sun = progress.progress.l4.words!.sun;
+    expect(boat.dims?.listen?.reps).toBe(1);
+    expect(boat.dims?.listen?.stability).toBe(2.5);
+    expect(boat.dims?.read).toBeUndefined();
+    expect(sea.dims?.speak?.lapses).toBe(1);
+    expect(sea.dims?.speak?.reps).toBe(0);
+    expect(sun.dims?.read?.reps).toBe(1);
+    expect(sun.dims?.listen).toBeUndefined();
+    // 旧口径（词级计数 / stage）不受影响
+    expect(boat.correct).toBe(1);
+    expect(sea.wrong).toBe(1);
+    expect(sea.stage).toBe(0);
+
+    const summary = progress.dimensionSummary();
+    expect(summary.listen.tracked).toBe(1);
+    expect(summary.read.tracked).toBe(1);
+    expect(summary.speak.tracked).toBe(1);
+  });
+
   it("复习答对：掌握度 + 今日目标已复习词数双落库", () => {
     const progress = useProgressStore();
     const streak = useStreakStore();

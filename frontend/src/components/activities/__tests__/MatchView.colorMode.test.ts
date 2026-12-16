@@ -18,7 +18,14 @@ vi.mock("../../../services/effects", () => ({
 }));
 vi.mock("../../../services/haptics", () => ({ hapticTap: vi.fn() }));
 vi.mock("../../../stores/progress", () => ({
-  useProgressStore: () => ({ progress: {}, recordWord: vi.fn() }),
+  useProgressStore: () => ({
+    progress: {},
+    recordWord: vi.fn(),
+    recordDimension: vi.fn(),
+    addSpeakAttempt: vi.fn(),
+    addDailyActivity: vi.fn(),
+    setGameStars: vi.fn(),
+  }),
 }));
 
 import MatchView from "../MatchView.vue";

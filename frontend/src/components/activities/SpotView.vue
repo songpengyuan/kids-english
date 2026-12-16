@@ -14,7 +14,7 @@ import { Search, Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
@@ -27,7 +27,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /** 一屏最多摆几张（3×3）；词表不足就少摆几张 */
@@ -54,14 +53,14 @@ function later(fn: () => void, ms: number) {
 
 /** 回声：找到之后请孩子把这个词跟着说一遍；设备不支持识别时整段跳过 */
 const echo = useEchoSay({
-  onAttempt: () => progress.addSpeakAttempt(),
+  onAttempt: () => emitSpeakAttempted({ activity: "spot" }),
   onSettle: () => later(advance, 700),
 });
 const ECHO_SAFETY_MS = 5200;
 
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     combo.value += 1;
     feedback.correct("找到啦！", "Found it!");
     sfxPop(combo.value);
@@ -69,7 +68,14 @@ const session = useQuizSession<Word>(() => props.words, {
     hapticSuccess();
     found.value = w.id;
     if (combo.value >= 2) celebrate();
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "spot",
+      source: "lesson",
+    });
     // 先让孩子听清标准音（回声自己会播，别重复播两遍），再请他跟着说
     const started = echo.say(w);
     if (started) {
@@ -85,7 +91,14 @@ const session = useQuizSession<Word>(() => props.words, {
     feedback.wrong();
     sfxWrong();
     combo.value = 0;
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
+    emitItemAnswered({
+      lessonId: picked.lessonId,
+      wordId: picked.id,
+      correct: false,
+      firstTry: false,
+      activity: "spot",
+      source: "lesson",
+    });
     shaken.value = picked.id;
     later(() => {
       if (shaken.value === picked.id) shaken.value = null;

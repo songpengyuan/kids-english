@@ -32,7 +32,8 @@ def _child_belongs(conn, child_id: int, family_id: int) -> bool:
 
 
 def _merge_word(existing: dict, incoming: dict) -> dict:
-    """逐词合并：seen/correct/wrong 取 max；lastAt 取较新，SRS 状态跟随较新活动。"""
+    """逐词合并：seen/correct/wrong 取 max；lastAt 取较新，SRS 状态跟随较新活动；
+    dims（维度化记忆）逐维度按 lastAt 取较新。"""
     merged = {**existing, **incoming}
     for k in ("seen", "correct", "wrong"):
         a, b = existing.get(k, 0) or 0, incoming.get(k, 0) or 0
@@ -49,6 +50,24 @@ def _merge_word(existing: dict, incoming: dict) -> dict:
         for k in ("stage", "dueAt"):
             if k in existing:
                 merged[k] = existing[k]
+    # 维度化记忆状态（阶段 2 · FSRS-lite）：listen/read/speak 逐维度按 lastAt 取较新；
+    # 一端没有的维度保留/补入，不能因另一端上报旧词对象把已有维度抹掉。
+    da = existing.get("dims") or {}
+    db = incoming.get("dims") or {}
+    if da or db:
+        dims: dict = {}
+        if isinstance(da, dict):
+            for dim, st in da.items():
+                if isinstance(st, dict):
+                    dims[dim] = dict(st)
+        if isinstance(db, dict):
+            for dim, inc in db.items():
+                if not isinstance(inc, dict):
+                    continue
+                cur = dims.get(dim)
+                if cur is None or (inc.get("lastAt", 0) or 0) >= (cur.get("lastAt", 0) or 0):
+                    dims[dim] = dict(inc)
+        merged["dims"] = dims
     return merged
 
 

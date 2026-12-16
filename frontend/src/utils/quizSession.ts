@@ -28,20 +28,29 @@ export function shuffleWith<T>(arr: readonly T[], rng: () => number = Math.rando
   return out;
 }
 
+/** 出题选项（阶段 2 新增：自适应队列需要保持既定顺序，不洗牌） */
+export interface QuizBuildOptions {
+  /** 保持传入词序（自适应队列的"最该练的先出"）；默认 false = 洗牌 */
+  preserveOrder?: boolean;
+}
+
 /**
  * 出题：每个单词一题，选项 = 正确项 + 干扰项。
  *
  * @param words   本次要考的词（每题一个）
  * @param pool    干扰项来源（默认同 words；复习页会传全词库做跨课干扰）
  * @param keyOf   词的唯一键（默认 word.id；复习页用 lessonId:id，避免跨课同 id 串味）
+ * @param options preserveOrder=true 时保持传入顺序（自适应队列），否则洗牌
  */
 export function buildQuizQuestions<T extends QuizWord>(
   words: readonly T[],
   rng: () => number = Math.random,
   pool: readonly T[] = words,
-  keyOf: (w: T) => string = (w) => w.id
+  keyOf: (w: T) => string = (w) => w.id,
+  options: QuizBuildOptions = {}
 ): QuizQuestion<T>[] {
-  return shuffleWith(words, rng).map((target) => {
+  const ordered = options.preserveOrder ? [...words] : shuffleWith(words, rng);
+  return ordered.map((target) => {
     const distractors = shuffleWith(
       pool.filter((w) => keyOf(w) !== keyOf(target)),
       rng

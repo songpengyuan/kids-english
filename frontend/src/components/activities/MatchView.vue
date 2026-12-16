@@ -4,7 +4,7 @@ import { speak } from "../../services/speech";
 import type { Word } from "../../data/lessons";
 import type { MatchWord, MatchColorPair } from "../../composables/useMatchSession";
 import { sfxMatch, sfxWrong } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useViewport } from "../../composables/useViewport";
 import { useMatchSession } from "../../composables/useMatchSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
@@ -15,7 +15,6 @@ import StageHead from "./StageHead.vue";
 const props = defineProps<{ words: Word[]; colorPairs?: MatchColorPair[] | null }>();
 const emit = defineEmits<{ done: [stars: number]; progress: [pct: number]; total: [n: number]; home: [] }>();
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 const { sizeTier, isNarrow } = useViewport();
@@ -36,17 +35,44 @@ const {
       const combo = feedback.correct("配对成功！", "Nice match!");
       sfxMatch(combo);
       speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-      progress.recordWord(w.lessonId, w.id, { correct: 1 });
+      // 图文模式练认读（read），听音模式练听辨（listen）
+      emitItemAnswered({
+        lessonId: w.lessonId,
+        wordId: w.id,
+        correct: true,
+        firstTry: true,
+        activity: mode.value === "sound" ? "match:sound" : "match",
+        source: "lesson",
+      });
     },
     onWrong: (a, b) => {
       feedback.wrong();
       sfxWrong();
       // 统一错误反馈（与听音选图一致）：连错只标红，不自动读答案、不揭示；
       // 两个词都记一次错误 → 进入复习池
+      const activity = mode.value === "sound" ? "match:sound" : "match";
       const aWord = findWord(a.id);
       const bWord = findWord(b.id);
-      if (aWord) progress.recordWord(aWord.lessonId, a.id, { wrong: 1 });
-      if (bWord) progress.recordWord(bWord.lessonId, b.id, { wrong: 1 });
+      if (aWord) {
+        emitItemAnswered({
+          lessonId: aWord.lessonId,
+          wordId: aWord.id,
+          correct: false,
+          firstTry: false,
+          activity,
+          source: "lesson",
+        });
+      }
+      if (bWord) {
+        emitItemAnswered({
+          lessonId: bWord.lessonId,
+          wordId: bWord.id,
+          correct: false,
+          firstTry: false,
+          activity,
+          source: "lesson",
+        });
+      }
       markWrong(a, b);
     },
   }

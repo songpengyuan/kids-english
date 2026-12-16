@@ -27,6 +27,7 @@ import PageShell from "../../components/ui/PageShell.vue";
 import MasteryTrend from "../../components/report/MasteryTrend.vue";
 import WeeklyActiveCard from "../../components/report/WeeklyActiveCard.vue";
 import { dueWords } from "../../utils/reviewQueue";
+import { DIMENSION_HINTS, DIMENSION_LABELS, SKILL_DIMENSIONS } from "../../domain/learning";
 import PathIcon from "../../components/PathIcon.vue";
 import ShellIcon from "../../components/ShellIcon.vue";
 
@@ -135,6 +136,17 @@ const weakByLesson = computed(() => {
 const mastery = computed(() => progress.masterySummary());
 const trendDays = computed(() => progress.recentDays(7));
 
+/** 分项（听/认/说）掌握度：阶段 2 学习引擎的维度化掌握度 */
+const dimRows = computed(() => {
+  const s = progress.dimensionSummary();
+  return SKILL_DIMENSIONS.map((dim) => ({
+    dim,
+    label: DIMENSION_LABELS[dim],
+    hint: DIMENSION_HINTS[dim],
+    ...s[dim],
+  }));
+});
+
 /** 今天到期数按"能在词库中出题"的口径算，和复习页显示的数字保持一致 */
 const dueCount = computed(() => dueWords(progress.getReviewQueue(), allWords).length);
 
@@ -202,10 +214,10 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
       <WeeklyActiveCard :days="progress.recentDays(30)" />
     </section>
 
-    <!-- 掌握度趋势（间隔重复的"学会"口径） -->
+    <!-- 掌握度趋势（记忆曲线 + 分项掌握度口径） -->
     <section class="card">
       <h3 class="card-title">掌握度趋势</h3>
-      <p class="sub-line">每个词按 1 / 3 / 7 / 14 天的间隔重复，连续答对 4 次算"已掌握"</p>
+      <p class="sub-line">按记忆曲线安排到期复习：记得越牢间隔越长，连续答对并稳定两周以上算"已掌握"</p>
       <div class="kv">
         <div class="kv__item">
           <span class="kv__k">已掌握</span>
@@ -220,6 +232,13 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
           <span class="kv__v" :class="{ 'kv__v--bad': dueCount > 0 }">{{ dueCount }} 个</span>
         </div>
       </div>
+      <div class="kv dims">
+        <div v-for="row in dimRows" :key="row.dim" class="kv__item">
+          <span class="kv__k">{{ row.label }}<i class="dim-hint">{{ row.hint }}</i></span>
+          <span class="kv__v">{{ row.mastered }} / {{ row.tracked }} 个</span>
+        </div>
+      </div>
+      <p class="sub-line">分项掌握度：听一听 = 听音辨义；认一认 = 图文认读；说一说 = 开口跟读（含已掌握 / 已学词数）</p>
       <MasteryTrend :days="trendDays" />
     </section>
 
@@ -337,6 +356,16 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
 }
 .kv__v--bad {
   color: var(--red);
+}
+/* 分项掌握度（听/认/说） */
+.kv.dims {
+  margin-top: var(--gap-s);
+}
+.dim-hint {
+  font-style: normal;
+  font-weight: var(--fw-mid);
+  margin-left: 4px;
+  opacity: 0.75;
 }
 
 .flame {

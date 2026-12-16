@@ -23,7 +23,7 @@ import type { Lesson, Word } from "../../data/lessons";
 import { speak, speakText } from "../../services/speech";
 import { celebrate, sfxMatch, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
 import { actionCue } from "../../utils/actionCue";
@@ -33,7 +33,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ lesson: Lesson; words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 const speaking = ref(false);
@@ -49,10 +48,9 @@ const wobCell = ref<number | null>(null);
 let wobTimer: ReturnType<typeof setTimeout> | null = null;
 
 const session = usePuzzleSession(() => props.words, {
-  onPlace: (p) => {
+  onPlace: () => {
     const combo = feedback.correct("拼上啦！", "Nice piece!");
     sfxMatch(combo);
-    progress.recordWord(p.word.lessonId, p.word.id, { correct: 1 });
   },
   onMiss: (piece) => {
     feedback.wrong();
@@ -67,6 +65,15 @@ const session = usePuzzleSession(() => props.words, {
   },
   onRound: (w) => {
     feedback.correct("拼好啦！", "You did it!");
+    // 一只拼完记一次「听懂这个词」（原先每放一块就记一次，一轮会重复计 4 次）
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry: true,
+      activity: "puzzle",
+      source: "lesson",
+    });
     // 拼完一只：有「I am a seal. I can …」就读这句，让孩子听到招牌动作；没有就只读名字
     const line = actionCue(props.lesson.phrases, w.en);
     // 每只拼完给一次成功触感（整局收尾才放彩带，避免 6 连炸屏）

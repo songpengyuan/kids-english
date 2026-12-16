@@ -18,7 +18,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { speak, speakText } from "../../services/speech";
 import { sfxCorrect, sfxTap } from "../../services/effects";
 import { celebrate } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitSpeakAttempted, emitWordSeen } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import { shuffleWith } from "../../utils/quizSession";
@@ -39,7 +39,6 @@ const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const mascot = useMascot();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 const total = computed(() => props.words.length);
@@ -128,7 +127,7 @@ function spin() {
     spinning.value = false;
     current.value = target;
     visited.value.add(target.id);
-    progress.recordWord(target.lessonId, target.id, { seen: 1 });
+    emitWordSeen({ lessonId: target.lessonId, wordId: target.id, activity: "spinner" });
     // 停下不主动发音：重置到待开口，等孩子自己点麦克风
     micPhase.value = "idle";
     micBlocked.value = false;
@@ -172,7 +171,7 @@ async function stopListening() {
     // 仅用于判定"是否真的录到声音"，不在转盘回放；立即释放 ObjectURL，不入库不上传
     URL.revokeObjectURL(url);
     micPhase.value = "done";
-    progress.addSpeakAttempt();
+    emitSpeakAttempted({ activity: "spinner", lessonId: current.value?.lessonId, wordId: current.value?.id });
     const combo = feedback.correct("读得真棒！", "Well read!");
     sfxCorrect(combo);
     mascot.cheerEn(); // 乐鸟用英文夸一句（说完一词的正反馈）

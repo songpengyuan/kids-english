@@ -7,6 +7,7 @@ import type { DomainEventBus } from "../bus";
 import { registerCourseProjector } from "./course";
 import { registerDailyProjector } from "./daily";
 import { registerMasteryProjector } from "./mastery";
+import { registerMemoryProjector } from "./memory";
 import { registerStreakProjector } from "./streak";
 import { registerTelemetryProjector } from "./telemetry";
 import type { ProjectorDependencies, Unregister } from "./types";
@@ -19,6 +20,7 @@ export function registerDomainProjectors(
 ): Unregister {
   const unregisters = [
     registerMasteryProjector(bus, deps),
+    registerMemoryProjector(bus, deps),
     registerCourseProjector(bus, deps),
     registerDailyProjector(bus, deps),
     registerStreakProjector(bus, deps),

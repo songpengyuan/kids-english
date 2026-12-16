@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { speak } from "../../services/speech";
 import { sfxTap } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitWordSeen } from "../../domain";
 import { useMotion } from "../../composables/useMotion";
 import type { Word } from "../../data/lessons";
 import { Check, Volume2 } from "@lucide/vue";
@@ -17,14 +17,14 @@ const props = withDefaults(
     enterIndex?: number;
     /** 本次会话已点读过发音（显示"已听过"角标，仍可再点听发音） */
     marked?: boolean;
+    /** 领域事件里的来源玩法（默认 learn；家长端/复习页复用可传实际玩法 key） */
+    activity?: string;
   }>(),
-  { size: "md", speakZhHint: false, enterIndex: -1, marked: false }
+  { size: "md", speakZhHint: false, enterIndex: -1, marked: false, activity: "learn" }
 );
 
 /** 点读过（图或词）—— LearnView 用它统计点读覆盖率（星级依据） */
 const emit = defineEmits<{ tap: [word: Word] }>();
-
-const progress = useProgressStore();
 
 const imgFailed = ref(false);
 const rootEl = ref<HTMLElement | null>(null);
@@ -54,7 +54,7 @@ function pop() {
 function onImage() {
   sfxTap();
   speak(props.word.en, { lessonId: props.word.lessonId, wordId: props.word.id });
-  progress.recordWord(props.word.lessonId, props.word.id, { seen: 1 }); // 今日单词明细
+  emitWordSeen({ lessonId: props.word.lessonId, wordId: props.word.id, activity: props.activity });
   emit("tap", props.word);
   pop();
 }
@@ -62,7 +62,7 @@ function onWord() {
   sfxTap();
   speak(props.word.en, { rate: 0.7, lessonId: props.word.lessonId, wordId: props.word.id });
   if (props.speakZhHint) speak(props.word.zh, { lang: "zh-CN", rate: 1 });
-  progress.recordWord(props.word.lessonId, props.word.id, { seen: 1 });
+  emitWordSeen({ lessonId: props.word.lessonId, wordId: props.word.id, activity: props.activity });
   emit("tap", props.word);
   pop();
 }

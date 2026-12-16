@@ -608,6 +608,31 @@ class TestConcurrency:
         assert words["sea"]["wrong"] == 1         # 另一端未动保留
         assert words["sea"]["lastAt"] == 900      # 较新的 lastAt 保留
 
+    def test_word_dims_merge_per_dimension(self):
+        """阶段 2 维度化记忆：listen/read/speak 各维度独立按 lastAt 取较新，另一端已有维度不丢。"""
+        token = _auth()
+        cid = self._child(token)
+        old_listen = {"stability": 2.5, "difficulty": 4.5, "dueAt": 100, "reps": 1,
+                      "lapses": 0, "lastAt": 1000, "lastRating": 3}
+        new_listen = {"stability": 5.2, "difficulty": 4.4, "dueAt": 200, "reps": 2,
+                      "lapses": 0, "lastAt": 2000, "lastRating": 3}
+        speak = {"stability": 1.5, "difficulty": 5.5, "dueAt": 150, "reps": 1,
+                 "lapses": 0, "lastAt": 1500, "lastRating": 2}
+        self._put(token, cid, {"l4": {"words": {"boat": {"dims": {"listen": old_listen}}}}})
+        # 另一端上报更新的 listen + 只在一端出现的 speak；没有 read 维度
+        self._put(token, cid, {"l4": {"words": {"boat": {"dims": {"listen": new_listen, "speak": speak}}}}})
+        got = self._get(token, cid)
+        dims = got["data"]["l4"]["words"]["boat"]["dims"]
+        assert dims["listen"]["stability"] == 5.2    # 较新的 listen 胜出
+        assert dims["listen"]["reps"] == 2
+        assert dims["speak"]["lastAt"] == 1500       # 一端独有的维度补入
+        assert "read" not in dims
+        # 反过来：旧 listen 上报不得覆盖较新的 listen，且原有 speak 不能丢
+        self._put(token, cid, {"l4": {"words": {"boat": {"dims": {"listen": old_listen}}}}})
+        dims = self._get(token, cid)["data"]["l4"]["words"]["boat"]["dims"]
+        assert dims["listen"]["stability"] == 5.2
+        assert dims["speak"]["lastAt"] == 1500
+
     def test_rewards_merge_take_max(self):
         token = _auth()
         cid = self._child(token)

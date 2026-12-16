@@ -17,6 +17,7 @@ import { useRouter } from "vue-router";
 import { speak } from "../../services/speech";
 import { bigCelebrate, sfxCorrect, sfxWrong, sfxTap } from "../../services/effects";
 import { useActivityRuntime } from "../../composables/useActivityRuntime";
+import { planAdaptiveQueue } from "../../domain/learning";
 import { dueWords as dueWordsOf } from "../../utils/reviewQueue";
 import { useViewport } from "../../composables/useViewport";
 import { Check, RotateCcw, Volume2 } from "@lucide/vue";
@@ -37,13 +38,25 @@ const allWords = lessons.flatMap((l) => l.words);
 const seq = ref<Word[]>([]);
 const finished = ref(false);
 const rightCount = ref(0);
-
-/** 当前到期队列（含词面信息；词库已删除的孤儿词自动丢弃，见 utils/reviewQueue） */
-const dueWords = computed(() => dueWordsOf(progress.getReviewQueue(), allWords));
+/**
+ * 自适应顺序开关：队列里只要有词带有 listen 维度的记忆状态（阶段 2 引擎数据），
+ * 就按 `planAdaptiveQueue` 的紧迫度顺序出题（最该练的先出、不洗牌）；
+ * 全是旧数据的词保持原来的随机洗牌（向后兼容，ReviewView.test 锁着旧链路）。
+ */
+const adaptiveOrder = ref(false);
 
 /** 一轮结束后仍有到期词 / 未掌握词 */
 const againCount = computed(() => dueWordsOf(progress.getReviewQueue(), allWords).length);
 const unmasteredCount = computed(() => dueWordsOf(progress.getUnmasteredWords(), allWords).length);
+
+/** 当前到期队列（含词面信息；词库已删除的孤儿词自动丢弃，见 utils/reviewQueue）；
+ *  有引擎数据时按"此刻最该练"自适应排序（脆弱词/拖最久的排前面）。 */
+const dueWords = computed(() =>
+  planAdaptiveQueue(dueWordsOf(progress.getReviewQueue(), allWords), {
+    dimensions: ["listen"],
+    stateOf: (w, dim) => progress.progress[w.lessonId]?.words?.[w.id]?.dims?.[dim],
+  })
+);
 
 /* 出题/判题复用听音选图会话与玩法运行时（跨课干扰 + lessonId:id 复合键）。
  * 掌握度落库与今日目标「复习 N 词」由 domain 投影器消费 item_answered 完成
@@ -55,6 +68,8 @@ const session = useActivityRuntime<Word>({
   distractors: () => allWords,
   // 跨课可能有同 id 的词（如 l4/l6 的 blue）→ 用 lessonId:id 做键
   keyOf: (w) => `${w.lessonId}:${w.id}`,
+  // 自适应模式按排好的顺序出题（最紧迫的先出）；旧数据模式保持洗牌
+  preserveOrder: () => adaptiveOrder.value,
   onCorrect: (w) => {
     sfxCorrect();
     rightCount.value++;
@@ -72,6 +87,10 @@ const target = computed(() => q.value?.target ?? null);
 
 function start() {
   seq.value = [...dueWords.value];
+  adaptiveOrder.value = seq.value.some((w) => {
+    const st = progress.progress[w.lessonId]?.words?.[w.id]?.dims?.listen;
+    return Boolean(st && st.stability > 0 && st.lastAt > 0);
+  });
   session.reset();
   rightCount.value = 0;
   finished.value = false;
@@ -114,8 +133,8 @@ function replay() {
 /** 空态说明文案：还有排队中的词就提示一句，否则引导去学新课 */
 const emptyDesc = computed(() =>
   unmasteredCount.value > 0
-    ? `答错或刚学会的单词会按 1 / 3 / 7 天的节奏回到这里。还有 ${unmasteredCount.value} 个词在排队，明天见～`
-    : "答错或刚学会的单词会按 1 / 3 / 7 天的节奏回到这里。先回首页学一课吧！"
+    ? `答错或刚学会的单词会按记忆曲线（记得越牢隔得越久）回到这里。还有 ${unmasteredCount.value} 个词在排队，明天见～`
+    : "答错或刚学会的单词会按记忆曲线（记得越牢隔得越久）回到这里。先回首页学一课吧！"
 );
 </script>
 

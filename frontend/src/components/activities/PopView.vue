@@ -15,7 +15,7 @@ import { onBeforeUnmount, ref, watch } from "vue";
 import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
+import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Word } from "../../data/lessons";
@@ -25,7 +25,6 @@ import GameHud from "./GameHud.vue";
 const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const feedback = useGameFeedback();
 
 /**
@@ -57,11 +56,18 @@ function later(fn: () => void, ms: number) {
 
 const session = useQuizSession<Word>(() => props.words, {
   onProgress: (p) => emit("progress", p),
-  onCorrect: (w) => {
+  onCorrect: (w, firstTry) => {
     const combo = feedback.correct("戳破啦！", "Pop!");
     sfxPop(combo);
     popped.value = w.id;
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    emitItemAnswered({
+      lessonId: w.lessonId,
+      wordId: w.id,
+      correct: true,
+      firstTry,
+      activity: "pop",
+      source: "lesson",
+    });
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
     // 破裂动画 0.42s + 余韵：留 820ms 再换题，孩子来得及看清碎片
     later(advance, 820);
@@ -69,7 +75,14 @@ const session = useQuizSession<Word>(() => props.words, {
   onWrong: (picked) => {
     feedback.wrong();
     sfxWrong();
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
+    emitItemAnswered({
+      lessonId: picked.lessonId,
+      wordId: picked.id,
+      correct: false,
+      firstTry: false,
+      activity: "pop",
+      source: "lesson",
+    });
     wobId.value = picked.id;
     later(() => {
       if (wobId.value === picked.id) wobId.value = null;
