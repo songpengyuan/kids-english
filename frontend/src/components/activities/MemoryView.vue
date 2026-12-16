@@ -9,10 +9,12 @@
  *  - 配对成功加一趟落叶 + 盖章，让"翻对了"有一眼可见的反馈。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { Motion } from "motion-v";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
 import { useGameFeedback } from "../../composables/useGameFeedback";
+import { SPRING } from "../../lib/motion";
 import { shuffleWith } from "../../utils/quizSession";
 import type { Word } from "../../data/lessons";
 import GameScene from "./GameScene.vue";
@@ -200,7 +202,12 @@ onBeforeUnmount(() => {
           data-haptic
           @pointerdown="flipCard(card)"
         >
-          <div class="inner">
+          <Motion
+            class="inner"
+            :initial="false"
+            :animate="{ rotateY: flipped.includes(card.uid) || matchedUids.has(card.uid) ? 180 : 0 }"
+            :transition="SPRING.flip"
+          >
             <div class="back">?</div>
             <div class="face">
               <template v-if="card.kind === 'img'">
@@ -218,7 +225,7 @@ onBeforeUnmount(() => {
               <!-- 配对成功：盖一枚叶子章（只在已配对卡上出现，答错不揭示） -->
               <span v-if="matchedUids.has(card.uid)" class="stamp" aria-hidden="true">✓</span>
             </div>
-          </div>
+          </Motion>
           <!-- 配对瞬间撒出的纸叶 -->
           <span class="spark" aria-hidden="true">
             <i v-for="n in 6" :key="n"></i>
@@ -270,9 +277,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.35s;
+  /* 翻牌旋转由 motion-v 的 <Motion> 弹簧驱动（SPRING.flip），不再用 CSS transition */
 }
-.m-card.flipped .inner { transform: rotateY(180deg); }
 .back, .face {
   position: absolute;
   inset: 0;
@@ -318,7 +324,6 @@ onBeforeUnmount(() => {
   border-color: var(--leaf-cool);
   background: var(--memory-ok);
 }
-.m-card.wrong .inner { transform: rotateY(180deg); }
 .m-card.wrong .face { border-color: var(--red); }
 
 /* 叶子章：配对成功的确认标记 */

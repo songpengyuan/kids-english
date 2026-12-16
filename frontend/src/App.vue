@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { MotionConfig } from "motion-v";
 import CuteBackdrop from "./components/CuteBackdrop.vue";
 import BottomNav from "./components/layout/BottomNav.vue";
 import MascotToucan from "./components/mascot/MascotToucan.vue";
@@ -109,17 +110,21 @@ onMounted(() => {
 </script>
 
 <template>
-  <CuteBackdrop />
-  <!-- 缓存三个页面壳（学习主页 #/course、多课总地图 #/game、课程详情 #/course/:id）：
-       回地图时 GamePath 的 onActivated 对比关卡状态触发解锁动效、恢复滚动位置 -->
-  <router-view v-slot="{ Component }">
-    <KeepAlive include="LearnView,GameView,CourseDetailView">
-      <component :is="Component" />
-    </KeepAlive>
-  </router-view>
-  <BottomNav v-if="showNav" />
-  <!-- 吉祥物「乐乐鸟」：dock 常驻（主 tab/课程详情）+ 玩法页事件出场，全 App 单实例 -->
-  <MascotToucan />
+  <!-- 全局动效策略：声明式 motion 组件统一跟随系统「减弱动态效果」
+       （命令式 useMotion 另在 composable 内用 useReducedMotion 兜底） -->
+  <MotionConfig reduced-motion="user">
+    <CuteBackdrop />
+    <!-- 缓存三个页面壳（学习主页 #/course、多课总地图 #/game、课程详情 #/course/:id）：
+         回地图时 GamePath 的 onActivated 对比关卡状态触发解锁动效、恢复滚动位置 -->
+    <router-view v-slot="{ Component }">
+      <KeepAlive include="LearnView,GameView,CourseDetailView">
+        <component :is="Component" />
+      </KeepAlive>
+    </router-view>
+    <BottomNav v-if="showNav" />
+    <!-- 吉祥物「乐乐鸟」：dock 常驻（主 tab/课程详情）+ 玩法页事件出场，全 App 单实例 -->
+    <MascotToucan />
+  </MotionConfig>
 </template>
 
 <style>

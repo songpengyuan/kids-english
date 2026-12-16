@@ -27,6 +27,8 @@ function kidsPwa() {
       // 注入 sw 预缓存清单 → 首次安装即缓存全部应用代码，断网首开不再白屏。
       const shellAssets = Object.keys(bundle)
         .filter((n) => /^assets\/.*\.(js|css|woff2)$/.test(n))
+        // 开发用实验室（/lab/*）不进壳预缓存：参照页及其依赖（如 matter-js）不该占首次安装体积
+        .filter((n) => !/^assets\/(MotionLabView|SkeuoLabView)-/.test(n))
         .sort()
       this.emitFile({
         type: 'asset',
@@ -77,13 +79,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     plugins: [
-      vue({
-        template: {
-          compilerOptions: {
-            isCustomElement: (tag) => tag === 'model-viewer',
-          },
-        },
-      }),
+      vue(),
       // Tailwind v4：@theme inline 只映射现有 token，不引入新色板（见 src/styles/tailwind.css）
       tailwindcss(),
       kidsPwa(),

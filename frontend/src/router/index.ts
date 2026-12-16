@@ -172,6 +172,13 @@ export const appRoutes: RouteRecordRaw[] = [
       component: () => import("../views/lab/SkeuoLabView.vue"),
       meta: { title: "拟物对比" },
     },
+    // 动效实验室（开发用）：统一动效契约（motion-v）+ 2D 物理（matter-js）活样例
+    {
+      path: "/lab/motion",
+      name: "lab-motion",
+      component: () => import("../views/lab/MotionLabView.vue"),
+      meta: { title: "动效实验室" },
+    },
 
     // 未知路径兜底：只匹配不 redirect，交由守卫统一送回课程主页
     { path: "/:pathMatch(.*)*", name: "not-found", component: { render: () => null } },

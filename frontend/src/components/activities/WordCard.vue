@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { speak } from "../../services/speech";
 import { sfxTap } from "../../services/effects";
 import { useProgressStore } from "../../stores/progress";
+import { useMotion } from "../../composables/useMotion";
 import type { Word } from "../../data/lessons";
 import { Check, Volume2 } from "@lucide/vue";
 
@@ -26,8 +27,8 @@ const emit = defineEmits<{ tap: [word: Word] }>();
 const progress = useProgressStore();
 
 const imgFailed = ref(false);
-const popping = ref(false);
-const rootEl = ref(null);
+const rootEl = ref<HTMLElement | null>(null);
+const { wiggle } = useMotion();
 
 /**
  * 入场动画用响应式开关管理，而不是手动摘类名。
@@ -43,11 +44,10 @@ const enterDelay = computed(
   () => Math.min(Math.max(props.enterIndex, 0), 8) * 0.06 + "s"
 );
 
-/** 点击反馈动画：animate.css 的 tada（摇摆放大），全程卡片保持可见 */
+/** 点击反馈动画：motion-v 摇摆放大（统一走 lib/motion 预设，替代 animate.css tada） */
 function pop() {
   entering.value = false; // 从此入场动画彻底退场（响应式，Vue 负责摘干净）
-  popping.value = false;
-  requestAnimationFrame(() => (popping.value = true));
+  wiggle(rootEl.value);
 }
 
 /** 点图片：读单词；点单词：也读单词（慢速+中文提示） */
@@ -72,12 +72,8 @@ function onWord() {
   <div
     ref="rootEl"
     class="word-card"
-    :class="[
-      size,
-      { 'anim-pop': entering, animate__animated: popping, animate__tada: popping, animate__faster: popping }
-    ]"
+    :class="[size, { 'anim-pop': entering }]"
     :style="entering ? { animationDelay: enterDelay } : null"
-    @animationend.self="popping = false"
   >
     <div class="pic" data-haptic @click="onImage" :title="'点击听发音：' + word.en">
       <!-- 颜色词：只显示一个小色点，不要大图 -->

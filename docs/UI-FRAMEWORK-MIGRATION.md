@@ -136,3 +136,52 @@ node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
 > **迁移原则**：reka-ui 的价值在「交互行为」（焦点、键盘、状态机），
 > 纯展示/已良好设计的组件不强行迁移。全量替换 = 所有**适合**的交互组件完成替换，
 > 而非把 90 个 `.vue` 无差别重写（那只会制造回归）。
+
+---
+
+## 7. 动效与物理层（2026-12-16 第二批：motion-v + @vueuse/core + matter-js）
+
+> 目标：**能交给主流库的交互不再手写曲线**；同类事件同一手感，后续新组件直接复用契约。
+
+### 7.1 引入清单（及为什么不引别的）
+
+| 库 | 版本 | 用途 | 备注 |
+|---|---|---|---|
+| `motion-v` | 2.14.1 | 弹簧 / 果冻回弹 / 拖拽 / 翻牌 | Motion 官方 Vue 适配：`animate`、`useSpring`、`<Motion>`、`MotionConfig` |
+| `@vueuse/core` | 14.4.0 | 手势 / 媒体查询工具 | 对齐 reka-ui 的 `^14.1.0`（避免 pnpm 并存 14/15 两份）；`usePreferredReducedMotion` 已用于减弱动效 |
+| `matter-js` + `@types/matter-js` | 0.20.0 / 0.20.2 | 2D 刚体物理 | 仅 `lib/physics.ts` + `/lab/motion` 使用，动态 chunk |
+| 移除 | — | `animate.css`（只 `WordCard` 用 1 个 tada）、`@google/model-viewer`（全仓无引用） | |
+| 暂缓 | — | `howler.js`（等 BGM 音频与静音语义确定）、`lottie-web`（等设计资源） | 不装未使用依赖 |
+
+### 7.2 统一动效契约
+
+- `src/lib/motion.ts`：`SPRING`（`press` / `pop` / `flip` / `jelly` / `soft`，按交互语义取用）、
+  `TWEEN.wiggle` + `WIGGLE_KEYFRAMES`（点击摇摆，替代 animate.css tada）、`DRAG_SPRING`（拖拽释放回弹）。
+  **组件不再各自写曲线数字**；颜色/间距仍只走 tokens.css。
+- `src/composables/useMotion.ts`：命令式入口 `spring(el, frames, preset)` / `wiggle(el)`；
+  声明式直接 `<Motion :animate :transition="SPRING.flip">`。
+- 减弱动效：`App.vue` 套 `<MotionConfig reduced-motion="user">` 兜声明式；
+  `useMotion` 用 `@vueuse/core` 的 `usePreferredReducedMotion` 跳过命令式。
+
+### 7.3 已迁移 / 验证
+
+- `WordCard`：点击 tada → `useMotion().wiggle()`；`animate.css` 引入与依赖均已移除。
+- `MemoryView` 翻牌：CSS transition → `<Motion :animate="{ rotateY }" :transition="SPRING.flip">`（弹簧收束）；
+  对外 `.flipped` / `.matched` / `.wrong` 类名契约保留，6 个既有测试全过。
+- 开发参照页 `/lab/motion`：SPRING 预设、翻牌/拖拽回弹、matter-js 物理盒（不进底栏，与 `/lab/skeuo` 同级）。
+- PWA 壳预缓存排除 `/lab/*` chunk（vite.config.js）：matter-js 不应占首次安装体积。
+
+### 7.4 2D 物理（matter-js）
+
+- 需要碰撞/堆叠/约束/拖拽惯性的玩法统一 `createPhysicsBox()` + `jellyBall()`；
+  `lib/__tests__/physics.test.ts` 锁行为（下落、反弹、不穿墙、gravityY=0 不落）。
+- **果冻回弹不是刚体物理**：那属于弹簧动画（motion-v）；matter-js 只在真碰撞时用，且只在对应页面动态 import。
+- 体积：motion-v 让主包由约 108KB → 169KB gzip（matter-js 在 `/lab` 独立 chunk 约 28KB gzip）。
+  后续若需控体积，评估 `LazyMotion` / `domAnimation` 子集。
+
+### 7.5 留给后续
+
+- 拖拽类玩法（Order / Puzzle / Match）手写 pointer 逻辑含多指隔离、防误触、落点判定且有测试，**不整体重写**；
+  新拖拽交互优先 `<Motion drag>` 或 `@vueuse/core` 的 `useDraggable`。
+- 背景音乐：`howler.js` + 与 `sound.ts` 静音开关的语义边界，待有 BGM 音频资源再引入。
+- Lottie：待设计产出矢量动画再引入。
