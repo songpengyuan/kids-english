@@ -23,6 +23,7 @@ import { bigCelebrate, celebrate } from "../services/effects";
 import { speak } from "../services/speech";
 import { hapticTap } from "../services/haptics";
 import { track } from "../services/telemetry";
+import { emitSessionCompleted } from "../domain";
 import { useMascot } from "./useMascot";
 
 /**
@@ -67,13 +68,10 @@ export interface UseLessonFlowOptions {
   router: Router;
   progress: {
     setLastLesson: (id: string) => void;
-    addDailyActivity: (seconds: number) => void;
-    setGameStars: (lessonId: string, actKey: string, stars: number) => void;
     progress: Record<string, Record<string, unknown>>;
   };
   streak: {
-    /** 完成一个关卡；firstTime = 该关首次通关（重刷不计入"新学 1 关"） */
-    markNewLevel: (firstTime?: boolean) => boolean;
+    /** 今日目标是否达成（结算事件前后对比，判断「刚达成」） */
     todayDone: boolean;
   };
   isNarrow: ComputedRef<boolean>;
@@ -96,7 +94,6 @@ export interface UseLessonFlow {
   afterGame: (stars?: number) => void;
   afterSong: () => void;
   goNextLevel: () => void;
-  settleActivity: () => void;
 }
 
 export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
@@ -213,28 +210,22 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     router.push(`/course/${quest.nextLevel.value.lessonId}/game/quest?step=${quest.nextLevel.value.actKey}`);
   }
 
-  /** 结算一次玩法会话：累计今日时长与玩法数（家长报告数据源），并上报埋点 */
-  function settleActivity() {
-    const sec = actStart ? (Date.now() - actStart) / 1000 : 0;
-    const key = actKey;
-    progress.addDailyActivity(sec);
+  /**
+   * 取本次玩法会话时长并复位计时。
+   * 星数、今日学情、连击、埋点统一经 `session_completed` 事件由投影器消费
+   * （domain/projectors/：course 写星 / daily 累计时长 / streak 记新学关卡 /
+   * telemetry 上报 activity_done）——流程编排只负责发这一个事实。
+   */
+  function finishSession(info: {
+    lessonId: string;
+    activity: string;
+    stars: number;
+    firstTime: boolean;
+  }) {
+    const durationSec = actStart ? (Date.now() - actStart) / 1000 : 0;
     actStart = 0;
     actKey = "";
-    // 埋点（ADR-004）：把这次玩法会话记为一条 activity_done。
-    // 与 addDailyActivity **同源但不同口径**：这条进 events → daily_stats，
-    // 供北极星「每周主动学习分钟数」用；addDailyActivity 是家长报告的展示口径。
-    // 两者数字不一致是正常的，不要互相读（见 docs/PROGRESS-DATA.md §7）。
-    // <1s 视为误触，不上报 —— 否则菜单来回点会刷出大量 0 秒事件。
-    if (sec >= 1) {
-      track("activity_done", {
-        lesson_id: lesson.value?.id ?? "",
-        activity: key,
-        seconds: Math.round(sec),
-        // 注意不要在这里显式传 active：§7.2 口径里「主动/被动」= 会话来源
-        // （孩子自己发起 vs 家长开门），由 telemetry.track() 统一注入，
-        // 调用方写死会覆盖会话语义（2026-10-25 周视图落地时差点改错）。
-      });
-    }
+    emitSessionCompleted({ ...info, durationSec });
   }
 
   function afterGame(stars?: number) {
@@ -246,8 +237,10 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     // stage 只存裸 act，这里不能再就地读它
     const actKeyFull = actKey || stage.value;
     lastActKey.value = actKeyFull;
-    // 首次通关判定要在写星之前取（写进去就都成"已完成"了）
+    // 首次通关判定要在结算事件之前取（事件投影器会写入星数）
     const firstTime = !((progress.progress[lessonId]?.[actKeyFull] as number | undefined) ?? 0);
+    // 今日目标「刚达成」= 结算事件前后 todayDone 从 false → true
+    const wasGoalDone = streak.todayDone;
     // 收藏册贴纸（2026-11-15）：写星**前后**对比玩法关完成数，"差一枚变全齐"
     // 的那一瞬才算解锁（重玩已齐的课不重复报）。口径与 LessonLevelList 宝箱门/
     // 收藏册一致：只数玩法关，不含 chest
@@ -259,15 +252,12 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
         return levels.filter((l) => completed.includes(l.actKey)).length;
       };
       const before = countDone();
-      progress.setGameStars(lessonId, actKeyFull, s);
+      finishSession({ lessonId, activity: actKeyFull, stars: s, firstTime });
       stickerJustUnlocked = levels.length > 0 && before === levels.length - 1 && countDone() === levels.length;
     } else {
-      progress.setGameStars(lessonId, actKeyFull, s);
+      finishSession({ lessonId, activity: actKeyFull, stars: s, firstTime });
     }
-    settleActivity();
-    // 今日目标：新学 1 关（首次通关）+ 复习到期词（复习页记）
-    const first = streak.markNewLevel(firstTime);
-    streakJustHit.value = first && streak.todayDone;
+    streakJustHit.value = !wasGoalDone && streak.todayDone;
     if (quest.questMode.value) {
       finishQuestStep();
     } else {
@@ -283,10 +273,16 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     stage.value = "result";
     lastStars.value = 1;
     lastActKey.value = "song";
-    // 童谣星数由 SongView 内部记（markSong 幂等），这里只累计今日学情
-    settleActivity();
-    const first = streak.markNewLevel(true);
-    streakJustHit.value = first && streak.todayDone;
+    const wasGoalDone = streak.todayDone;
+    // 童谣星数由 SongView 内部记（markSong 幂等）；事件投影 course 层同样幂等，
+    // 这里统一走 session_completed 把今日学情/连击/埋点一起结算
+    finishSession({
+      lessonId: lesson.value?.id ?? "",
+      activity: "song",
+      stars: 1,
+      firstTime: true,
+    });
+    streakJustHit.value = !wasGoalDone && streak.todayDone;
     if (quest.questMode.value) finishQuestStep();
     settleCheer(false, 1, quest.questMode.value);
   }
@@ -342,6 +338,5 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     afterGame,
     afterSong,
     goNextLevel,
-    settleActivity
   };
 }

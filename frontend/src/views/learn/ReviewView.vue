@@ -16,7 +16,7 @@ import { useStreakStore } from "../../stores/streak";
 import { useRouter } from "vue-router";
 import { speak } from "../../services/speech";
 import { bigCelebrate, sfxCorrect, sfxWrong, sfxTap } from "../../services/effects";
-import { useQuizSession } from "../../composables/useQuizSession";
+import { useActivityRuntime } from "../../composables/useActivityRuntime";
 import { dueWords as dueWordsOf } from "../../utils/reviewQueue";
 import { useViewport } from "../../composables/useViewport";
 import { Check, RotateCcw, Volume2 } from "@lucide/vue";
@@ -45,8 +45,13 @@ const dueWords = computed(() => dueWordsOf(progress.getReviewQueue(), allWords))
 const againCount = computed(() => dueWordsOf(progress.getReviewQueue(), allWords).length);
 const unmasteredCount = computed(() => dueWordsOf(progress.getUnmasteredWords(), allWords).length);
 
-/* 出题/判题复用听音选图会话（跨课干扰 + lessonId:id 复合键） */
-const session = useQuizSession<Word>(() => seq.value, {
+/* 出题/判题复用听音选图会话与玩法运行时（跨课干扰 + lessonId:id 复合键）。
+ * 掌握度落库与今日目标「复习 N 词」由 domain 投影器消费 item_answered 完成
+ * （source="review" 时连击投影器记 markReview）。 */
+const session = useActivityRuntime<Word>({
+  activity: "review",
+  source: "review",
+  words: () => seq.value,
   distractors: () => allWords,
   // 跨课可能有同 id 的词（如 l4/l6 的 blue）→ 用 lessonId:id 做键
   keyOf: (w) => `${w.lessonId}:${w.id}`,
@@ -54,13 +59,10 @@ const session = useQuizSession<Word>(() => seq.value, {
     sfxCorrect();
     rightCount.value++;
     speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    progress.recordWord(w.lessonId, w.id, { correct: 1 }); // SRS 进一级
-    streak.markReview(1); // 今日目标：复习到期词
     setTimeout(next, 1100); // 复习页节奏：答对后自动进下一题
   },
-  onWrong: (picked) => {
+  onWrong: () => {
     sfxWrong();
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 }); // 打回 stage 0
   },
 });
 

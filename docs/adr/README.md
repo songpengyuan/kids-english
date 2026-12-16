@@ -27,6 +27,7 @@
 | [ADR-005](./ADR-005-media-lifecycle-and-child-privacy.md) | 录音资产生命周期与儿童隐私边界 | Accepted（2026-10-17 落地；2026-10-24 补录音出仓处置） | 数据/合规 | 第 1 条真实录音入库前 |
 | [ADR-006](./ADR-006-listen-player-page-visibility.md) | 磨耳朵播放页「浮层让位」而非「藏掉底栏」 | Accepted（2026-10-17 落地） | 前端/导航 | 已完成 |
 | [ADR-007](./ADR-007-capability-fields-flat-with-gates.md) | 课时能力字段：扁平可缺省 + 校验闸门 | Accepted（2026-10-24 落地） | 内容/契约 | 已完成 |
+| [ADR-008](./ADR-008-domain-events-and-activity-runtime.md) | 领域事件层与玩法运行时（阶段 1） | Accepted（2026-12-16 落地：投影器 + useActivityRuntime，QuizView/ReviewView 试点） | 前端/领域架构 | 阶段 1 试点完成 |
 
 状态取值：`Proposed`（提案，待拍板）/ `Accepted`（已拍板）/ `Deprecated` / `Superseded by ADR-NNN`。
 

@@ -13,6 +13,7 @@ import { initHaptics, hapticsInfo } from './services/haptics'
 import { initTheme } from './services/theme'
 import { initErrorCapture } from './utils/errors'
 import { pendingEvents } from './services/telemetry'
+import { ensureDomainProjectors } from './domain'
 
 // 先应用主题再挂载，避免暗色用户刷新时闪白
 initTheme()
@@ -23,7 +24,10 @@ router.afterEach((to) => {
   document.title = t && t !== "丞丞ABC" ? `${t} · 丞丞ABC` : "丞丞ABC";
 });
 
-createApp(App).use(createPinia()).use(router).mount('#app')
+const app = createApp(App).use(createPinia()).use(router)
+// 领域事件投影器（掌握度/今日学情/连击/埋点）在挂载前装配一次
+ensureDomainProjectors()
+app.mount('#app')
 
 // Safari 没有 Vibration API，挂载后给可点元素叠加透明 switch 以获得原生触感
 initHaptics()

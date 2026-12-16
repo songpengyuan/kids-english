@@ -12,8 +12,7 @@
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { speak } from "../../services/speech";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
-import { useProgressStore } from "../../stores/progress";
-import { useQuizSession } from "../../composables/useQuizSession";
+import { useActivityRuntime } from "../../composables/useActivityRuntime";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import { useFlyToEl } from "../../composables/useFlyToEl";
@@ -26,7 +25,6 @@ import GameScene from "./GameScene.vue";
 const props = defineProps<{ words: Word[] }>();
 const emit = defineEmits(["done", "progress", "total", "home"]);
 
-const progress = useProgressStore();
 const mascot = useMascot();
 const feedback = useGameFeedback();
 const imgFail = ref<Record<string, boolean>>({});
@@ -78,12 +76,15 @@ async function feedBird(w: Word) {
   moodTimer = window.setTimeout(() => (birdMood.value = "idle"), 1200);
 }
 
-const session = useQuizSession<Word>(() => props.words, {
+const session = useActivityRuntime<Word>({
+  activity: "quiz",
+  source: "lesson",
+  words: () => props.words,
   onProgress: (p) => emit("progress", p),
   onCorrect: async (w) => {
     const combo = feedback.correct();
     sfxCorrect(combo);
-    progress.recordWord(w.lessonId, w.id, { correct: 1 });
+    // 掌握度落库由 domain 投影器消费 item_answered 完成（useActivityRuntime 上报）
     // 图卡飞入鸟嘴 → 鸟嚼 → 播单词音 → "太棒了"（串行不互相打断）
     await feedBird(w);
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
@@ -94,7 +95,6 @@ const session = useQuizSession<Word>(() => props.words, {
   onWrong: async (picked) => {
     feedback.wrong();
     sfxWrong();
-    progress.recordWord(picked.lessonId, picked.id, { wrong: 1 });
     // 鸟垂头；点错也播放所点单词的读音（孩子知道自己点的是什么）
     birdMood.value = "oops";
     if (moodTimer !== null) clearTimeout(moodTimer);
@@ -106,7 +106,6 @@ const session = useQuizSession<Word>(() => props.words, {
   onExplore: (w) => {
     sfxTap();
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
-    progress.recordWord(w.lessonId, w.id, { seen: 1 });
   },
 });
 
