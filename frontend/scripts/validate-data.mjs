@@ -184,6 +184,14 @@ try {
         if (!existsSync(join(root, rel))) warns.push(`课时 ${l.id} 单词图缺失（将降级 emoji）：${img}`);
       }
     }
+    // 课程封面软校验（缺失可降级 emoji 文本，只告警）：
+    // l14/l15/l16 曾有三课没有封面文件 → 列表里最后三课显示系统 emoji，且和
+    // 前七课的 3D 插画封面画风不统一（用户口径 2026-10-26）。查盘兜住"登记了
+    // 码位但文件没进仓库"，以及"新课时忘了补封面"两种情况。
+    const coverCps = [...(l.emoji || "")].map((c) => c.codePointAt(0).toString(16)).filter((c) => c !== "fe0f");
+    if (coverCps.length === 1 && !existsSync(join(root, "public", "covers", `${coverCps[0]}.webp`))) {
+      warns.push(`课时 ${l.id} 缺课程封面 public/covers/${coverCps[0]}.webp（列表将回退系统 emoji）`);
+    }
   }
 
   /* ---------- 2. heroes ---------- */
