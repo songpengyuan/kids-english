@@ -1,22 +1,24 @@
 <script setup lang="ts">
 /**
- * 乐园首页（#/course）—— 「今日冒险岛」（2026-12-15 全站游戏化 · 波 A）
+ * 乐园首页（#/course）—— 「今日冒险岛」逐个铺开（动线 2026-12-16）。
  *
- * 孩子第一眼看到的是「今天玩什么」，不是课程列表网页：
- *  - 首屏一颗最大软胶主门：「继续玩」或「今日冒险」；
- *       有进行中的课 → 进那课地图；没有 → 进度里最近一课（_last）；没有进度 → 第一课。
- *  - 下面横向课时小岛（图 + 英文短标题 + 指示灯）：点岛直达 #/course/:id 关卡世界，
- *       不再经过 #/course/:id/about 介绍长文（介绍页降为家长/次入口）。
- *  - 色彩全部走 tokens.css 的 --home-* / --adv-* / --sk-*，暗色随 data-theme=dark 切换。
+ * 旧版把 10 门课的小岛排成 5×2 一屏全摊给孩子（家长反馈"动线有点问题"）。
+ * 现在参考叽里呱啦 / 学而思的「今天学什么 + 学习路径」：
+ *  - 首屏一颗最大软胶主门：今天这一课（继续玩 / 开始玩 / 今日冒险），点它直达 #/course/:id；
+ *  - 下面「学习足迹」只列已经走过的课（学完 = done、学过一半 = walked，可点回去接着玩）
+ *    + 一格下一课虚线剪影（不可点、不露封面和标题）；
+ *  - 其余课时藏在后面，只告诉孩子「后面还有 N 课」，不把入口一次全铺出来。
+ * 选哪一课 / 下一课是谁的规则见 utils/journey.ts（单测 journey.test.ts）。
  *
- * 历史：2026-09-28 起是上下滚动双列课程卡；课程进度键/奖励口径不在本文件。
+ * 色彩全部走 tokens.css 的 --home-* / --adv-* / --sk-*，暗色随 data-theme=dark 切换。
  */
 import { computed } from "vue";
 import { useRouter } from "vue-router";
-import { activityKeys, type Lesson } from "../../../data/lessons";
+import type { Lesson } from "../../../data/lessons";
 import { useContentStore } from "../../../stores/content";
 import { useProgressStore } from "../../../stores/progress";
 import { speak } from "../../../services/speech";
+import { buildHomeJourney } from "../../../utils/journey";
 import AdventureDoor from "../../../components/home/AdventureDoor.vue";
 import LessonIsland from "../../../components/home/LessonIsland.vue";
 
@@ -27,43 +29,32 @@ const router = useRouter();
 /** 课程数据源：后端内容 API 优先（远端详情为准、本地补缺口），离线自动回退本地静态 */
 const lessons = content.lessons;
 
-/** 显示顺序：按 date 升序 = 培训班实际上课顺序（无日期的排最后）。
- *  排序事实归数据层——曾经手写 OFFICIAL_ORDER 课时 id 列表，l10 上线时漏改
- *  被排到末尾，新课也会继续漏；改由 date 派生后加课零改动。 */
+/** 显示顺序：按 date 升序 = 培训班实际上课顺序（无日期的排最后）。 */
 const orderedLessons = computed(() =>
   [...lessons].sort((a, b) => (a.date ?? "9999-12-31").localeCompare(b.date ?? "9999-12-31"))
 );
 
-/** 有进度但尚未整课通关（短冒险完成 ≠ 整课通关：仍按 activityKeys 口径判定） */
-function inProgress(l: Lesson): boolean {
-  return progress.isPlayed(l.id) && !progress.isCompleted(l.id, activityKeys(l));
-}
-
-/** 主门指向的课：进行中 → 最近（_last）→ 玩过的课 → 第一课 */
-const mainLesson = computed<Lesson | null>(() => {
-  const ordered = orderedLessons.value;
-  if (!ordered.length) return null;
-  const last = progress.lastLesson ? ordered.find((l) => l.id === progress.lastLesson) ?? null : null;
-  if (last && inProgress(last)) return last;
-  const doing = ordered.find((l) => inProgress(l));
-  if (doing) return doing;
-  if (last) return last;
-  return ordered.find((l) => progress.isPlayed(l.id)) ?? ordered[0];
-});
-
-/** 主行动文案：有短冒险的课（games 含 cannon）叫「今日冒险」，其余叫「继续玩」 */
-const mainLabel = computed(() =>
-  mainLesson.value?.games?.includes("cannon") ? "今日冒险" : "继续玩"
+/** 首页学习旅程：今日课 + 已走过 + 一格下一课剪影 + 藏在后面的课数 */
+const journey = computed(() =>
+  buildHomeJourney(orderedLessons.value, {
+    record: (id) => progress.progress[id] as Record<string, unknown> | undefined,
+    played: (id) => progress.isPlayed(id),
+    lastLessonId: progress.lastLesson ?? null,
+  })
 );
 
-function isPlayed(l: Lesson): boolean {
-  return progress.isPlayed(l.id);
-}
-function isDone(l: Lesson): boolean {
-  return progress.isCompleted(l.id, activityKeys(l));
-}
+/** 主门指向的课（今天学这一课） */
+const mainLesson = computed<Lesson | null>(() => journey.value.current);
 
-/** 点主门 / 小岛：都直接进本课地图（#/course/:id），不新路由、不进介绍长文 */
+/** 主行动文案：有短冒险的课（games 含 cannon）叫「今日冒险」；玩过叫「继续玩」；全新叫「开始玩」 */
+const mainLabel = computed(() => {
+  const l = mainLesson.value;
+  if (!l) return "";
+  if (l.games?.includes("cannon")) return "今日冒险";
+  return journey.value.currentPlayed ? "继续玩" : "开始玩";
+});
+
+/** 点主门 / 已走过的小岛：都直接进本课关卡世界（#/course/:id），不新路由、不进介绍长文 */
 function enter(l: Lesson | null) {
   if (!l) return;
   speak(l.title, { ttsOnly: true });
@@ -78,18 +69,30 @@ function enter(l: Lesson | null) {
         <AdventureDoor :lesson="mainLesson" :label="mainLabel" @open="enter(mainLesson)" />
       </div>
 
-      <section class="islands" aria-label="课时小岛">
-        <h2 class="islands-title">课时小岛</h2>
+      <section v-if="journey.walked.length || journey.next" class="islands" aria-label="学习足迹">
+        <header class="islands-head">
+          <h2 class="islands-title">学习足迹</h2>
+          <p v-if="journey.hiddenCount > 0" class="islands-note">
+            后面还有 <b>{{ journey.hiddenCount }}</b> 课，学完这一课再铺开
+          </p>
+          <p v-else-if="journey.allDone" class="islands-note islands-note--done">全部学完啦，真棒！</p>
+          <p v-else class="islands-note">学过的课，点回去再玩</p>
+        </header>
         <div class="island-rail">
           <LessonIsland
-            v-for="l in orderedLessons"
-            :key="l.id"
-            :lesson="l"
-            :played="isPlayed(l)"
-            :done="isDone(l)"
-            :current="l.id === mainLesson?.id"
-            @open="enter(l)"
+            v-for="step in journey.walked"
+            :key="step.lesson.id"
+            :lesson="step.lesson"
+            :played="true"
+            :done="step.status === 'done'"
+            :current="false"
+            @open="enter(step.lesson)"
           />
+          <div v-if="journey.next" class="island-ghost" role="img" aria-label="下一课，还没解锁">
+            <span class="island-ghost__cover" aria-hidden="true">?</span>
+            <span class="island-ghost__title">下一课</span>
+            <span class="island-ghost__sub">学完这一课就亮</span>
+          </div>
         </div>
       </section>
     </div>
@@ -123,7 +126,7 @@ function enter(l: Lesson | null) {
   padding:
     max(var(--gap-m), env(safe-area-inset-top))
     var(--pad-x)
-    var(--gap-l);
+    calc(var(--gap-l) + 76px);
 }
 .home-scroll::-webkit-scrollbar {
   display: none;
@@ -137,6 +140,14 @@ function enter(l: Lesson | null) {
   gap: var(--gap-s);
   min-height: 0;
 }
+.islands-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px var(--gap-s);
+  padding-inline: 2px;
+}
 .islands-title {
   margin: 0;
   font-size: var(--fs-small);
@@ -144,6 +155,22 @@ function enter(l: Lesson | null) {
   color: var(--home-island-ink);
   /* 天空是浅蓝/深蓝渐变，标题叠在场景上：用场景底色的柔和对比 */
   text-shadow: 0 1px 0 color-mix(in srgb, var(--home-sky-top) 60%, transparent);
+}
+.islands-note {
+  margin: 0;
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-mid);
+  color: var(--home-island-ink);
+  opacity: 0.78;
+}
+.islands-note b {
+  color: var(--brand);
+  font-weight: var(--fw-strong);
+}
+.islands-note--done {
+  color: var(--gold);
+  font-weight: var(--fw-strong);
+  opacity: 1;
 }
 .island-rail {
   display: flex;
@@ -164,43 +191,71 @@ function enter(l: Lesson | null) {
   scroll-snap-align: start;
 }
 
-/* 平板/桌面：从"横向滑轨"改成网格（10 门课在 iPad 横屏正好 5×2 两行铺满），
-   一屏看全所有课时小岛，不再只露出前 6 个、下面空一大片。 */
+/* 下一课剪影：虚线壳，不可点、不露封面/标题 */
+.island-ghost {
+  flex: none;
+  width: clamp(104px, 27vw, 148px);
+  min-height: clamp(128px, 22vh, 172px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-xs);
+  padding: var(--gap-s) var(--gap-xs);
+  border-radius: var(--radius);
+  border: 3px dashed color-mix(in srgb, var(--home-island-edge) 80%, transparent);
+  background: color-mix(in srgb, var(--home-island-face) 38%, transparent);
+  color: var(--home-island-soft);
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.island-ghost__cover {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 14vw, 84px);
+  height: clamp(54px, 14vw, 84px);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--home-lamp-off) 45%, transparent);
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: var(--fw-strong);
+  line-height: 1;
+}
+.island-ghost__title {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  line-height: 1.18;
+}
+.island-ghost__sub {
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-mid);
+  opacity: 0.85;
+  line-height: 1.2;
+}
+
+/* 平板/桌面：足迹只露已走过的几颗，横向流式排列（不再 5×2 把所有课铺满） */
 @media (min-width: 600px) {
   .home-scroll {
     padding-inline: calc(var(--pad-x) + var(--gap-m));
-    padding-bottom: max(var(--gap-m), env(safe-area-inset-bottom));
-  }
-  .islands {
-    flex: 1;
-    min-height: 0;
-    gap: var(--gap-s);
+    /* 左下角常驻乐乐鸟 dock：底部多留一截避免压住最后一行小岛 */
+    padding-bottom: max(calc(var(--gap-m) + 64px), calc(env(safe-area-inset-bottom) + 64px));
   }
   .islands-title {
     font-size: var(--fs-body);
-    padding-left: 2px;
+  }
+  .islands-note {
+    font-size: var(--fs-small);
   }
   .island-rail {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
-    gap: var(--gap-m);
+    flex-wrap: wrap;
     overflow: visible;
+    gap: var(--gap-m);
     margin-inline: 0;
     padding: 0;
   }
   .island-rail > * {
-    width: auto;
-    height: 100%;
-    min-height: 0;
+    width: clamp(112px, 11vw, 148px);
     scroll-snap-align: none;
-  }
-}
-@media (min-width: 768px) and (orientation: landscape) {
-  .island-rail {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 </style>

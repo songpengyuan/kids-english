@@ -86,6 +86,8 @@ import { usePlayerStore } from "../../stores/player";
 import { useProgressStore } from "../../stores/progress";
 import { useAuthStore } from "../../stores/auth";
 import { lessons, activityKeys, splitActKey } from "../../data/lessons";
+import { lessonLevels } from "../../data/pathLevels";
+import { levelChapters } from "../../utils/levelChapters";
 
 /** jsdom 没有 ResizeObserver（LearnView/GamePath 会用到） */
 class RO {
@@ -124,25 +126,42 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 四域主页面 ---------- */
 
-  it("学习主页（今日冒险岛：首屏主门 + 横向课时小岛，按 date 上课顺序排列）", async () => {
+  it("学习主页（今日冒险岛：主门指向今日课 + 学习足迹只露走过的课与一格下一课剪影）", async () => {
     const w = await mountPage(LearnView, "/course");
     const door = w.find(".adv-door");
     expect(door.exists()).toBe(true);
-    expect(door.text()).toMatch(/继续玩|今日冒险/);
-    // 课时小岛：每课一颗（图 + 英文短标题），按 date 升序 l5 排第一
-    const islands = w.findAll(".island");
-    expect(islands).toHaveLength(lessons.length);
-    expect(islands[0].text()).toContain("I Am the Music Man");
-    expect(w.text()).toContain("Walking In The Jungle");
+    expect(door.text()).toMatch(/开始玩|继续玩|今日冒险/);
+    // 全新开始：主门指向 date 最早的课（l5 I Am the Music Man）
+    expect(door.text()).toContain("I Am the Music Man");
+    // 动线逐个铺开：不再一屏把 10 课小岛全摊出来
+    expect(w.findAll(".island")).toHaveLength(0);
+    expect(w.text()).not.toContain("Walking In The Jungle");
+    // 下一课只露一格不可点的剪影（不露封面/标题）
+    const ghost = w.find(".island-ghost");
+    expect(ghost.exists()).toBe(true);
+    expect(ghost.element.tagName).not.toBe("BUTTON");
+    expect(ghost.find("button").exists()).toBe(false);
+    expect(ghost.text()).toContain("下一课");
+    // 其余课时藏在后面，只报数
+    expect(w.find(".islands-note").text()).toContain(String(lessons.length - 2));
     expect(errors).toEqual([]);
   });
 
-  it("课时小岛点击 → 直接进本课关卡世界 #/course/:id（不再经过介绍长文）", async () => {
-    const w = await mountPage(LearnView, "/course");
-    const islands = w.findAll(".island");
-    const first = [...lessons].sort((a, b) =>
+  it("学习足迹小岛点击 → 直接进本课关卡世界 #/course/:id（学完的课可回放，不再经过介绍长文）", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useProgressStore();
+    const ordered = [...lessons].sort((a, b) =>
       (a.date ?? "9999-12-31").localeCompare(b.date ?? "9999-12-31")
-    )[0];
+    );
+    const first = ordered[0];
+    for (const k of activityKeys(first)) store.setGameStars(first.id, k, 2);
+    const w = await mountPage(LearnView, "/course", {}, pinia);
+    // 学完 l5 → 主门自动换成上课顺序里的下一课，学习足迹只列走过的 l5 + 一格下一课剪影
+    expect(w.find(".adv-door").text()).toContain(ordered[1].title);
+    const islands = w.findAll(".island");
+    expect(islands).toHaveLength(1);
+    expect(islands[0].text()).toContain("I Am the Music Man");
     await islands[0].trigger("click");
     await flushPromises();
     const router = (w.vm as unknown as { $router: Router }).$router;
@@ -251,23 +270,76 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 课程域 ---------- */
 
-  it("课程详情 game 视图（本课卡片列表：11 玩法卡 + 1 宝箱卡，序号本课内）", async () => {
+  it("课程详情 game 视图（闯关小径：只露当前关 + 下一关剪影，序号本课内）", async () => {
     const w = await mountPage(CourseDetailView, "/course/l10", { view: "game" });
     // 顶栏标题显示本课英文名（课程详情顶栏不再显示中文 titleZh）
     expect(w.text()).toContain("Walking In The Jungle");
-    expect(w.text()).toContain("学单词");
-    // 只画本课 12 行（11 玩法卡 + 宝箱奖励卡），玩法卡序号本课内 1..11
+    // 全新进度：只露 1 关可点（song 学童谣）+ 1 格下一关剪影，其余关藏在雾里
     const rows = w.findAll(".lll-row");
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classes()).toContain("is-current");
     expect(rows[0].find("button").attributes("aria-label")).toContain("第1关");
-    // 末行为宝箱奖励卡（不是玩法关，无“第N关”序号）
-    expect(rows[rows.length - 1].find("button").attributes("aria-label")).toContain("宝箱");
+    expect(rows[0].text()).toContain("学童谣");
+    // 下一关是剪影：不是按钮、不露玩法名（学单词）与图标
+    const ghost = rows[1];
+    expect(ghost.classes()).toContain("trail-step--ghost");
+    expect(ghost.find("button").exists()).toBe(false);
+    expect(ghost.classes()).not.toContain("lll-row--chest");
+    expect(ghost.text()).toContain("下一关");
+    expect(ghost.text()).not.toContain("学单词");
+    // 未露面的关只报数，不预先把入口/名字铺出来
+    expect(w.find(".trail-more").text()).toContain("后面还有");
     expect(w.html()).not.toContain("第22关");
-    // 玩法全开放：非宝箱行不得出现锁标记（锁仅保留给未达标宝箱）
-    const playRows = rows.filter((r) => !r.classes("lll-row--chest"));
-    expect(playRows.some((r) => r.find(".st-locked").exists())).toBe(false);
     // 卡片列表自持纵向滚动容器
     expect(w.find(".lll-scroll").exists()).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  it("闯关小径：过一关后当前关前移、走过的关可回放，下一关仍只露剪影", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useProgressStore();
+    store.setGameStars("l13", "song", 3);
+    const w = await mountPage(CourseDetailView, "/course/l13", { view: "game" }, pinia);
+    const rows = w.findAll(".lll-row");
+    // song 走过 → pop 当前（第2关）→ learn 剪影
+    expect(rows).toHaveLength(3);
+    expect(rows[0].classes()).toContain("is-done");
+    expect(rows[0].text()).toContain("学童谣");
+    expect(rows[0].find(".trail-check").exists()).toBe(true);
+    expect(rows[1].classes()).toContain("is-current");
+    expect(rows[1].text()).toContain("第 2 关");
+    expect(rows[2].classes()).toContain("trail-step--ghost");
+    expect(rows[2].find("button").exists()).toBe(false);
+    // 走过的关可点回去再玩（回放走同一闯关路由）
+    await rows[0].find("button").trigger("click");
+    await flushPromises();
+    const router = (w.vm as unknown as { $router: Router }).$router;
+    expect(router.currentRoute.value.path).toBe("/course/l13/game/quest");
+    expect(router.currentRoute.value.query.step).toBe("song");
+    expect(errors).toEqual([]);
+  });
+
+  it("闯关小径：走到最后才露出奖励站宝箱，站牌编号按分站数不按关卡数", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const store = useProgressStore();
+    const play = lessonLevels(lessons.find((l) => l.id === "l16")!).filter((lv) => lv.actKey !== "chest");
+    for (const lv of play) store.setGameStars("l16", lv.actKey, 3);
+    const w = await mountPage(CourseDetailView, "/course/l16", { view: "game" }, pinia);
+    await flushPromises();
+    const chest = w.find(".lll-row--chest.is-current");
+    expect(chest.exists()).toBe(true);
+    expect(chest.find(".lll-btn").attributes("aria-label")).toBe("打开宝箱");
+    expect(w.find(".lll-hint").text()).toContain("开宝箱");
+    const sign = w.find('.trail-sign[data-kind="chest"]');
+    expect(sign.exists()).toBe(true);
+    expect(sign.text()).toContain("奖励站");
+    const stationNo = levelChapters(play.map((lv) => ({ actKey: lv.actKey })), 3).length + 1;
+    expect(sign.find(".trail-sign__badge").text()).toBe(String(stationNo));
+    // 宝箱是当前关时不再有剪影/雾里提示
+    expect(w.find(".trail-step--ghost").exists()).toBe(false);
+    expect(w.find(".trail-more").exists()).toBe(false);
     expect(errors).toEqual([]);
   });
 
@@ -275,10 +347,11 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     const w = await mountPage(CourseDetailView, "/course/l13", { view: "game" });
     expect(w.find(".intro").exists()).toBe(false);
     expect(w.text()).not.toContain("课程简介");
-    // 关卡列表照常从第一关开始，没有多一块卡片把列表推走
+    // 闯关小径从第一关开始：当前关 + 下一关剪影
     const rows = w.findAll(".lll-row");
-    expect(rows.length).toBeGreaterThanOrEqual(11); // 11 玩法（+ 宝箱）
+    expect(rows).toHaveLength(2);
     expect(rows[0].text()).toContain("学童谣");
+    expect(rows[0].classes()).toContain("is-current");
     expect(errors).toEqual([]);
   });
 
