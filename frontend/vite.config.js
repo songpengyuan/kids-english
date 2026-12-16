@@ -1,4 +1,5 @@
 import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -83,6 +84,8 @@ export default defineConfig(({ mode }) => {
           },
         },
       }),
+      // Tailwind v4：@theme inline 只映射现有 token，不引入新色板（见 src/styles/tailwind.css）
+      tailwindcss(),
       kidsPwa(),
     ],
     // base 优先级：显式 BASE_PATH（自定义域名/任意部署路径）> GH_REPO（GitHub Pages 项目子路径）> 根路径 "/"

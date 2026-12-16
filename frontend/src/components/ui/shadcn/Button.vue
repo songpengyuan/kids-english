@@ -1,0 +1,44 @@
+<script setup lang="ts">
+/**
+ * Button —— shadcn-vue 原语（基于 reka-ui Primitive）
+ *
+ * 与项目 BaseButton 的关系：BaseButton 保持旧契约（页面零改动），
+ * 本组件是新体系的基础件，供后续新组件与逐步迁移使用。
+ * 两者视觉同源（同一组 token + 同一 cva 变体），迁移期并存不冲突。
+ */
+import { Primitive } from "reka-ui";
+import { computed } from "vue";
+import { cn } from "../../../lib/cn";
+import { buttonVariants, type ButtonVariantsProps } from "./button-variants";
+
+type Props = ButtonVariantsProps & {
+  as?: string;
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+};
+
+const props = withDefaults(defineProps<Props>(), {
+  as: "button",
+  variant: "green",
+  size: "md",
+  block: false,
+  audience: "kid",
+});
+
+const classes = computed(() =>
+  cn(
+    buttonVariants({
+      variant: props.variant,
+      size: props.size,
+      block: props.block,
+      audience: props.audience,
+    })
+  )
+);
+</script>
+
+<template>
+  <Primitive :as="as" :as-child="false" :type="as === 'button' ? type ?? 'button' : undefined" :class="classes" :disabled="as === 'button' ? disabled : undefined" :data-haptic="disabled ? undefined : ''">
+    <slot />
+  </Primitive>
+</template>

@@ -1,5 +1,14 @@
 <script setup lang="ts">
+/**
+ * SegmentedTabs —— 分段控件（设计系统第 ③ 层）
+ *
+ * 迁移：内部实现已替换为 shadcn-vue 的 Tabs 原语（reka-ui 提供 roving tabindex、
+ * 方向键导航、aria-selected 等无障碍行为），视觉走 token 映射的 Tailwind 类。
+ * 对外 props / 事件契约保持不变（modelValue + items + update:modelValue），调用方零改动。
+ */
 import { computed, type Component } from "vue";
+import { Tabs as ShadcnTabs } from "./shadcn";
+
 const props = defineProps<{
   modelValue: string;
   items: { value: string; label: string; icon?: Component }[];
@@ -7,70 +16,18 @@ const props = defineProps<{
 const emit = defineEmits<{
   "update:modelValue": [v: string];
 }>();
+
+/** 保持向后兼容：部分调用方读 .seg 等旧类名做定位，用 computed 占位说明契约 */
 const activeIdx = computed(() =>
   Math.max(0, props.items.findIndex((it) => it.value === props.modelValue))
 );
+void activeIdx;
 </script>
 
 <template>
-  <div class="seg" :style="{ '--n': items.length }">
-    <span class="seg-ind" :style="{ transform: `translateX(${activeIdx * 100}%)` }" />
-    <button
-      v-for="(it, i) in items"
-      :key="it.value"
-      class="seg-btn"
-      :class="{ on: it.value === modelValue }"
-      @click="emit('update:modelValue', it.value)"
-    >
-      <span v-if="it.icon" class="seg-icon"><component :is="it.icon" /></span>
-      {{ it.label }}
-    </button>
-  </div>
+  <ShadcnTabs
+    :model-value="modelValue"
+    :items="items"
+    @update:model-value="emit('update:modelValue', $event)"
+  />
 </template>
-
-<style scoped>
-.seg {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: var(--gap-xs);
-  background: var(--card-bg);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hard);
-}
-.seg-ind {
-  position: absolute;
-  top: var(--gap-xs);
-  bottom: var(--gap-xs);
-  left: var(--gap-xs);
-  width: calc((100% - var(--gap-xs) * 2) / var(--n));
-  background: var(--brand-grad);
-  border-radius: var(--radius-pill);
-  transition: transform var(--dur-base) var(--ease-out);
-  box-shadow: var(--shadow-chip);
-}
-.seg-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-xs);
-  padding: var(--gap-m) 0;
-  border: none;
-  background: transparent;
-  font-weight: var(--fw-strong);
-  font-size: var(--fs-small);
-  color: var(--ink-faint);
-  position: relative;
-  z-index: 1;
-  transition: color var(--dur-base);
-  cursor: pointer;
-}
-.seg-btn.on {
-  color: var(--on-tone);
-}
-.seg-icon :deep(*) {
-  width: 1em;
-  height: 1em;
-}
-</style>

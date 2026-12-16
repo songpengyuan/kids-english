@@ -3,6 +3,9 @@ import { createPinia } from 'pinia'
 import { router } from './router'
 import './styles/emoji-font.css'
 import './styles/tokens.css'
+// Tailwind 接入层：@theme inline 只映射现有 token（见该文件头注释）。
+// 放在 base.css 之前：项目精调的 reset / 全局类覆盖 Tailwind preflight。
+import './styles/tailwind.css'
 import './styles/game-l16-scenes.css'
 import './styles/base.css'
 // animate.css 必须在 base.css 之后引入：同权重的 .animate__tada / .anim-pop

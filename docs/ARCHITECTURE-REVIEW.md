@@ -85,6 +85,10 @@
 - 状态管理不引外部库（Pinia 够用）；不引入状态持久化中间件（本地存储直写已满足）。
 - 不做多语言 i18n 框架（当前产品单语种；文案集中在组件内，未来可抽 `src/i18n/` 但不必现在做）。
 - 不引入 CSS 框架/Tailwind（tokens.css 变量体系已覆盖）。
+  > **后续更新（2026-12-16）**：此条已被新决定取代 —— 引入 Tailwind v4 + shadcn-vue
+  > 作为样式表达层与交互原语层，但**仍以 tokens.css 为唯一视觉真源**（`@theme inline`
+  > 只做变量映射，不引入新色板），原 token 体系与守卫完全保留。详见
+  > [UI-FRAMEWORK-MIGRATION.md](./UI-FRAMEWORK-MIGRATION.md)。P2-4 的组件化方向也随之推进。
 
 ---
 

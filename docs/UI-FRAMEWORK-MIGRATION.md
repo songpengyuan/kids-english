@@ -1,0 +1,138 @@
+# UI 框架迁移：shadcn-vue + Tailwind CSS
+
+> 2026-12-16 立。本文是本次「引入 shadcn-vue + TailwindCSS、替换已实现组件」的**架构宪法**。
+> 与 [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)（视觉规范）、[COMPONENT-LIBRARY.md](./COMPONENT-LIBRARY.md)（组件清单）配套，**不覆盖、不削弱**它们。
+
+---
+
+## 0. 为什么是 shadcn-vue，不是 shadcn/ui
+
+官方 `shadcn/ui` 是 **React** 组件集（底层 Radix UI）。本项目是 **Vue 3**，唯一对口的移植是
+**shadcn-vue**（底层 **reka-ui**，原 radix-vue）。因此：
+
+- ✅ 用 `reka-ui` 做 **headless 行为层**（Dialog / Tabs / Switch / Slider / Toggle 的无障碍语义、焦点管理、键盘操作）
+- ✅ 用 `tailwindcss@4` + `@tailwindcss/vite` 做 **样式表达层**
+- ✅ 用 `class-variance-authority`(cva) + `clsx` + `tailwind-merge` 做变体与类名合并（`src/lib/cn.ts`）
+- ❌ 不引入 React、不引入 Radix React、不引入 shadcn 官方 CLI（它生成的是 React/TSX）
+
+shadcn 的精髓是「**组件源码归你所有**」：我们不装一个黑盒 UI 包，而是把组件放在 `src/components/ui/`，
+可按项目需要改。这与本仓库「页面只做编排、组件进库要过门槛」的既有约定天然一致。
+
+---
+
+## 1. 分层架构（与原设计系统的映射）
+
+| 层 | 原体系 | 迁移后 | 职责 |
+|---|---|---|---|
+| ① Token | `styles/tokens.css` | **不变，唯一视觉真源** | 颜色/间距/圆角/字号/动效/层级 |
+| ② 表达 | `styles/base.css` 工具类 | `styles/tailwind.css`（`@theme inline`）+ 保留的 base.css | 变量 → Tailwind 命名空间映射 |
+| ③ 行为 | 手写 `<button>` / `role=dialog` | **`reka-ui` headless 原语** | 无障碍语义、焦点、键盘、状态机 |
+| ④ 基础组件 | `components/ui/*` | 同路径，内部改用 reka-ui + cva + Tailwind | 对外 props/事件契约**保持不变** |
+| ⑤ 领域/页面 | `components/{domain}` / `views` | 逐步迁移，行为不变 | 编排业务 |
+
+**铁律**：`tokens.css` 仍是唯一上色层。`tailwind.css` 里
+`@theme inline` 全部是 `var(--token)` 引用，**不写一个颜色字面值、不引入 Tailwind 默认色板**。
+换主题只改 tokens.css；暗黑主题靠 `[data-theme="dark"]` 自动反转，零额外代码。
+`guard-tokens.mjs` 五条守卫**全部保留**，CI 继续强制。
+
+### 1.1 两套体系如何共存（关键）
+
+- Tailwind v4 的 `@theme inline` 把映射内联进实际用到的工具类（未使用不产出），
+  例如 `.bg-brand{background-color:var(--brand)}`、`.rounded-card{border-radius:var(--radius)}`。
+- `dark:` 变体锚定 `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *))`，
+  与 `services/theme.js` 的 `data-theme` 实现一致。
+- Tailwind 全局层放在 `base.css` **之前**引入（见 `main.ts`），项目精调的 reset 覆盖 Tailwind preflight；
+  类名刻意不同名（`rounded-card` vs `.card`、`text-hero` vs `.fs-*`），迁移期不会静默互相覆盖。
+- 迁移是**逐组件、可回滚**的：一个组件改完、测试过、守卫过，再改下一个。
+
+---
+
+## 2. 儿童组件设计三原则（本次迁移的验收标准）
+
+> 来源：产品对儿童学习软件组件设计的明确要求。这三条**不是新规**，而是把项目已有实践
+> 固化成组件层的强制约定——迁移后不得丢失。
+
+### 2.1 大热区与防误触
+
+- 所有核心可点目标（按钮、选项、tab、关闭键的替代）命中区 **≥ `--tap-min`**
+  （手机 52px / 宽屏 64px），且触控间距不小于 `--gap-s`。
+- 用 `<button>` 语义原生获得大命中区；禁止用 `<span @click>` 当按钮。
+- 密集列表能用卡片网格就不用逐行小按钮；**不做** 24px 以下的关闭 ✕——
+  家长门禁等确需关闭的，用足够大的按钮或用长按/答错退出（见 2.3）。
+- Tailwind 表达：`min-h-tap min-w-tap gap-s`，尺寸值仍来自 token。
+
+### 2.2 强反馈与节奏控制
+
+- 每次点击/拖拽/答题都有**至少一个**清晰反馈：视觉弹跳（`.anim-pop` / `.anim-bounce`）、
+  触觉（`services/haptics.ts` 的 `hapticTap` / `hapticSuccess` / `hapticWrong` / `hapticCelebrate`）、
+  或音效（`services/sound.ts`）。反馈强度与事件语义匹配（答对 ≠ 过关庆祝）。
+- 组件层提供统一的 `useFeedback()` composable：按语义一次性组合「动画类 + haptic + 音效」，
+  迁移后的交互件优先调它，不再各处手写三行。
+- **节奏控制**：单屏主交互 ≤ 3 个；反馈动画时长走 `--dur-*`，用 `prefers-reduced-motion` 降级；
+  禁止高频闪烁、连续无间隔弹跳（避免过刺激）。`anim-wiggle` / `anim-float` 这类循环动画
+  只用于静态装饰，不挂在刚点击的元素上。
+
+### 2.3 双角色隔离
+
+- **孩子学习页**：大视觉、强引导、少文字（字号走 `--fs-hero/title`，文案优先语音 `speakZh`），
+  组件变体默认 `audience="kid"`。
+- **家长中心 / 学习报告**：可复用常规表单与图表组件（Input / Select / Switch / Table / Chart），
+  变体 `audience="parent"`，信息密度可高于孩子端。
+- **家长校验是硬边界**：进入家长区必须过 `components/gate/ParentGate.vue`
+  （简单加法、和 ≤ 10、答错换题防记忆）；**长按**只能作为退出/次要确认的补充，
+  不能替代算术锁成为唯一入口。路由级门禁在 `router/parentGuard.ts`，不得绕过。
+
+---
+
+## 3. 组件落地约定
+
+- 基础组件放 `src/components/ui/`，命名沿用现有语义名（`BaseButton` / `AppDialog` / `SegmentedTabs`…），
+  **对外 props / emits / 插槽契约不变**——页面零改动是迁移成功的前提。
+- 变体用 cva 定义（`variants` / `size` / `audience`），类名经 `cn()` 合并。
+- reka-ui 只提供行为，视觉 100% 走 Tailwind 映射类（即 var(--token)）。
+- 组件自身仍 **scoped style + 只用 token**；能表达成工具类的优先进模板，复杂结构（伪元素、
+  `color-mix()` 光效、scoped `:deep()`）仍留在 `<style>`，不受「禁硬编码颜色」以外的限制。
+- 关键行为配测试（`__tests__/`），迁移一个补一个。
+
+## 4. 验证（每步都要过）
+
+```bash
+cd frontend
+npm run type-check          # vue-tsc
+npm run test                # vitest
+npm run guard:tokens        # 设计守卫（颜色/变量/断点/tone 混用）
+node scripts/validate-data.mjs
+node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
+```
+
+## 5. 关键架构决策（避坑记录）
+
+迁移中踩到并已解决的真实问题，**不要重犯**：
+
+1. **`bg-[var(--sk-gloss),var(--blue)]` 是错的**：Tailwind 的 `bg-[...]` 生成 `background-color`，
+   而 `--sk-gloss` 是渐变，必须落在 `background-image`；结果渐变被浏览器整条丢弃，
+   构建/类型/守卫全绿也看不出来。→ 立体光效收进 `.k-surface` utility（一处 CSS），
+   cva 变体只切 `[--surface-face]` 等变量。
+2. **`Parameters<typeof buttonVariants>[0]` 不能进 SFC props**：vue-tsc 能解析，
+   但 vitest 的 `@vue/compiler-sfc` 报 "Failed to resolve index type into finite keys"。
+   → 变体 props 用显式 interface 声明。
+3. **reka-ui Tabs 在 jsdom 下点击不 emit `update:modelValue`**：它走 pointer/key 事件细节，
+   而既有测试用 `.trigger('click')`。→ TabsTrigger 加显式 `@click` emit 兜底（真实浏览器无害）。
+4. **不要为改而改**：`BaseButton` 已是「只做类名映射、样式单点在 base.css」的良好设计，
+   改成 cva 零收益且引入风险 → 保留。`AppDialog` 的 180ms 退场 + slot close 契约敏感，
+   reka-ui DialogContent 默认 Teleport 到 body，会破坏 DOM 层级与动画 → 保留手写实现，
+   reka-ui Dialog 只作为新原语供新组件用。
+
+## 6. 迁移进度
+
+- [x] 架构底座：依赖、`@tailwindcss/vite`、`@theme inline` 映射、`cn()`、dark 变体、`.k-surface`、文档
+- [x] 反馈层：`useFeedback()`（强反馈原则的语义封装）+ 单测
+- [x] shadcn 原语层：`Button` / `Dialog` / `Tabs` / `Switch`（reka-ui + cva + Tailwind）+ 契约测试
+- [x] 基础组件替换：`SegmentedTabs` 内部委托 Tabs 原语（对外契约不变，22 个既有测试全过）
+- [ ] 其余基础组件（EmptyState / EntryRow / IconTile / MetricTile 等）——纯展示件，迁移收益低，**默认保留**
+- [ ] layout / 领域组件——行为复杂、契约敏感，**逐个按需评估**，不盲目全改
+- [ ] 全量验证 + 上线
+
+> **迁移原则**：reka-ui 的价值在「交互行为」（焦点、键盘、状态机），
+> 纯展示/已良好设计的组件不强行迁移。全量替换 = 所有**适合**的交互组件完成替换，
+> 而非把 90 个 `.vue` 无差别重写（那只会制造回归）。

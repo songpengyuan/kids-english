@@ -1,0 +1,116 @@
+/**
+ * ===== Tailwind 接入层（shadcn-vue 的样式底座）=====
+ *
+ * 架构约定（务必遵守，见 docs/UI-FRAMEWORK-MIGRATION.md）：
+ * 1. tokens.css 是**唯一视觉真源**。这里只做「变量 → Tailwind 命名空间」的映射，
+ *    全部用 @theme inline 引用 var(--token)，不写一个颜色字面值、不引入 Tailwind 默认色板。
+ *    因此：换主题只改 tokens.css；暗黑主题靠 [data-theme] 自动反转，零额外代码。
+ * 2. @theme inline 的关键：生成的工具类直接引用 var(--token) 而非复制值，
+ *    否则暗黑主题切换时工具类不会跟着变。
+ * 3. dark 变体锚定 [data-theme="dark"]，与 services/theme.js 的实现一致（不是 class="dark"）。
+ * 4. 类名命名与旧 base.css 工具类刻意区分（rounded-card / text-hero / shadow-card），
+ *    迁移期两套可并存，不会静默互相覆盖。
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/**
+ * 立体面 utility —— shadcn 原语按钮/卡面的「软胶玩具」质感。
+ *
+ * 为什么不写成 Tailwind 的 bg-[...]：`--sk-gloss` 是 linear-gradient，
+ * 必须落在 background-image；Tailwind 的 bg-[...] 生成的是 background-color，
+ * 渐变会被浏览器整条丢弃（静默失效，构建/类型/守卫全绿也看不出来）。
+ * 因此把「光效 + 厚度」这个复合声明收在一处 CSS，变体只切 --surface-* 变量。
+ * 颜色值仍全部来自 tokens.css，guard 继续只认那一层。
+ */
+@layer components {
+  .k-surface {
+    background: var(--sk-gloss), var(--surface-face, var(--brand));
+    color: var(--surface-ink, var(--on-tone));
+    box-shadow: 0 var(--press) 0 var(--surface-edge, var(--brand-dark)), var(--sk-shadow);
+    transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .k-surface:active {
+    box-shadow: 0 1px 0 var(--surface-edge, var(--brand-dark));
+  }
+}
+
+@theme inline {
+  /* ---- 中性面 / 文字 ---- */
+  --color-bg: var(--bg);
+  --color-card: var(--card-bg);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+
+  /* ---- 品牌 / 语义 ---- */
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-tint: var(--brand-tint);
+  --color-ok: var(--ok);
+  --color-ok-dark: var(--ok-dark);
+  --color-blue: var(--blue);
+  --color-yellow: var(--yellow);
+  --color-red: var(--red);
+  --color-purple: var(--purple);
+  --color-orange: var(--orange);
+  --color-gold: var(--gold);
+  --color-on-tone: var(--on-tone);
+  --color-on-gold: var(--on-gold);
+  --color-mask: var(--mask-bg-soft);
+  --color-white: var(--white);
+  --color-black: var(--black);
+
+  /* ---- 七色卡面（.tone-* 的 Tailwind 表达，供新组件用） ---- */
+  --color-tone-blue: var(--c-blue);
+  --color-tone-green: var(--c-green);
+  --color-tone-orange: var(--c-orange);
+  --color-tone-purple: var(--c-purple);
+  --color-tone-pink: var(--c-pink);
+  --color-tone-teal: var(--c-teal);
+  --color-tone-gold: var(--c-gold);
+
+  /* ---- 间距 ---- */
+  --spacing-xs: var(--gap-xs);
+  --spacing-s: var(--gap-s);
+  --spacing-m: var(--gap-m);
+  --spacing-l: var(--gap-l);
+  --spacing-px: var(--pad-x);
+  --spacing-py: var(--pad-y);
+  --spacing-tap: var(--tap-min);
+
+  /* ---- 圆角 ---- */
+  --radius-card: var(--radius);
+  --radius-tile: var(--radius-s);
+  --radius-capsule: var(--radius-pill);
+
+  /* ---- 字号 ---- */
+  --text-hero: var(--fs-hero);
+  --text-title: var(--fs-title);
+  --text-body: var(--fs-body);
+  --text-small: var(--fs-small);
+  --text-btn: var(--fs-btn);
+  --text-tiny: var(--fs-tiny);
+  --text-emoji-xl: var(--fs-emoji-xl);
+  --text-emoji-l: var(--fs-emoji-l);
+
+  /* ---- 字重（Baloo 2 上限 800，不用 900） ---- */
+  --font-mid: var(--fw-mid);
+  --font-heavy: var(--fw-strong);
+
+  /* ---- 阴影 / 动效 ---- */
+  --shadow-card: var(--shadow-hard);
+  --shadow-tile: var(--shadow-soft);
+  --shadow-floaty: var(--shadow-float);
+  --shadow-chip-sm: var(--shadow-chip);
+  --duration-fast: var(--dur-fast);
+  --duration-base: var(--dur-base);
+  --duration-slow: var(--dur-slow);
+  --ease-poppy: var(--ease-pop);
+  --ease-bouncy: var(--ease-bounce);
+}

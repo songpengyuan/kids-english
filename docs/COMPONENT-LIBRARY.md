@@ -19,6 +19,7 @@
 | `src/components/treasure/` | 宝藏/英雄图鉴 | `HeroFormCard` |
 | `src/components/report/` | 家长报告图表 | `MasteryTrend` |
 | `src/components/ui/` | 跨页面复用的通用件（按钮、卡片、徽章等） | `AppDialog`、`CuteBackdrop`（逐步把高复用件收进来） |
+| `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉） | `Button`、`Dialog`、`Tabs`、`Switch`；统一出口 `index.ts` |
 | `src/services/` | 带全局状态的**服务单例**（语音/音效/震动/主题/PWA），非纯函数 | `speech`、`sound`、`effects`、`haptics`、`theme`、`pwa` |
 | `src/views/` | 页面（路由级），**不放可复用件** | `HomeView`、`MyView`、`HeroDetailView`… |
 
@@ -39,6 +40,12 @@
 - `SpeakText` —— **统一点读组件**（`ui/`）：任何可点文字包一层即点读（读单词/文案）。单词（lessonId+wordId）走预生成 mp3 → 3s 未播放 → 原生 TTS；文案/中文（zh）走 TTS。props：`text`（必填）、`zh`（中文优先）、`lessonId`/`wordId`（mp3 精确定位）、`ttsOnly`（跳过 mp3）、`rate`/`lang`/`timeoutMs`（默认 3000）/`bypassMute`、`as`（`span`内联默认 | `button`独立按钮）。span 形态自带 `stopPropagation`（点标题听发音不触发宿主点击，如课程卡）。朗读时显示波浪动画，`aria-label`/`aria-pressed` 无障碍齐备。
   - 使用：需要“点文字发音”的场景**优先用它**；进页自动朗读（角色介绍等）仍直接调 `speak`/`speakZh` 服务，不做成组件。
 **业务域组件**（按目录归位）：`HomeView`(首页壳，views/)、`GamePath`(关卡地图，game/；不传 `lesson` = 多课总地图，传 = 本课地图)、`HeroFormCard`(英雄形态卡，treasure/)、`ChestReward`(开箱奖励，rewards/)、`LessonResult`(闯关结算，lesson/)、`MasteryTrend`(掌握度趋势，report/)。
+
+**shadcn-vue 原语（`ui/shadcn/`，2026-12-16 增）**：基于 reka-ui（headless 行为）+ cva（变体）+
+Tailwind（token 映射视觉），是新组件的推荐基座。已落地 `Button` / `Dialog` / `Tabs` / `Switch`
+（`Tabs` 已接入 `ui/SegmentedTabs.vue`）。迁移原则与避坑记录见
+[UI-FRAMEWORK-MIGRATION.md](./UI-FRAMEWORK-MIGRATION.md)：**不是所有组件都强行迁移**——
+纯展示件与契约敏感件（如 180ms 退场的 AppDialog、只做类名映射的 BaseButton）保持现状。
 
 ## 3. 沉淀规则（新组件进库的门槛）
 
