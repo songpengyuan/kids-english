@@ -6,7 +6,10 @@
  * - 开播后控制条**常驻**（含进度条）——不自动淡出，孩子永远找得到"停一下"；
  * - 点画面 = 暂停/继续（孩子最直观的停一下）；
  * - 缓冲给转圈（waiting 驱动）、加载失败给大重试键（不黑屏装死）；
- * - 三档循环键多片时**常显**（不再只在全屏出现——隐藏的随机不该悄悄改顺序）；
+ * - 循环模式/播放速度/画中画收在「设置」浮层，多片时循环选项常显（不再有随机档）；
+ * - 音量：静音 + 0~100 滑块（持久化、拖到 0 按静音呈现、取消静音回到有声）；
+ * - 全屏：图标随进出切换、进入锁横屏/退出解锁；键盘快捷键（空格/←→/↑↓/M/F/Esc）；
+ * - 已缓冲进度（--b）写进进度条；浮层开着时点画面第一下只收浮层不暂停；
  * - ended 在循环继续之前 emit；listen=false 不计磨耳朵时长；cover 覆盖位挂了回退 emoji。
  * jsdom 的 <video> 不真播放：事件用 dispatchEvent 模拟，play/pause 用 spy 观察。
  */
@@ -46,8 +49,22 @@ function fakePlaying(v: HTMLVideoElement) {
   v.dispatchEvent(new Event("play"));
 }
 
-function modeBtnOf(w: ReturnType<typeof mountPlayer>) {
-  return w.findAll(".vp-tool").find((b) => (b.attributes("aria-label") ?? "").includes("播放模式"));
+/** 「设置」浮层触发键（速度 / 循环 / 画中画都收在里面） */
+function settingsBtnOf(w: ReturnType<typeof mountPlayer>) {
+  return w.find('button[aria-label^="播放设置"]');
+}
+async function openSettings(w: ReturnType<typeof mountPlayer>) {
+  await settingsBtnOf(w).trigger("click");
+}
+/** 浮层里的选项胶囊（按文案找） */
+function optOf(w: ReturnType<typeof mountPlayer>, label: string) {
+  return w.findAll(".vp-opt").find((b) => b.text() === label);
+}
+function loopOptsOf(w: ReturnType<typeof mountPlayer>) {
+  return w.findAll('.vp-opts[aria-label="循环模式"] .vp-opt');
+}
+function isPressed(w: ReturnType<typeof mountPlayer>, label: string): boolean {
+  return optOf(w, label)?.attributes("aria-pressed") === "true";
 }
 
 describe("VideoPlayer", () => {
@@ -127,32 +144,35 @@ describe("VideoPlayer", () => {
     vi.useRealTimers();
   });
 
-  it("循环键两档：列表循环 ↔ 单曲循环，且持久化（随机档已移除）", async () => {
+  it("设置浮层里的循环两档：列表循环 ↔ 单曲循环，且持久化（随机档已移除）", async () => {
     const w = mountPlayer();
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
-    let btn = modeBtnOf(w)!;
-    expect(btn).toBeTruthy();
-    expect(btn.attributes("aria-label")).toContain("列表循环");
-    await btn.trigger("click");
-    btn = modeBtnOf(w)!;
-    expect(btn.attributes("aria-label")).toContain("单曲循环");
-    await btn.trigger("click");
-    // 没有随机档：单曲循环下一档直接回到列表循环
-    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("列表循环");
-    expect(modeBtnOf(w)!.attributes("aria-label")).not.toContain("随机");
+    await openSettings(w);
+    expect(loopOptsOf(w).map((b) => b.text())).toEqual(["列表循环", "单曲循环"]);
+    expect(isPressed(w, "列表循环")).toBe(true);
+
+    await optOf(w, "单曲循环")!.trigger("click");
+    expect(isPressed(w, "单曲循环")).toBe(true);
+    expect(localStorage.getItem("kc-video-mode")).toBe("one");
+
+    await optOf(w, "列表循环")!.trigger("click");
+    expect(isPressed(w, "列表循环")).toBe(true);
+    // 没有随机档
+    expect(w.findAll(".vp-opt").map((b) => b.text()).join(" ")).not.toContain("随机");
     // 上次选择被记住（localStorage 持久化）
-    await btn.trigger("click"); // 回到单曲循环
+    await optOf(w, "单曲循环")!.trigger("click");
     expect(localStorage.getItem("kc-video-mode")).toBe("one");
     // 存量 shuffle / 旧 pool 值都按列表循环处理，不会把落点变成随机或跨课
     localStorage.setItem("kc-video-mode", "shuffle");
     const w2 = mountPlayer();
     fakePlaying(videoOf(w2));
     await w2.vm.$nextTick();
-    expect(modeBtnOf(w2)!.attributes("aria-label")).toContain("列表循环");
+    await openSettings(w2);
+    expect(isPressed(w2, "列表循环")).toBe(true);
   });
 
-  it("单条视频、也没有池子：不渲染循环键（没得切的模式键就是噪音）", async () => {
+  it("单条视频、也没有池子：设置里不出循环选项（没得切就是噪音），速度仍在", async () => {
     const w = mount(VideoPlayer, {
       props: { videos: [VIDEOS[0]], startIndex: 0 },
       global: { plugins: [createPinia()] },
@@ -160,7 +180,10 @@ describe("VideoPlayer", () => {
     });
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
-    expect(modeBtnOf(w)).toBeUndefined();
+    await openSettings(w);
+    expect(loopOptsOf(w)).toHaveLength(0);
+    expect(w.text()).not.toContain("单曲循环");
+    expect(optOf(w, "1×")).toBeTruthy();
     // 上一个/下一个同样收掉
     expect(w.find('button[aria-label="上一个视频"]').exists()).toBe(false);
     expect(w.find('button[aria-label="下一个视频"]').exists()).toBe(false);
@@ -220,7 +243,8 @@ describe("VideoPlayer", () => {
     });
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
-    expect(modeBtnOf(w)).toBeUndefined();
+    await openSettings(w);
+    expect(loopOptsOf(w)).toHaveLength(0);
   });
 
   it("范围=全部课：列表换成全站池，播完自动接下一课，emit 里带上条目本身", async () => {
@@ -231,7 +255,9 @@ describe("VideoPlayer", () => {
     });
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
-    expect(modeBtnOf(w)!.attributes("aria-label")).toContain("列表循环");
+    await openSettings(w);
+    expect(isPressed(w, "列表循环")).toBe(true);
+    await settingsBtnOf(w).trigger("click"); // 收起浮层再播完
     videoOf(w).dispatchEvent(new Event("ended"));
     await Promise.resolve();
     await w.vm.$nextTick();
@@ -467,5 +493,149 @@ describe("VideoPlayer", () => {
     const w = mountPlayer();
     await w.find(".vp-close").trigger("click");
     expect(w.emitted("close")).toHaveLength(1);
+  });
+
+  it("音量浮层：拖滑块改 video.volume 并持久化；静音键切 muted；重挂恢复上次音量", async () => {
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+
+    await w.find('button[aria-label^="音量"]').trigger("click");
+    expect(w.find(".vp-pop--vol").exists()).toBe(true);
+    await w.find(".vp-range--vol").setValue("40");
+    const v = videoOf(w);
+    expect(v.volume).toBeCloseTo(0.4, 5);
+    expect(localStorage.getItem("kc-video-volume")).toBe("0.4");
+    expect(w.find(".vp-vol-num").text()).toBe("40");
+
+    await w.find(".vp-mute").trigger("click");
+    expect(v.muted).toBe(true);
+    expect(localStorage.getItem("kc-video-muted")).toBe("1");
+    await w.find(".vp-mute").trigger("click");
+    expect(v.muted).toBe(false);
+    expect(localStorage.getItem("kc-video-muted")).toBe("0");
+
+    // 重新挂载：读到持久化的音量并应用到 <video>
+    const w2 = mountPlayer();
+    expect(videoOf(w2).volume).toBeCloseTo(0.4, 5);
+    expect(videoOf(w2).muted).toBe(false);
+  });
+
+  it("音量拖到 0 按静音呈现；取消静音回到一半（不出现『点了还是没声』）", async () => {
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    await w.find('button[aria-label^="音量"]').trigger("click");
+    await w.find(".vp-range--vol").setValue("0");
+    expect(w.find(".vp-vol-num").text()).toBe("0");
+    expect(w.find('button[aria-label^="音量"]').attributes("aria-label")).toBe("音量（已静音）");
+    await w.find(".vp-mute").trigger("click");
+    expect(videoOf(w).volume).toBeCloseTo(0.5, 5);
+    expect(w.find('button[aria-label^="音量"]').attributes("aria-label")).toBe("音量 50%");
+  });
+
+  it("设置浮层：播放速度 0.75×~1.5× 持久化并作用到 video.playbackRate", async () => {
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    await openSettings(w);
+    expect(w.findAll('.vp-opts[aria-label="播放速度"] .vp-opt').map((b) => b.text())).toEqual([
+      "0.75×",
+      "1×",
+      "1.25×",
+      "1.5×",
+    ]);
+    expect(isPressed(w, "1×")).toBe(true);
+    await optOf(w, "1.25×")!.trigger("click");
+    expect(videoOf(w).playbackRate).toBeCloseTo(1.25, 5);
+    expect(localStorage.getItem("kc-video-rate")).toBe("1.25");
+
+    const w2 = mountPlayer();
+    expect(videoOf(w2).playbackRate).toBeCloseTo(1.25, 5);
+    // 非法旧值回退 1×
+    localStorage.setItem("kc-video-rate", "3");
+    const w3 = mountPlayer();
+    expect(videoOf(w3).playbackRate).toBe(1);
+  });
+
+  it("浮层开着时点画面：第一下只收浮层，不暂停", async () => {
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    await openSettings(w);
+    await w.find("video").trigger("click");
+    expect(pauseSpy).not.toHaveBeenCalled();
+    expect(w.find(".vp-pop--menu").exists()).toBe(false);
+  });
+
+  it("全屏：图标随进出切换，进入尝试锁横屏、退出解锁", async () => {
+    const lock = vi.fn(() => Promise.resolve());
+    const unlock = vi.fn();
+    Object.defineProperty(screen, "orientation", { value: { lock, unlock }, configurable: true });
+    let fsEl: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", { get: () => fsEl, configurable: true });
+    const w = mountPlayer();
+    fakePlaying(videoOf(w));
+    await w.vm.$nextTick();
+    expect(w.find('button[aria-label="全屏"]').exists()).toBe(true);
+
+    fsEl = w.element;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    await w.vm.$nextTick();
+    expect(w.find('button[aria-label="退出全屏"]').exists()).toBe(true);
+    expect(lock).toHaveBeenCalledWith("landscape");
+
+    fsEl = null;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    await w.vm.$nextTick();
+    expect(w.find('button[aria-label="全屏"]').exists()).toBe(true);
+    expect(unlock).toHaveBeenCalled();
+  });
+
+  it("键盘快捷键：空格暂停、←/→ ±5s、↑/↓ 音量 5%、M 静音、Esc 收浮层", async () => {
+    localStorage.setItem("kc-video-volume", "0.5");
+    const w = mountPlayer();
+    const v = videoOf(w);
+    fakePlaying(v);
+    await w.vm.$nextTick();
+    v.currentTime = 10;
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    expect(v.currentTime).toBe(15);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+    expect(v.currentTime).toBe(10);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+    expect(v.volume).toBeCloseTo(0.55, 5);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    expect(v.volume).toBeCloseTo(0.5, 5);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "m" }));
+    expect(v.muted).toBe(true);
+
+    await w.find('button[aria-label^="音量"]').trigger("click");
+    expect(w.find(".vp-pop--vol").exists()).toBe(true);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await w.vm.$nextTick();
+    expect(w.find(".vp-pop--vol").exists()).toBe(false);
+    w.unmount();
+  });
+
+  it("已缓冲进度写进进度条（--b）", async () => {
+    const w = mountPlayer();
+    const v = videoOf(w);
+    fakePlaying(v);
+    await w.vm.$nextTick();
+    Object.defineProperty(v, "duration", { value: 100, configurable: true });
+    Object.defineProperty(v, "buffered", {
+      value: { length: 1, start: () => 0, end: () => 40 },
+      configurable: true,
+    });
+    v.dispatchEvent(new Event("progress"));
+    await w.vm.$nextTick();
+    expect(w.find(".vp-range").attributes("style")).toContain("--b: 40%");
   });
 });

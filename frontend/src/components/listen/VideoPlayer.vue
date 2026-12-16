@@ -13,6 +13,11 @@
  * - 进度条只在开播后出现，开播前不存在。
  * - 点了播放就给反馈：缓冲期间转圈（waiting 事件驱动），加载失败给
  *   "视频走丢了，点一下再试"的大覆盖层——黑屏装死会让孩子反复戳。
+ * - 2026-12-16 对标业界补齐：音量滑块（静音+0~100 持久化）、播放速度
+ *   （0.75×~1.5× 持久化）、已缓冲进度、全屏锁横屏 + 进出全屏图标切换、键盘快捷键
+ *   （空格/K、←/→、↑/↓、M、F、Esc）、画中画（支持才出现）。设置/循环/速度收进
+ *   控制条右侧「设置」浮层——小屏只放得下三枚工具键（设置、音量、全屏）；
+ *   浮层打开时控制条不收、点画面第一下只收浮层不暂停。
  * - 隐藏的状态不改变行为：循环模式键多片时**常显**（曾只在全屏出现，
  *   而选择持久化在 localStorage——嵌入态顺序被随机改动却看不出原因）。
  * - 通用：`videos` 数组 + `embedded` 两种形态，磨耳朵与唱歌页视频共用一套；
@@ -29,12 +34,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   Maximize,
+  Minimize,
   Pause,
+  PictureInPicture2,
   Play,
   Repeat,
   Repeat1,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
+  Volume1,
   Volume2,
   VolumeX,
   X,
@@ -81,7 +90,164 @@ const shellEl = ref<HTMLElement | null>(null);
 const playing = ref(false);
 /** 是否已经开播：封面只在首帧前显示，暂停/拖进度时不重新盖 */
 const started = ref(false);
-const muted = ref(false);
+
+/* ---------- 音量（2026-12-16 对标业界标准） ----------
+ * 静音键 + 0~100 滑块，音量/静音都持久化（kc-video-volume / kc-video-muted）——
+ * 音量是偏好，不该每次进播放器都回到 100%。滑块收在浮层里：手机宽度只够一排
+ * 三枚工具键，塞不下第二条滑轨；点音量键开合，拖到 0 按静音呈现、再拖即自动解除静音。 */
+const VOLUME_KEY = "kc-video-volume";
+const MUTE_KEY = "kc-video-muted";
+function readVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY);
+    const n = raw == null ? 1 : Number(raw);
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 1;
+  } catch {
+    return 1;
+  }
+}
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+const volume = ref(readVolume());
+const muted = ref(readMuted());
+const volPct = computed(() => Math.round(volume.value * 100));
+/** 音量 0 也按静音呈现（图标变叉）——否则会出现"看着在放却没声"的困惑 */
+const effectiveMuted = computed(() => muted.value || volume.value === 0);
+const volIcon = computed(() =>
+  effectiveMuted.value ? VolumeX : volume.value < 0.5 ? Volume1 : Volume2
+);
+const volOpen = ref(false);
+
+function applyVolume() {
+  const v = videoEl.value;
+  if (!v) return;
+  v.volume = volume.value;
+  v.muted = muted.value;
+}
+function persistVolume() {
+  try {
+    localStorage.setItem(VOLUME_KEY, String(volume.value));
+    localStorage.setItem(MUTE_KEY, muted.value ? "1" : "0");
+  } catch {
+    /* 隐私模式写不了就跳过 */
+  }
+}
+function setVolume(pct: number) {
+  volume.value = Math.min(1, Math.max(0, Math.round(pct) / 100));
+  // 拖滑块 = "我要听到声音"：自动解除静音（业界一致行为）
+  if (volume.value > 0 && muted.value) muted.value = false;
+  applyVolume();
+  persistVolume();
+}
+function onVolInput(e: Event) {
+  setVolume(Number((e.target as HTMLInputElement).value));
+}
+/** 系统媒体键 / 浏览器自带静音会从外部改 video：回读同步，别让下一次 apply 把系统值盖回去 */
+function syncVolumeFromEl() {
+  const v = videoEl.value;
+  if (!v) return;
+  if (Math.abs(v.volume - volume.value) > 0.001) volume.value = Math.min(1, Math.max(0, v.volume));
+  if (v.muted !== muted.value) muted.value = v.muted;
+}
+function bumpVolume(delta: number) {
+  setVolume(volPct.value + delta * 100);
+  revealControls();
+}
+
+/* ---------- 播放速度：0.75× / 1× / 1.25× / 1.5×（英语学习刚需：慢速听清 + 倍速复习） ---------- */
+const RATE_KEY = "kc-video-rate";
+const RATES = [0.75, 1, 1.25, 1.5] as const;
+function readRate(): number {
+  try {
+    const n = Number(localStorage.getItem(RATE_KEY));
+    return (RATES as readonly number[]).includes(n) ? n : 1;
+  } catch {
+    return 1;
+  }
+}
+const rate = ref(readRate());
+function applyRate() {
+  const v = videoEl.value;
+  if (!v) return;
+  v.playbackRate = rate.value;
+  // 换片/重载后部分浏览器会把 playbackRate 重置回 defaultPlaybackRate，两个一起设
+  v.defaultPlaybackRate = rate.value;
+}
+function setRate(r: number) {
+  rate.value = r;
+  applyRate();
+  try {
+    localStorage.setItem(RATE_KEY, String(r));
+  } catch {
+    /* 同上 */
+  }
+}
+
+/* ---------- 画中画（浏览器支持才出现） ---------- */
+const pipSupported =
+  typeof document !== "undefined" &&
+  Boolean((document as Document & { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled) &&
+  typeof HTMLVideoElement !== "undefined" &&
+  "requestPictureInPicture" in HTMLVideoElement.prototype;
+const inPip = ref(false);
+async function togglePip() {
+  const v = videoEl.value;
+  const d = document as Document & {
+    pictureInPictureElement?: Element | null;
+    exitPictureInPicture?: () => Promise<void>;
+  };
+  if (!v) return;
+  try {
+    if (d.pictureInPictureElement) await d.exitPictureInPicture?.();
+    else
+      await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<unknown> }).requestPictureInPicture?.();
+  } catch {
+    /* 被拒 / 不支持：保持当前状态 */
+  }
+}
+function syncPip() {
+  inPip.value = Boolean(
+    (document as Document & { pictureInPictureElement?: Element | null }).pictureInPictureElement
+  );
+}
+
+/* ---------- 「设置」浮层：速度 / 循环 / 画中画 ----------
+ * 控制条右侧固定三枚工具键（设置、音量、全屏）：小屏宽度只放得下三枚；
+ * 循环模式与播放速度收进设置浮层（仍是家长向设置项，不给孩子抢视觉）。 */
+const menuOpen = ref(false);
+function closePopovers() {
+  if (!volOpen.value && !menuOpen.value) return;
+  volOpen.value = false;
+  menuOpen.value = false;
+  scheduleHide();
+}
+function revealPopover() {
+  controlsShown.value = true;
+  clearHide(); // 浮层开着时控制条不收（浮层是控制条子元素，收了一起消失）
+}
+function toggleVolPopover() {
+  volOpen.value = !volOpen.value;
+  if (volOpen.value) menuOpen.value = false;
+  revealPopover();
+}
+function toggleMenu() {
+  menuOpen.value = !menuOpen.value;
+  if (menuOpen.value) volOpen.value = false;
+  revealPopover();
+}
+/** 点浮层以外收起（capture 阶段，先于按钮自己的 click） */
+function onDocPointerDown(e: PointerEvent) {
+  if (!volOpen.value && !menuOpen.value) return;
+  const t = e.target as Element | null;
+  if (t?.closest?.(".vp-pop, .vp-tool--pop")) return;
+  closePopovers();
+}
+
 const curSec = ref(0);
 const durSec = ref(0);
 /** 画面比例：默认 16:9，metadata 到了按真实比例（各课视频比例不一致） */
@@ -106,6 +272,8 @@ function clearHide() {
 function scheduleHide() {
   clearHide();
   if (!isFs.value || !playing.value) return;
+  // 浮层开着时控制条不收（浮层挂在控制条里，收起会一起消失）
+  if (volOpen.value || menuOpen.value) return;
   hideTimer = setTimeout(() => {
     controlsShown.value = false;
   }, 3000);
@@ -114,9 +282,32 @@ function revealControls() {
   controlsShown.value = true;
   scheduleHide();
 }
+function fullscreenEl(): Element | null {
+  const d = document as Document & { webkitFullscreenElement?: Element | null };
+  return d.fullscreenElement ?? d.webkitFullscreenElement ?? null;
+}
+/** 进全屏先尝试锁横屏：竖屏手机全屏会上下留黑边，横屏才是视频的标准形态（不支持/被拒静默） */
+function lockLandscape() {
+  try {
+    const o = screen.orientation as (ScreenOrientation & { lock?: (mode: string) => Promise<void> }) | undefined;
+    if (typeof o?.lock === "function") void Promise.resolve(o.lock("landscape")).catch(() => {});
+  } catch {
+    /* 桌面/旧内核没有 orientation.lock */
+  }
+}
+function unlockOrientation() {
+  try {
+    screen.orientation?.unlock?.();
+  } catch {
+    /* ignore */
+  }
+}
 /** 进出全屏都复位：退出后控制条必须回到常驻，别把"收起"状态带回窗口态 */
 function syncFs() {
-  isFs.value = Boolean(document.fullscreenElement);
+  const now = Boolean(fullscreenEl());
+  if (now && !isFs.value) lockLandscape();
+  if (!now && isFs.value) unlockOrientation();
+  isFs.value = now;
   controlsShown.value = true;
   scheduleHide();
 }
@@ -145,7 +336,10 @@ function loadMode(): VideoMode {
   }
 }
 const mode = ref<VideoMode>(loadMode());
-const modeMeta = computed(() => MODE_META[mode.value]);
+const MODE_LIST = (Object.keys(MODE_META) as VideoMode[]).map((value) => ({
+  value,
+  label: MODE_META[value].label,
+}));
 /** 当前实际在播的列表：「全部课」范围下是全站池，否则本课 */
 const list = computed<VideoItem[]>(() => (allScope.value ? props.pool : props.videos));
 /** 落点按**条目 id**记，不按下标：池子与本课列表是两套下标，
@@ -167,10 +361,10 @@ watch(
     if (!l.some((v) => v.id === curId.value)) curId.value = l[0].id;
   }
 );
-function cycleMode() {
-  mode.value = mode.value === "all" ? "one" : "all";
+function setMode(next: VideoMode) {
+  mode.value = next;
   try {
-    localStorage.setItem(MODE_KEY, mode.value);
+    localStorage.setItem(MODE_KEY, next);
   } catch {
     /* 隐私模式写不了就跳过 */
   }
@@ -272,6 +466,10 @@ function retry() {
  *  全屏下控制条已收起时，第一次点击只负责唤出控制条——避免孩子想找按钮却误触暂停 */
 function onStageTap() {
   if (!started.value) return; // 待播态由封面按钮负责
+  if (volOpen.value || menuOpen.value) {
+    closePopovers(); // 浮层开着：第一下只收浮层，别顺手把视频停了
+    return;
+  }
   if (isFs.value && !controlsShown.value) {
     revealControls();
     return;
@@ -291,6 +489,7 @@ function go(i: number) {
 watch(() => cur.value?.src, async () => {
   curSec.value = 0;
   durSec.value = 0;
+  bufPct.value = 0;
   playing.value = false;
   started.value = false;
   waiting.value = false;
@@ -298,16 +497,35 @@ watch(() => cur.value?.src, async () => {
   coverBroken.value = false;
   ar.value = "16 / 9";
   await nextTick();
+  applyVolume();
+  applyRate();
   safePlay(videoEl.value);
 });
 
+const bufPct = ref(0);
 function onTime() {
   curSec.value = videoEl.value?.currentTime ?? 0;
+}
+/** 已缓冲进度：进度条里一块更浅的轨道（行业标准：能看出拖到哪里不用等） */
+function onProgress() {
+  const v = videoEl.value;
+  if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+  let end = 0;
+  try {
+    for (let i = 0; i < v.buffered.length; i++) {
+      if (v.buffered.start(i) <= v.currentTime + 1) end = Math.max(end, v.buffered.end(i));
+    }
+  } catch {
+    /* 无 buffered 的实现：不显示缓冲段 */
+  }
+  const p = (end / v.duration) * 100;
+  bufPct.value = Number.isFinite(p) ? Math.min(100, Math.max(0, p)) : 0;
 }
 function onMeta() {
   const v = videoEl.value;
   durSec.value = v?.duration ?? 0;
   if (v?.videoWidth && v.videoHeight) ar.value = `${v.videoWidth} / ${v.videoHeight}`;
+  applyRate(); // 换片/重载后部分浏览器会把倍速重置回 1
 }
 function onSeek(e: Event) {
   const el = e.target as HTMLInputElement;
@@ -315,6 +533,11 @@ function onSeek(e: Event) {
   if (v && durSec.value) v.currentTime = (Number(el.value) / 1000) * durSec.value;
 }
 const pct = computed(() => (durSec.value ? Math.round((curSec.value / durSec.value) * 1000) : 0));
+/** 进度条样式：--p 播放进度（0~100%），--b 已缓冲到哪（不小于 --p） */
+const seekStyle = computed(() => {
+  const p = pct.value / 10;
+  return { "--p": `${p}%`, "--b": `${Math.max(p, bufPct.value)}%` };
+});
 function fmt(sec: number): string {
   if (!sec || !isFinite(sec)) return "0:00";
   const m = Math.floor(sec / 60);
@@ -323,16 +546,28 @@ function fmt(sec: number): string {
 }
 
 function toggleMute() {
-  const v = videoEl.value;
-  if (!v) return;
-  v.muted = !v.muted;
-  muted.value = v.muted;
+  if (!videoEl.value) return;
+  if (effectiveMuted.value) {
+    // 当前静音（或音量被拖到 0）：取消静音；音量为 0 时给回一半，
+    // 不然"点了取消静音还是没声"（音量为 0 时静音标志本身是 false，不能简单取反）
+    muted.value = false;
+    if (volume.value === 0) volume.value = 0.5;
+  } else {
+    muted.value = true;
+  }
+  applyVolume();
+  persistVolume();
 }
 function toggleFullscreen() {
   const shell = shellEl.value;
   const v = videoEl.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-  if (document.fullscreenElement) {
-    void Promise.resolve(document.exitFullscreen()).catch(() => {});
+  const d = document as Document & {
+    webkitFullscreenElement?: Element | null;
+    webkitExitFullscreen?: () => void;
+  };
+  if (fullscreenEl()) {
+    if (typeof d.exitFullscreen === "function") void Promise.resolve(d.exitFullscreen()).catch(() => {});
+    else d.webkitExitFullscreen?.();
     return;
   }
   if (shell?.requestFullscreen) {
@@ -340,6 +575,68 @@ function toggleFullscreen() {
     return;
   }
   v?.webkitEnterFullscreen?.(); // iOS Safari：只支持 video 元素自己的全屏
+}
+
+/* ---------- 键盘快捷键（桌面/外接键盘，业界播放器标配） ---------- */
+function seekBy(deltaSec: number) {
+  const v = videoEl.value;
+  if (!v) return;
+  const dur = durSec.value || (Number.isFinite(v.duration) ? v.duration : 0);
+  const target = v.currentTime + deltaSec;
+  v.currentTime = Math.max(0, dur > 0 ? Math.min(dur, target) : target);
+  revealControls();
+}
+/** 空格/K 播放暂停；←/→ ±5s；↑/↓ 音量 ±5%；M 静音；F 全屏；Esc 关浮层 */
+function onKeydown(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!shellEl.value?.isConnected) return; // 已卸载的实例不抢按键
+  const t = e.target as HTMLElement | null;
+  const tag = t?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t?.isContentEditable) return;
+  if (e.key === "Escape") {
+    if (volOpen.value || menuOpen.value) {
+      e.preventDefault();
+      closePopovers();
+    }
+    return;
+  }
+  if (!started.value || failed.value || !videoEl.value) return;
+  // 焦点在按钮上时，空格/回车交给按钮自己的原生 click（否则会触发两次）
+  if ((tag === "BUTTON" || tag === "A") && (e.key === " " || e.key === "Enter")) return;
+  switch (e.key) {
+    case " ":
+    case "k":
+    case "K":
+      e.preventDefault();
+      togglePlay();
+      revealControls();
+      break;
+    case "ArrowLeft":
+      e.preventDefault();
+      seekBy(-5);
+      break;
+    case "ArrowRight":
+      e.preventDefault();
+      seekBy(5);
+      break;
+    case "ArrowUp":
+      e.preventDefault();
+      bumpVolume(0.05);
+      break;
+    case "ArrowDown":
+      e.preventDefault();
+      bumpVolume(-0.05);
+      break;
+    case "m":
+    case "M":
+      toggleMute();
+      revealControls();
+      break;
+    case "f":
+    case "F":
+      toggleFullscreen();
+      break;
+  }
 }
 
 function close() {
@@ -350,10 +647,20 @@ onMounted(() => {
   document.addEventListener("fullscreenchange", syncFs);
   // 旧 Safari（16.4 前）：事件名带 webkit 前缀，两个都听
   document.addEventListener("webkitfullscreenchange", syncFs as EventListener);
+  document.addEventListener("pointerdown", onDocPointerDown, true);
+  document.addEventListener("enterpictureinpicture", syncPip);
+  document.addEventListener("leavepictureinpicture", syncPip);
+  window.addEventListener("keydown", onKeydown);
+  applyVolume();
+  applyRate();
 });
 onBeforeUnmount(() => {
   document.removeEventListener("fullscreenchange", syncFs);
   document.removeEventListener("webkitfullscreenchange", syncFs as EventListener);
+  document.removeEventListener("pointerdown", onDocPointerDown, true);
+  document.removeEventListener("enterpictureinpicture", syncPip);
+  document.removeEventListener("leavepictureinpicture", syncPip);
+  window.removeEventListener("keydown", onKeydown);
   clearHide();
   segSettle();
   videoEl.value?.pause();
@@ -384,6 +691,8 @@ onBeforeUnmount(() => {
           @ended="onEnded"
           @error="onError"
           @timeupdate="onTime"
+          @progress="onProgress"
+          @volumechange="syncVolumeFromEl"
           @loadedmetadata="onMeta"
           @click="onStageTap"
         />
@@ -446,7 +755,7 @@ onBeforeUnmount(() => {
             max="1000"
             step="1"
             :value="pct"
-            :style="{ '--p': pct / 10 + '%' }"
+            :style="seekStyle"
             aria-label="播放进度"
             @input="onSeek"
           />
@@ -466,20 +775,85 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <div class="vp-tools">
-            <button
-              v-if="list.length > 1"
-              class="vp-tool round"
-              :aria-label="`播放模式：${modeMeta.label}，点击切换`"
-              @click="cycleMode"
-            >
-              <component :is="modeMeta.icon" class="k-ico" />
-            </button>
-            <button class="vp-tool round" :aria-label="muted ? '取消静音' : '静音'" @click="toggleMute">
-              <VolumeX v-if="muted" class="k-ico" />
-              <Volume2 v-else class="k-ico" />
-            </button>
-            <button class="vp-tool round" aria-label="全屏" @click="toggleFullscreen">
-              <Maximize class="k-ico" />
+            <!-- 设置浮层：播放速度 / 循环模式 / 画中画（小屏只放得下三枚工具键，它们收在浮层里） -->
+            <div class="vp-pop-wrap">
+              <button
+                class="vp-tool vp-tool--pop round"
+                :class="{ on: menuOpen }"
+                aria-label="播放设置：速度与循环"
+                aria-haspopup="true"
+                :aria-expanded="menuOpen"
+                @click="toggleMenu"
+              >
+                <SlidersHorizontal class="k-ico" />
+              </button>
+              <div v-if="menuOpen" class="vp-pop vp-pop--menu" role="group" aria-label="播放设置" @click.stop>
+                <p class="vp-pop__title">播放速度</p>
+                <div class="vp-opts" role="group" aria-label="播放速度">
+                  <button
+                    v-for="r in RATES"
+                    :key="r"
+                    class="vp-opt"
+                    :class="{ on: Math.abs(rate - r) < 0.001 }"
+                    :aria-pressed="Math.abs(rate - r) < 0.001"
+                    @click="setRate(r)"
+                  >{{ r }}×</button>
+                </div>
+                <template v-if="list.length > 1">
+                  <p class="vp-pop__title">循环</p>
+                  <div class="vp-opts" role="group" aria-label="循环模式">
+                    <button
+                      v-for="m in MODE_LIST"
+                      :key="m.value"
+                      class="vp-opt"
+                      :class="{ on: mode === m.value }"
+                      :aria-pressed="mode === m.value"
+                      @click="setMode(m.value)"
+                    >{{ m.label }}</button>
+                  </div>
+                </template>
+                <button v-if="pipSupported" class="vp-pop__row" @click="togglePip">
+                  <PictureInPicture2 class="k-ico" />
+                  <span>{{ inPip ? "退出画中画" : "画中画播放" }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 音量浮层：静音 + 0~100 滑块（拖到 0 呈现静音，再拖自动解除） -->
+            <div class="vp-pop-wrap">
+              <button
+                class="vp-tool vp-tool--pop round"
+                :class="{ on: volOpen }"
+                :aria-label="effectiveMuted ? '音量（已静音）' : `音量 ${volPct}%`"
+                aria-haspopup="true"
+                :aria-expanded="volOpen"
+                @click="toggleVolPopover"
+              >
+                <component :is="volIcon" class="k-ico" />
+              </button>
+              <div v-if="volOpen" class="vp-pop vp-pop--vol" role="group" aria-label="音量调节" @click.stop>
+                <button class="vp-mute round" :aria-label="effectiveMuted ? '取消静音' : '静音'" @click="toggleMute">
+                  <VolumeX v-if="effectiveMuted" class="k-ico" />
+                  <Volume2 v-else class="k-ico" />
+                </button>
+                <input
+                  class="vp-range vp-range--vol"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  :value="effectiveMuted ? 0 : volPct"
+                  :style="{ '--p': (effectiveMuted ? 0 : volPct) + '%' }"
+                  aria-label="音量"
+                  @input="onVolInput"
+                />
+                <span class="vp-vol-num">{{ effectiveMuted ? 0 : volPct }}</span>
+              </div>
+            </div>
+
+            <button class="vp-tool round" :aria-label="isFs ? '退出全屏' : '全屏'" @click="toggleFullscreen">
+              <Minimize v-if="isFs" class="k-ico" />
+              <Maximize v-else class="k-ico" />
             </button>
           </div>
         </div>
@@ -837,6 +1211,18 @@ onBeforeUnmount(() => {
     border-radius: 0 0 var(--radius-s) var(--radius-s);
     padding: var(--gap-xs) var(--gap-m);
   }
+  /* 浮层：横屏高度只有画面那么高——菜单摊成横向胶囊（可换行），不往上顶出画面 */
+  .vp-pop--menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    width: max-content;
+    max-width: min(72vw, 520px);
+  }
+  .vp-pop__title {
+    padding-left: 0;
+  }
   /* 矮舞台的失败兜底：竖排三行装不下（实测被裁掉下半截）——行内化成
      「🐻 视频走丢了 [点一下，再试一次]」一行，整体仍居中 */
   .vp-error {
@@ -878,7 +1264,14 @@ onBeforeUnmount(() => {
 .vp-range::-webkit-slider-runnable-track {
   height: var(--gap-xs);
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--brand) 0 var(--p), var(--mask-control) var(--p) 100%);
+  /* 三段轨道：已播（品牌色）→ 已缓冲（浅一档）→ 未缓冲（底色）。
+   * --b 缺省回退到 --p（音量滑块没有缓冲段）。 */
+  background: linear-gradient(
+    90deg,
+    var(--brand) 0 var(--p),
+    color-mix(in srgb, var(--mask-ink) 30%, var(--mask-control)) var(--p) var(--b, var(--p)),
+    var(--mask-control) var(--b, var(--p)) 100%
+  );
 }
 .vp-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -928,6 +1321,97 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: flex-end;
   gap: var(--gap-xs);
+}
+/* ---------- 工具浮层（设置 / 音量）：挂在各自触发键上方 ---------- */
+.vp-pop-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.vp-tool--pop.on {
+  background: var(--mask-control);
+  color: var(--mask-ink);
+}
+.vp-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--gap-s));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--gap-s);
+  border: 1px solid var(--mask-control);
+  border-radius: var(--radius-s);
+  background: var(--black);
+  color: var(--mask-ink);
+  box-shadow: var(--shadow-float);
+}
+.vp-pop--menu {
+  min-width: 196px;
+}
+.vp-pop--vol {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-s);
+  padding: var(--gap-xs) var(--gap-s);
+}
+.vp-pop__title {
+  margin: 0;
+  padding-left: 2px;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  color: var(--mask-ink-soft);
+  white-space: nowrap;
+}
+.vp-opts {
+  display: flex;
+  gap: var(--gap-xs);
+}
+/* 设置项胶囊（家长向次级功能，不抢孩子的主控制键）：高 40px 高于可点下限 */
+.vp-opt {
+  min-height: 40px;
+  padding: 0 var(--gap-s);
+  border-radius: var(--radius-pill);
+  background: var(--mask-control);
+  color: var(--mask-ink);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  white-space: nowrap;
+}
+.vp-opt.on {
+  background: var(--brand);
+  color: var(--on-tone);
+}
+.vp-pop__row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  min-height: 40px;
+  padding: 0 var(--gap-s);
+  border-radius: var(--radius-pill);
+  background: var(--mask-control);
+  color: var(--mask-ink);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+}
+.vp-mute {
+  width: 40px;
+  height: 40px;
+  font-size: var(--fs-body);
+  background: transparent;
+  color: var(--mask-ink);
+}
+.vp-vol-num {
+  min-width: 2.2em;
+  text-align: right;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--mask-ink);
+}
+.vp-range--vol {
+  width: 100px;
+  flex: none;
 }
 .vp-btn {
   width: var(--tap-min);
