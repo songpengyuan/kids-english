@@ -1,4 +1,7 @@
-fastapi>=0.110
+# 固定版本：fastapi 新版（约 0.16x 起）导出的 OpenAPI 会给 UploadFile 多写
+# `format: binary`，与入库的 openapi.json 漂移 → CI 的契约校验必红、部署被 skip
+# （2026-12-16 复现：新环境 pip 装到 0.168.1 即漂移，0.143.0 与契约一致）。
+fastapi==0.143.0
 uvicorn[standard]>=0.29
 websockets>=12.0
 python-multipart>=0.0.9
