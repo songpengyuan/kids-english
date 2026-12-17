@@ -234,8 +234,10 @@ function openActivity(key: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  /* 默认按触屏给 44（iPad 是主设备，孩子的指尖点不准 32）；
+     鼠标设备在下方 fine 断点里收窄回 36，省出标题空间。 */
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -246,6 +248,13 @@ function openActivity(key: string) {
 .view-switch__btn.on {
   background: var(--brand);
   color: var(--on-tone);
+}
+/* 鼠标/触控板：图标 18px 配 36 的正方形已经够点，不必占 44 */
+@media (hover: hover) and (pointer: fine) {
+  .view-switch__btn {
+    width: 36px;
+    height: 36px;
+  }
 }
 .menu-wrap {
   padding: var(--gap-m);

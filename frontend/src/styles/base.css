@@ -46,6 +46,9 @@ body {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  /* iPad Safari：长按图片会弹"存储图像 / 拷贝"系统菜单，在玩法里直接打断一局；
+     长按链接还会弹预览。两处都是"孩子按住不放"就会触发，统一关掉。 */
+  -webkit-touch-callout: none;
   /* App 体验：整页不滚动、无回弹 */
   overflow: hidden;
   overscroll-behavior: none;
@@ -53,6 +56,12 @@ body {
 /* html 兜底底色（backdrop 加载前/不支持时不露白）；body 必须透明，否则盖住 backdrop 渐变 */
 html {
   background: var(--bg);
+}
+
+/* 图片/表情同样是长按目标：拖动会把图拖出页面，落下就是一次误操作 */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 button {

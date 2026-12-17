@@ -313,7 +313,7 @@ function onVideoError() {
 
     <!-- ===== 视频模式（课时放了 song.mp4 时才有）：通用播放器 embedded 形态，
          待播封面+播放键 / 缓冲转圈 / 失败重试 / 进度条开播后才出现，与磨耳朵同一套交互 -->
-    <div v-if="mode === 'video' && hasVideo" class="video-zone view-body">
+    <div v-if="mode === 'video' && hasVideo" class="video-zone video-zone--player view-body">
       <VideoPlayer
         :key="videoItem.id"
         :videos="[videoItem]"
@@ -488,6 +488,7 @@ function onVideoError() {
 }
 .tab {
   border-radius: var(--radius-pill);
+  /* 视频/音乐分段按钮：触屏上 39 高偏小，直接按 44 起（鼠标设备由 fine 断点收窄） */
   padding: clamp(5px, 1.1vh, 9px) clamp(14px, 2.4vw, 26px);
   font-weight: var(--fw-strong);
   font-size: var(--fs-body);
@@ -497,6 +498,12 @@ function onVideoError() {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
+  min-height: 44px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab {
+    min-height: 39px;
+  }
 }
 .tab.on {
   background: var(--sk-gloss), var(--brand);
@@ -517,6 +524,18 @@ function onVideoError() {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+/**
+ * iPad 横放 / 手机横屏：高度是硬约束。视频按 16:9 吃满宽度后能占掉 2/3 屏，
+ * 把"跟着唱"真正要看的歌词挤成两行还贴边。这里改由高度定画面（上下留黑是播放器本来就有的舞台色），
+ * 上限 52vh —— 歌词区至少能拿到一屏的三分之一。
+ */
+@media (min-width: 768px) and (orientation: landscape) {
+  /* 两个类名叠着写：基础 `.video-zone { flex: 1 }` 在本段之后，单类选择器会被它顶掉 */
+  .video-zone.video-zone--player {
+    flex: 0 1 52vh;
+    max-height: 52vh;
+  }
 }
 /* 播放器嵌在深色舞台上：待播封面（.vp-cover 带 .tone-green）原先是一整块高饱和亮绿，
    在紫色舞台里又刺又平。改成品牌靛蓝渐变卡片 + 悬浮投影 + 封面图托在奶油小方卡上，
@@ -806,12 +825,20 @@ function onVideoError() {
   font-size: var(--fs-small);
   white-space: nowrap;
   color: var(--ink);
-  /* 词条是点读入口（点一下读这个单词）：软胶小键，保留原胶囊的样子 */
+  /* 词条是点读入口（点一下读这个单词）：软胶小键，保留原胶囊的样子。
+     默认按触屏给 44 热区（iPad 是主设备，34 高在孩子手指下容易点空），
+     鼠标设备在下面 fine 断点里收窄回 34。 */
   border: none;
   font-family: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  min-height: 34px;
+  min-height: 44px;
+}
+/* 鼠标/触控板：热区不必占 44，收窄回 34 好让一屏放下更多词 */
+@media (hover: hover) and (pointer: fine) {
+  .chip {
+    min-height: 34px;
+  }
 }
 .chip:focus-visible {
   outline: 2px solid var(--blue);
@@ -874,6 +901,7 @@ function onVideoError() {
   .chip {
     font-size: 11px;
     padding: 2px 7px;
+    min-height: 32px;
   }
   .audio-bar {
     min-height: 52px;
