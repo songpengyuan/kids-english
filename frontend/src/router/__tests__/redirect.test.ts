@@ -11,9 +11,28 @@
  *  1) 结构性：任何 redirect 的目标都不能等于它自己的 path（含函数式 redirect 求值）；
  *  2) 行为性：关键路径能落到正确路由，且导航能在有限时间内 resolve。
  */
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import type { RouteRecordRaw } from "vue-router";
+
+/** jsdom 缺 matchMedia：宝箱页（/me/treasure）引入 theme.ts 时会在模块顶层读它 */
+vi.hoisted(() => {
+  const w = globalThis as unknown as { window?: Record<string, unknown>; matchMedia?: unknown };
+  if (typeof w.window === "undefined") return;
+  w.window.matchMedia =
+    w.window.matchMedia ||
+    ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+});
+
 import { router } from "../index";
 
 /** 展开路由树，返回 [{ path, redirect }]（父子路径拼接，去尾斜杠便于比较） */
@@ -116,5 +135,16 @@ describe("关键路径能落到正确路由", () => {
   it("旧路径 #/learn/** 不再兼容，兜底回课程主页（不挂起）", async () => {
     await router.push("/learn/l4/learn");
     expect(router.currentRoute.value.path).toBe("/course");
+  });
+
+  it("旧一级页 #/me 重定向到宝箱 #/me/treasure（不 404，Kid-First P1）", async () => {
+    await router.push("/me");
+    expect(router.currentRoute.value.path).toBe("/me/treasure");
+    expect(router.currentRoute.value.name).toBe("treasure");
+  });
+
+  it("#/me/treasure 自身可正常 resolve（宝箱独立可达）", async () => {
+    await router.push("/me/treasure");
+    expect(router.currentRoute.value.path).toBe("/me/treasure");
   });
 });

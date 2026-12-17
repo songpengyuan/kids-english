@@ -423,6 +423,20 @@
   --listen-well-face: #F3ECDF;
   --listen-well-edge: #C9B896;
 
+  /* ---------- 儿童优先（Kid-First UI，ADR-010） ----------
+   * 5 岁孩子的触控 / 字号 / 玩具质感基线。几何值亮暗同值（宽屏 --tap-kid 见文件末尾档位）；
+   * 颜色面亮暗双值（暗色在 :root[data-theme="dark"] 同组覆盖）。 */
+  --tap-kid: 88px; /* 孩子区最小触控（手机）；平板/桌面 112px */
+  --tap-gap: 16px; /* 同屏可点目标的最小间距 */
+  --radius-toy: 32px; /* 孩子区卡片 / 托盘圆角 */
+  --fs-word: clamp(40px, 9vh, 72px); /* 英文单词大字（Baloo 2） */
+  --fs-word-label: clamp(20px, 3vh, 30px); /* 卡片上的单词配字 */
+  --fs-kid: clamp(16px, 2.4vh, 22px); /* 孩子区最小正文（高于 --fs-body 下限 14px） */
+  --fs-kid-btn: clamp(22px, 3vh, 30px); /* 孩子区按钮文字 */
+  --sticker-border: #ffffff; /* 贴纸模切白边：亮暗固定白（贴纸语义，不随夜色变灰） */
+  --tray-face: #FFFDF9; /* 底部两键托盘面 */
+  --sleep-face: linear-gradient(180deg, #CDD6E2 0%, #AEB9CB 100%); /* 「睡着的石头」未知/未到 */
+
   /* ---------- 字号（流体，同时受宽高约束） ---------- */
   --fs-hero: clamp(24px, min(5vh, 4vw), 40px);
   --fs-title: clamp(17px, min(3.1vh, 2.5vw), 27px);
@@ -635,6 +649,10 @@
   --listen-well-face: #1C2438;
   --listen-well-edge: #0C1120;
 
+  /* 儿童优先（暗色面）：托盘面降亮、睡石同样是冷灰蓝但压暗；--sticker-border 固定白不变 */
+  --tray-face: #232B42;
+  --sleep-face: linear-gradient(180deg, #2B354D 0%, #1F2840 100%);
+
   /* 软胶 HUD / 冒险键 · 暗色：降亮降饱和，避免在深底上「发光」 */
   --game-hud-face: linear-gradient(180deg, #303A56 0%, #222A40 100%);
   --game-hud-edge: #141A2B;
@@ -742,6 +760,7 @@
     --fs-emoji-l: clamp(32px, min(7vh, 6vw), 62px);
 
     --tap-min: 64px; /* 儿童手指定位精度低，宽屏给更大目标 */
+    --tap-kid: 112px; /* 孩子区最小触控：平板 / Mac 再大一档（Kid-First） */
     --play-btn: clamp(72px, min(10vh, 14vw), 96px);
     --slider-thumb: clamp(24px, min(3.4vh, 4vw), 36px);
 

@@ -13,7 +13,7 @@
  * 两句中文 TTS 背靠背会互相打断。
  */
 import { ref } from "vue";
-import { speak, speakZh } from "../services/speech";
+import { speak, speakGuide, speakZh } from "../services/speech";
 import { MASCOT_LINES, pickMascotLine } from "../data/mascotLines";
 
 export type MascotMood = "idle" | "cheer" | "oops";
@@ -31,6 +31,40 @@ const bubble = ref("");
 const mood = ref<MascotMood>("idle");
 /** 事件出场中（玩法页等无 dock 的界面靠它临时显示） */
 const popupActive = ref(false);
+
+/* ---------- 语音导览（Kid-First UI · P0） ----------
+ * 每屏一句带字幕的导览（guideText）：与语音同文案、常驻可见、可重听。
+ * 家长可在宝箱设置里一键静音（guideMuted，独立于音效总开关）：
+ * 静音后字幕照常显示、点读/流程照常可玩，只是乐乐鸟不再开口。 */
+const GUIDE_MUTE_KEY = "kids-english-guide-muted-v1";
+
+function readGuideMuted(): boolean {
+  try {
+    if (typeof localStorage === "undefined") return false;
+    return localStorage.getItem(GUIDE_MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** 当前页导览字幕（与语音同文案；空 = 本页暂无导览） */
+const guideText = ref("");
+/** 家长静音开关（持久化到 localStorage） */
+const guideMuted = ref(readGuideMuted());
+
+function setGuideMuted(v: boolean) {
+  guideMuted.value = v;
+  try {
+    localStorage.setItem(GUIDE_MUTE_KEY, v ? "1" : "0");
+  } catch {
+    /* 无痕模式写入失败：本次会话内仍生效 */
+  }
+}
+
+function toggleGuideMuted(): boolean {
+  setGuideMuted(!guideMuted.value);
+  return guideMuted.value;
+}
 
 /** 气泡驻留时长：对齐 LessonLevelList chestHint 的 2.6s 先例 */
 const BUBBLE_TTL = 2600;
@@ -51,7 +85,8 @@ function say(text: string, opts: MascotSayOptions = {}) {
   bubble.value = text;
   mood.value = m;
   if (popup) popupActive.value = true;
-  if (voice) void speakZh(text, MASCOT_VOICE.rate, { pitch: MASCOT_VOICE.pitch });
+  // 静音后只出字幕不出声（字幕与语音同文案）
+  if (voice && !guideMuted.value) void speakZh(text, MASCOT_VOICE.rate, { pitch: MASCOT_VOICE.pitch });
   if (bubbleTimer !== null) clearTimeout(bubbleTimer);
   bubbleTimer = window.setTimeout(() => {
     bubble.value = "";
@@ -59,6 +94,32 @@ function say(text: string, opts: MascotSayOptions = {}) {
     popupActive.value = false;
     bubbleTimer = null;
   }, ttl);
+}
+
+/** 重听当前气泡（气泡上的喇叭钮）：字幕与语音同文案，静音时不出声 */
+function replay() {
+  if (!bubble.value || guideMuted.value) return;
+  void speakZh(bubble.value, MASCOT_VOICE.rate, { pitch: MASCOT_VOICE.pitch });
+}
+
+/**
+ * 页面导览：设置本页字幕并（未静音时）用导览角色音色说一遍。
+ * 导览句不自动消失（随页面存活），字幕与语音同文案。
+ */
+function guide(text: string, opts: { voice?: boolean } = {}) {
+  if (!text) return;
+  guideText.value = text;
+  if (opts.voice !== false && !guideMuted.value) void speakGuide(text);
+}
+
+/** 重听当前导览（导览条上的喇叭钮）；静音或无导览时是 no-op */
+function replayGuide() {
+  if (!guideText.value || guideMuted.value) return;
+  void speakGuide(guideText.value);
+}
+
+function clearGuide() {
+  guideText.value = "";
 }
 
 /** 完成庆祝（开箱等事件）：随机 cheer 池 */
@@ -102,6 +163,7 @@ function collectionGreet() {
  * 皮肤），避免全局浮层鸟与舞台鸟同框两只。
  */
 function oopsVoice() {
+  if (guideMuted.value) return;
   void speakZh(pickMascotLine(MASCOT_LINES.oops, bubble.value), MASCOT_VOICE.rate, {
     pitch: MASCOT_VOICE.pitch,
   });
@@ -116,6 +178,7 @@ function oopsVoice() {
  */
 let lastCheerEn = "";
 function cheerEn() {
+  if (guideMuted.value) return;
   const line = pickMascotLine(MASCOT_LINES.cheerEn, lastCheerEn);
   lastCheerEn = line;
   void speak(line, {
@@ -140,6 +203,14 @@ export function useMascot() {
     idleChatter,
     resultCheer,
     collectionGreet,
+    replay,
+    guideText,
+    guideMuted,
+    guide,
+    replayGuide,
+    clearGuide,
+    setGuideMuted,
+    toggleGuideMuted,
   };
 }
 
@@ -152,4 +223,6 @@ export function __resetMascotState() {
   bubble.value = "";
   mood.value = "idle";
   popupActive.value = false;
+  guideText.value = "";
+  guideMuted.value = readGuideMuted();
 }

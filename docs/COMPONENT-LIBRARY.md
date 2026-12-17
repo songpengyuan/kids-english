@@ -14,7 +14,7 @@
 | 目录 | 放什么 | 现有 |
 |---|---|---|
 | `src/components/ui/` | **通用原语**，一律 `Base*` 前缀，只从 `ui/index.ts` 出口 import | 17 个（见第 2 章） |
-| `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉），保留上游原名 | `Button`、`Dialog`、`Popover`、`Progress`、`Tabs` |
+| `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉），保留上游原名 | `Button`、`Dialog`、`Popover`、`Progress`、`Switch`、`Tabs` |
 | `src/components/layout/` | 全局框架件：顶栏、底栏、开关、背景 | `HeaderBar`、`BottomNav`、`SafeBottom`、`SoundToggle`、`ThemeToggle`、`CuteBackdrop` |
 | `src/components/activities/` | 一课内的玩法与环节件 | `LearnStage`、`QuizView`、`MemoryView`、`SpotView`、`CatchView`、`OrderView`、`PopView`、`PuzzleView`、`CannonView`、`WhackView`、`SpinnerView`、`SpeakView`、`TalkView`、`MatchView`、`SongView`、`WordCard`、`Pager`、`LessonFooter`、`GameHud`、`GameScene`、`StageHead`、`FeedbackLayer`、`EchoBubble`、`QuizFeedBird` |
 | `src/components/game/` | 闯关地图 | `GamePath`、`LessonLevelList` |
@@ -70,6 +70,7 @@
 | `Dialog` | **只做行为**：role=dialog、焦点陷阱、Esc、滚动锁定、背景 aria-hidden、点外部事件；视觉由调用方给 | `BaseDialog`、`BaseDrawer`、`ParentGate`、`HeroZoomViewer` |
 | `Popover` | **只做行为**：开合状态、点外部/Esc 关闭、焦点归还、trigger 的 `aria-haspopup/expanded`；定位交给 floating-ui（`side`/`align`/`sideOffset`），**不挂 portal**（全屏容器里 teleport 到 body 会看不见）；视觉由调用方给 | `VideoPlayer` 的「设置」「音量」两个浮层 |
 | `Progress` | reka Progress：`role=progressbar` + `aria-valuenow/max`；填充用 `width` 百分比（不用 transform，`.fill::after` 高光要靠宽度）；`#indicator` 插槽可整体换形态（连续条 / 一排指示灯） | `BaseProgress`（复习进度条）、`GameHud`（关卡 HUD 指示灯） |
+| `Switch` | reka Switch：`role=switch` + `aria-checked` + 键盘切换（受控：只 emit `update:modelValue`）；视觉是软胶囊拨钮（开 `--brand` / 关 `--line`，滑块 `--sticker-border`） | 宝箱家长角的「乐乐鸟语音导览」静音开关（`TreasureView.vue`） |
 
 > **`reka-ui` 只允许在 `ui/shadcn/` 这几个文件里 import**（`guard-ui` 强制）。业务组件直接引 headless 库，
 > 等于焦点/Esc/aria 的实现存了第二份，改一处漏三处。
@@ -78,14 +79,14 @@
 > 大图查看），统一视觉只会把它们都改坏；统一的是**行为**。标题通过 `title` prop 传，
 > 渲染成 sr-only 的 `DialogTitle`（dialog 必须能被读屏读出名字）。
 >
-> 原语不留死代码：`Switch` 曾因"家长端可能需要开关"被建出来，全站一个使用者都没有，
-> 已于 2026-12-17 删除（图标开关走 `Button` 的 `card` 变体）。要用时按 shadcn 文档重建，
-> `guard-ui` 会拦住"建了没人用"的情况。
+> 原语不留死代码：`Switch` 曾在 2026-12-17 因"没有真正的开关 UI"被删，同日又因
+> Kid-First P0 的「乐乐鸟语音导览静音」开关重建（`TreasureView.vue` 家长角）。
+> 图标式开关（如 `SoundToggle`）仍走 `Button` 的 `card` 变体；`guard-ui` 会拦住"建了没人用"。
 
 ### 2.3 业务组件（按域）
 
 - 顶栏：**全站只有一个顶栏组件 `HeaderBar`**。主 tab 页与子页面都用它，差别在 props（子页面传 `showBack`、主 tab 页传 `showBadges`），没有第二个 topbar 实现。
-- 底栏：`BottomNav`（三 tab），子页面隐藏（`App.vue` 的 `no-bottom-nav`）。
+- 底栏：`BottomNav`（Kid-First P1 起改为**两把玩具钥匙**：学习 `/course` / 听歌 `/listen`），子页面隐藏（`App.vue` 的 `no-bottom-nav`）。
 - `VideoPlayer`（`listen/`）：待播态封面、进度条（含缓冲）、音量/静音持久化、0.75×~1.5× 速度、循环、全屏、画中画、键盘快捷键；设置/循环/速度收在「设置」浮层，音量收在「音量」浮层——两个浮层都是 shadcn `Popover`（`side="top" align="end"`），点外部/Esc 收起由原语负责，不再手写 `document.pointerdown`。
 - 玩法件统一 emit 契约：`done(stars)` / `progress(percent)` / `total(count)` / `home()`，类型见 `types/index.ts` 的 `ActivityEmits`。
 
@@ -114,7 +115,7 @@
 | 位置 | 规则 | 例子 |
 |---|---|---|
 | `ui/*.vue` | **必须 `Base*`**，语义 = 无业务语义的视觉/交互原语 | `BaseButton`、`BaseDialog`、`BaseSpeakText` |
-| `ui/shadcn/*` | 保留上游原名 | `Button`、`Dialog`、`Tabs`、`Popover`、`Progress` |
+| `ui/shadcn/*` | 保留上游原名 | `Button`、`Dialog`、`Tabs`、`Popover`、`Progress`、`Switch` |
 | `ui/` 之外 | 按所属域命名，**禁止 `Base*` / `App*`** | `HeaderBar`、`ChestReward`、`ShellIcon`、`AddToHomeDialog` |
 
 - `App*` 前缀已**取消**：唯一历史用户 `AppDialog` 已更名 `BaseDialog`（它没有应用级行为，就是个通用弹层，"App"这个名字本身在说谎）。改名时把 180ms 退场、`#close` 插槽等契约原样留在组件里，调用方零改动。

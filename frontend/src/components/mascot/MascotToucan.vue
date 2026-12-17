@@ -18,6 +18,7 @@
  */
 import { computed, onBeforeUnmount, watch } from "vue";
 import { useRoute } from "vue-router";
+import { Volume2, VolumeX } from "@lucide/vue";
 import { useMascot } from "../../composables/useMascot";
 import { shouldShowNav } from "../layout/nav-visibility";
 import { hapticTap } from "../../services/haptics";
@@ -25,12 +26,17 @@ import { sfxChirp } from "../../services/effects";
 import BaseButton from "../ui/BaseButton.vue";
 
 const route = useRoute();
-const { bubble, mood, popupActive, greet, idleChatter } = useMascot();
+const { bubble, mood, popupActive, greet, idleChatter, replay, guideMuted } = useMascot();
 
-/** dock 常驻页：两个主 tab + 课程详情本体（无 stage/about 子路径）+ 收藏册 */
+/**
+ * dock 常驻页（2026-12-17 Kid-First P1 起）：
+ *  - 首页 /course 不再用悬浮 dock —— 页内顶部有「乐乐鸟导览条」承担带路（避免两只鸟同屏）；
+ *  - 宝箱 /me/treasure 与收藏册 /me/collection、课程详情 /course/:id 仍常驻；
+ *  - /me 已重定向到宝箱，不再单列。
+ */
 const dockVisible = computed(() => {
   const p = route.path;
-  if (p === "/course" || p === "/me" || p === "/me/collection") return true;
+  if (p === "/me/treasure" || p === "/me/collection") return true;
   return /^\/course\/[^/]+$/.test(p);
 });
 
@@ -87,7 +93,20 @@ onBeforeUnmount(() => {
       :class="[`mascot--${mood}`, { 'mascot--popup': !dockVisible, 'mascot--no-nav': !withNav }]"
     >
       <Transition name="bubble-pop">
-        <p v-if="bubble" class="mascot-bubble" role="status">{{ bubble }}</p>
+        <div v-if="bubble" class="mascot-bubble" role="status">
+          <span class="mascot-bubble__text">{{ bubble }}</span>
+          <!-- 重听：字幕与语音同文案；静音时只显示静音态，不发声 -->
+          <BaseButton variant="plain"
+            type="button"
+            class="mascot-replay"
+            :class="{ 'is-muted': guideMuted }"
+            :aria-label="guideMuted ? '语音已静音' : '再听一次'"
+            @click="replay"
+          >
+            <VolumeX v-if="guideMuted" class="k-ico" aria-hidden="true" />
+            <Volume2 v-else class="k-ico" aria-hidden="true" />
+          </BaseButton>
+        </div>
       </Transition>
       <BaseButton variant="plain"
         type="button"
@@ -197,10 +216,11 @@ onBeforeUnmount(() => {
 
 /* ---------- 气泡（双通道先例：LessonLevelList chestHint） ---------- */
 .mascot-bubble {
-  pointer-events: none;
+  pointer-events: auto;
+  position: relative;
   margin: 0;
-  max-width: min(240px, 62vw);
-  padding: 8px 14px;
+  max-width: min(264px, 68vw);
+  padding: 8px 46px 8px 14px;
   background: var(--card-bg);
   color: var(--ink);
   font-size: var(--fs-small);
@@ -210,6 +230,29 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-s);
   border-bottom-left-radius: 4px;
   box-shadow: var(--shadow-chip);
+}
+.mascot-bubble__text {
+  display: block;
+}
+.mascot-replay {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 18px;
+  touch-action: manipulation;
+}
+.mascot-replay.is-muted {
+  background: var(--btn-plain-bg);
+  color: var(--ink-faint);
+}
+.mascot-replay:active {
+  transform: translateY(-50%) scale(0.92);
 }
 .bubble-pop-enter-active {
   transition: opacity 0.18s ease, transform 0.18s ease;

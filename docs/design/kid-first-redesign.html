@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把界面做成一座玩具岛 · 5 岁儿童界面重设计方案 · kids-english</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Presentation layer (design case study page)
+   ============================================================ */
+@font-face{
+  font-family:"Baloo 2";
+  font-style:normal;
+  font-weight:400 800;
+  font-display:swap;
+  src:url("../../frontend/src/assets/fonts/baloo2-latin.woff2") format("woff2");
+}
+:root{
+  --paper:#FAF6EE; --paper-2:#F4EEE2; --card:#ffffff;
+  --ink:#2F2A3B; --ink-2:#5F596F; --ink-3:#928CA1;
+  --line:rgba(47,42,59,.10);
+  --brand:#4C6EEB; --brand-dark:#3855C4; --brand-deep:#2C44A6;
+  --brand-soft:#EEF1FE; --brand-tint:#E0E7FD;
+  --ok:#3F9E62; --ok-dark:#2F7E4B; --ok-soft:#E9F5EC;
+  --bad:#E26767; --bad-soft:#FCECEC;
+  --gold:#F0BC57; --gold-deep:#CB932F; --adv-ink:#5C3708;
+  --teal:#37A8A0; --teal-deep:#26837C;
+  --shadow-sm:0 1px 2px rgba(50,40,30,.05), 0 6px 18px rgba(50,40,30,.06);
+  --shadow-md:0 2px 4px rgba(50,40,30,.05), 0 22px 54px rgba(50,40,30,.11);
+  --display:"ZCOOL KuaiLe","Baloo 2","PingFang SC","Hiragino Sans GB",sans-serif;
+  --latin:"Baloo 2","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Baloo 2","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+img{display:block;-webkit-user-drag:none}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+/* ----- topbar ----- */
+.topbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;
+  padding:12px 32px;background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--latin);font-weight:800;font-size:14.5px;letter-spacing:.02em;white-space:nowrap}
+.brand i{width:11px;height:11px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);display:block}
+.brand small{font-family:var(--latin);font-weight:700;font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);margin-left:2px}
+.topbar nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.topbar nav a{font-size:12.5px;color:var(--ink-2);text-decoration:none;padding:7px 11px;border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+.topbar nav a:hover{background:var(--brand-soft);color:var(--brand-dark)}
+.theme-btn{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink);
+  background:#fff;border:1px solid var(--line);padding:8px 13px;border-radius:999px;
+  box-shadow:var(--shadow-sm);cursor:pointer;white-space:nowrap;
+}
+.theme-btn:hover{border-color:var(--brand-tint);color:var(--brand-dark)}
+.theme-btn svg{width:15px;height:15px}
+
+/* ----- hero ----- */
+.hero{
+  position:relative;padding:66px 0 88px;
+  background:
+    radial-gradient(55% 62% at 90% 4%, #DCE6FF 0%, transparent 58%),
+    radial-gradient(45% 52% at -4% 92%, #FFE8C2 0%, transparent 60%),
+    var(--paper);
+}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:54px;align-items:center}
+.eyebrow{font-family:var(--latin);font-weight:700;font-size:12.5px;letter-spacing:.16em;color:var(--brand-dark);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:2px;border-radius:2px;background:var(--brand)}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,5.4vw,76px);line-height:1.16;margin-top:18px;color:var(--ink)}
+.hero h1 .hl{
+  color:var(--brand-dark);
+  background:linear-gradient(transparent 66%, rgba(240,188,87,.55) 66%, rgba(240,188,87,.55) 92%, transparent 92%);
+  border-radius:6px;padding:0 4px;white-space:nowrap;
+}
+.lede{margin-top:22px;font-size:16.5px;line-height:1.85;color:var(--ink-2);max-width:528px}
+.lede b{color:var(--ink);font-weight:800}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:var(--shadow-sm);
+}
+.chip b{color:var(--brand-dark);font-family:var(--latin);font-size:14px}
+.chip.gold b{color:var(--gold-deep)}
+.hero-meta{margin-top:30px;font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.hero-meta span{color:var(--ink-2);font-weight:700}
+
+/* hero art: world card */
+.world-card{
+  position:relative;aspect-ratio:1.05;border-radius:46px;overflow:hidden;
+  background:linear-gradient(180deg,#E9F2FB 0%,#D5E7F5 56%,#B9DCC4 100%);
+  box-shadow:0 36px 80px -28px rgba(40,60,120,.4), inset 0 0 0 1px rgba(255,255,255,.65);
+}
+.sun{
+  position:absolute;top:38px;right:48px;width:78px;height:78px;border-radius:50%;
+  background:radial-gradient(circle at 36% 34%,#FFF7CF,#FFD76E 62%,#FFC94D);
+  box-shadow:0 0 70px rgba(255,214,110,.75);
+}
+.cloud{position:absolute;height:24px;background:rgba(255,255,255,.88);border-radius:999px}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:42px;height:42px;left:12px;top:-20px}
+.cloud::after{width:28px;height:28px;left:44px;top:-11px}
+.cloud.c1{width:86px;top:64px;left:42px}
+.cloud.c2{width:66px;top:150px;right:120px;opacity:.75;transform:scale(.85)}
+.hill{position:absolute;border-radius:50%}
+.hill.h1{width:130%;height:250px;left:-24%;bottom:-170px;background:linear-gradient(180deg,#C6E4CF,#A5D2B3)}
+.hill.h2{width:90%;height:190px;right:-28%;bottom:-130px;background:linear-gradient(180deg,#A8D4B7,#8FC2A2)}
+.toucan{position:absolute;width:52%;left:2%;bottom:1%;transform:rotate(-3deg);filter:drop-shadow(0 20px 22px rgba(40,50,80,.28));z-index:3}
+.mini-door{
+  position:absolute;left:45%;top:20%;width:172px;border-radius:26px;padding:13px 12px 12px;
+  background:linear-gradient(180deg,#FFE9A8 0%,#FFCE6A 55%,#F2A64A 100%);
+  box-shadow:0 8px 0 #C7812C, 0 22px 30px rgba(120,80,20,.32), inset 0 2px 0 rgba(255,255,255,.6);
+  color:#5C3708;display:flex;flex-direction:column;align-items:center;gap:6px;
+  transform:rotate(-3deg);z-index:2;
+}
+.mini-door .porthole{width:76px;height:76px;border-radius:50%;background:#FFFDF8;display:grid;place-items:center;box-shadow:inset 0 5px 0 rgba(0,0,0,.06), 0 5px 0 rgba(120,80,20,.16)}
+.mini-door .porthole img{width:64px;height:64px;object-fit:contain}
+.mini-door .cta{display:inline-flex;align-items:center;gap:5px;font-family:var(--latin);font-weight:800;font-size:19px;line-height:1}
+.mini-door .cta svg{width:16px;height:16px}
+.mini-door .ttl{font-family:var(--latin);font-weight:700;font-size:11px;opacity:.85}
+.ftag{
+  position:absolute;z-index:4;background:#fff;border-radius:16px;padding:9px 13px;font-size:12.5px;font-weight:800;
+  color:var(--ink);box-shadow:0 10px 24px rgba(50,60,90,.18);display:inline-flex;align-items:center;gap:7px;
+}
+.ftag i{width:8px;height:8px;border-radius:50%;background:var(--brand);display:block}
+.ftag.t1{top:15%;left:5%;transform:rotate(-4deg)}
+.ftag.t1 i{background:var(--brand)}
+.ftag.t2{top:35%;right:4%;transform:rotate(3deg)}
+.ftag.t2 i{background:var(--ok)}
+.ftag.t3{bottom:20%;right:6%;transform:rotate(-2deg)}
+.ftag.t3 i{background:var(--gold)}
+
+/* ----- sections ----- */
+.section{padding:92px 0;position:relative}
+.section + .section{border-top:1px solid var(--line)}
+.section.tint{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
+.sec-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:42px}
+.sec-no{margin-top:6px}
+.sec-no{
+  font-family:var(--latin);font-weight:800;font-size:15px;color:#fff;background:var(--ink);
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;
+  box-shadow:0 6px 0 rgba(47,42,59,.22);
+  margin-top:6px;
+}
+.sec-title{font-family:var(--display);font-weight:400;font-size:clamp(28px,3vw,40px);line-height:1.22}
+.sec-sub{margin-top:8px;color:var(--ink-2);font-size:14.5px;max-width:680px}
+
+/* ----- 01 diagnosis ----- */
+.diag{display:grid;grid-template-columns:.82fr 1.5fr;gap:22px;align-items:start}
+.diag-good{background:linear-gradient(180deg,#F2F9F3,#E9F5EC);border:1px solid rgba(63,158,98,.18);border-radius:28px;padding:26px}
+.diag-good h3{font-size:16px;font-weight:800;color:var(--ok-dark);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.diag-good h3 svg{width:16px;height:16px}
+.diag-good li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.65;color:#284D36;padding:7px 0}
+.diag-good li svg{width:14px;height:14px;flex:none;margin-top:4px;color:var(--ok)}
+.diag-good .note{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(47,126,75,.25);font-size:12px;color:#3E6D4E;line-height:1.7}
+.issues{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.issue{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 20px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.issue::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bad);opacity:.55}
+.issue .tag{display:inline-flex;font-family:var(--latin);font-weight:800;font-size:10.5px;letter-spacing:.08em;color:#B14B4B;background:var(--bad-soft);border-radius:999px;padding:3px 9px}
+.issue h4{font-size:15px;font-weight:800;margin:10px 0 6px;color:var(--ink);line-height:1.45}
+.issue p{font-size:12.8px;line-height:1.72;color:var(--ink-2)}
+
+/* ----- 02 laws ----- */
+.laws{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.law{
+  grid-column:span 2;background:#fff;border:1px solid var(--line);border-radius:26px;padding:24px;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.law:nth-child(4),.law:nth-child(5){grid-column:span 3}
+.law::before{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--acc-soft,var(--brand-soft));opacity:.85}
+.law .no{font-family:var(--latin);font-weight:800;font-size:36px;line-height:1;color:var(--acc,var(--brand));position:relative}
+.law .en{display:block;margin-top:6px;font-family:var(--latin);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.law h3{font-size:20px;font-weight:800;margin:12px 0 0;line-height:1.3;font-family:var(--display);font-weight:400}
+.law p{font-size:13.2px;color:var(--ink-2);line-height:1.75;margin-top:10px}
+.law .accept{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink-2);line-height:1.65}
+.law .accept b{color:var(--ink);font-weight:800}
+
+/* ----- 03 IA ----- */
+.ia-board{display:grid;grid-template-columns:1.15fr 40px .85fr;gap:0;align-items:stretch}
+.ia-zone{border-radius:28px;padding:24px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);position:relative}
+.ia-zone.kid{background:linear-gradient(180deg,#F4F8FF,#EEF1FE);border-color:#DCE3FB}
+.ia-label{font-family:var(--latin);font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
+.ia-zone.kid .ia-label{color:var(--brand-dark)}
+.ia-home{display:flex;flex-direction:column;gap:12px}
+.ia-door{
+  border-radius:20px;padding:16px 18px;font-weight:800;font-size:15px;color:#5C3708;
+  background:linear-gradient(180deg,#FFE9A8,#FFCE6A 55%,#F2A64A);
+  box-shadow:0 5px 0 #C7812C, 0 12px 20px rgba(120,80,20,.2);
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.ia-door small{font-weight:600;font-size:11.5px;opacity:.08;color:#5C3708;opacity:.75}
+.ia-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ia-pill{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 12px;font-weight:800;font-size:13px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 rgba(50,40,30,.08)}
+.ia-pill em{font-style:normal;font-weight:600;font-size:10.5px;color:var(--ink-3)}
+.ia-arrow{display:grid;place-items:center;font-family:var(--latin);font-weight:800;color:var(--ink-3);font-size:20px}
+.ia-zone.pocket{background:#FFFDF8}
+.ia-zone.pocket ul{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.ia-zone.pocket li{display:flex;gap:9px;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink)}
+.ia-zone.pocket li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold-deep);flex:none}
+.ia-zone.pocket li small{font-weight:600;color:var(--ink-3);font-size:11.5px;margin-left:2px}
+.ia-locked{
+  display:flex;align-items:center;gap:10px;border:1px dashed #D8CEBB;border-radius:16px;padding:12px 13px;
+  font-weight:800;font-size:13px;color:var(--ink-2);background:var(--paper);
+}
+.ia-locked svg{width:16px;height:16px;color:var(--ink-3)}
+.ia-locked small{display:block;font-weight:600;font-size:11px;color:var(--ink-3);margin-top:1px}
+.ia-foot{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ia-rule{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.ia-rule b{display:block;font-size:13.5px;font-weight:800;margin-bottom:4px}
+.ia-rule span{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+
+/* ----- 04 visual system ----- */
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.swatch{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.swatch .c{height:76px;display:flex;align-items:flex-end;padding:10px;font-family:var(--latin);font-weight:800;font-size:12px;letter-spacing:.04em}
+.swatch .m{padding:11px 13px 13px}
+.swatch .m b{display:block;font-size:13px;font-weight:800}
+.swatch .m span{display:block;font-family:var(--latin);font-weight:700;font-size:11px;color:var(--ink-3);margin-top:1px}
+.swatch .m em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.55}
+.tone-strip{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.tone-dot{width:34px;height:34px;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.14), inset 0 2px 0 rgba(255,255,255,.35)}
+.tone-strip span{font-size:12px;color:var(--ink-2);margin-right:8px}
+.vis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;margin-top:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:var(--shadow-sm)}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:4px}
+.panel .sub{font-size:12.5px;color:var(--ink-3);margin-bottom:18px}
+.type-big{font-family:var(--latin);font-weight:800;font-size:64px;line-height:.95;color:var(--ink);letter-spacing:-.01em}
+.type-big small{display:inline-block;font-family:var(--display);font-weight:400;font-size:22px;color:var(--ink-3);margin-left:14px;vertical-align:middle}
+.type-rows{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.type-row{display:flex;align-items:baseline;gap:12px;border-top:1px dashed var(--line);padding-top:10px}
+.type-row .spec{font-family:var(--latin);font-weight:700;font-size:10.5px;color:var(--ink-3);width:112px;flex:none;white-space:nowrap}
+.type-row .tsample{font-weight:800}
+.type-row .tsample.d1{font-family:var(--latin);font-size:26px}
+.type-row .tsample.d2{font-size:17px}
+.type-row .tsample.d3{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.panel-note{margin-top:16px;font-size:12px;color:var(--ink-2);line-height:1.7;background:var(--paper);border-radius:14px;padding:11px 13px}
+.tactile{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:8px 0 4px}
+.tk{
+  width:158px;height:72px;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--latin);font-weight:800;font-size:21px;cursor:default;position:relative;user-select:none;
+}
+.tk svg{width:20px;height:20px}
+.tk-gold{
+  background:linear-gradient(180deg,#FFE9A8,#FFCE6A 55%,#F2A64A);color:#5C3708;
+  box-shadow:0 8px 0 #C7812C, 0 16px 22px rgba(120,80,20,.25), inset 0 2px 0 rgba(255,255,255,.55);
+}
+.tk-indigo{
+  background:linear-gradient(180deg,#7D97F2,#4C6EEB 58%,#3855C4);color:#fff;
+  box-shadow:0 8px 0 #2C44A6, 0 16px 22px rgba(50,70,180,.25), inset 0 2px 0 rgba(255,255,255,.3);
+}
+.tk.pressed{transform:translateY(6px);box-shadow:0 2px 0 #C7812C, 0 6px 10px rgba(120,80,20,.2);}
+.tk.pressed.indigo{box-shadow:0 2px 0 #2C44A6, 0 6px 10px rgba(50,70,180,.2);}
+.tk-cap{font-size:11.5px;color:var(--ink-3);text-align:center;margin-top:10px;font-family:var(--latin);font-weight:700}
+.vis-icons{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.vis-icons .tile{width:64px;height:64px;border-radius:20px;background:var(--paper);display:grid;place-items:center;border:1px solid var(--line)}
+.vis-icons .tile img{width:46px;height:46px;object-fit:contain}
+.vis-icons .tile svg{width:26px;height:26px;color:var(--ink-2)}
+.vis-icons + p{font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:12px}
+
+/* ============================================================
+   Phone mockups
+   ============================================================ */
+.phone{
+  --w:300px;position:relative;flex:none;width:var(--w);padding:9px;border-radius:46px;background:#211E2B;
+  box-shadow:0 34px 60px -22px rgba(40,30,60,.42), inset 0 0 0 2px #3B3550;
+}
+.phone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:74px;height:19px;border-radius:999px;background:#141119;z-index:20}
+.phone-screen{
+  --p-bg:#FAF6EE; --p-card:#ffffff; --p-ink:#383243; --p-soft:#7C7386; --p-faint:#A79EAE; --p-line:#EAE2D6;
+  --p-sky1:#E9F2FB; --p-sky2:#D5E7F5; --p-hill1:#C6E4CF; --p-hill2:#A8D4B7;
+  --p-tray:#FFFDF9; --p-tray-edge:#E4D8C4; --p-path:#D8CEBB; --p-track:#EDE5D6; --p-page:#FBF6EA;
+  --p-adv1:#FFE9A8; --p-adv2:#FFCE6A; --p-adv3:#F2A64A; --p-adv-edge:#C7812C; --p-adv-ink:#5C3708;
+  --p-brand:#4C6EEB; --p-brand-soft:#EEF1FE; --p-brand-dark:#3855C4;
+  --p-range:#F0BC57; --p-ok:#3F9E62; --p-ok-dark:#2F7E4B; --p-ok-soft:#E9F5EC;
+  --p-bad:#E26767; --p-bad-soft:#FCECEC;
+  --p-adult-bg:#F5F3EE; --p-adult-card:#ffffff; --p-adult-line:rgba(47,42,59,.08);
+  position:relative;width:100%;aspect-ratio:9/19.3;border-radius:38px;overflow:hidden;
+  background:var(--p-bg);color:var(--p-ink);font-size:13px;line-height:1.35;
+}
+body.dark .phone-screen{
+  --p-bg:#171C2B; --p-card:#242B40; --p-ink:#F2EDF6; --p-soft:#A9A5B8; --p-faint:#706C82; --p-line:#39415A;
+  --p-sky1:#1B2439; --p-sky2:#151D31; --p-hill1:#1F3A3A; --p-hill2:#16292A;
+  --p-tray:#232B42; --p-tray-edge:#0E1424; --p-path:#39415A; --p-track:#2A334C; --p-page:#1D2437;
+  --p-adv1:#E0AC50; --p-adv2:#C88B30; --p-adv3:#A56F22; --p-adv-edge:#6E4614; --p-adv-ink:#2E1B04;
+  --p-brand:#6E8BF0; --p-brand-soft:#202A4A; --p-brand-dark:#8FA6F7;
+  --p-range:#F4C15E; --p-ok:#6BBF8C; --p-ok-dark:#8FD3A8; --p-ok-soft:#1B3328;
+  --p-bad:#E88A8A; --p-bad-soft:#3A2226;
+  --p-adult-bg:#12161F; --p-adult-card:#1C2333; --p-adult-line:rgba(255,255,255,.08);
+}
+.phone-screen svg{display:block}
+.rbtn{
+  width:46px;height:46px;border-radius:50%;background:var(--p-card);display:grid;place-items:center;
+  box-shadow:0 4px 0 rgba(70,58,44,.14), 0 8px 14px rgba(70,58,44,.12);color:var(--p-ink);
+}
+.rbtn svg{width:22px;height:22px}
+.pin{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  width:21px;height:21px;border-radius:50%;background:#2F2A3B;color:#fff;
+  font-family:var(--latin);font-weight:800;font-size:11.5px;display:grid;place-items:center;
+  box-shadow:0 0 0 2.5px #fff, 0 4px 8px rgba(0,0,0,.25);z-index:30;
+}
+body.dark .pin{background:#fff;color:#2F2A3B;box-shadow:0 0 0 2.5px #2F2A3B, 0 4px 8px rgba(0,0,0,.4)}
+
+/* ---- S1 home ---- */
+.scr-home{display:flex;flex-direction:column;height:100%;background:linear-gradient(180deg,var(--p-sky1) 0%,var(--p-sky2) 58%,var(--p-hill1) 100%)}
+.scr-home .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 34% at 50% 4%,rgba(255,246,210,.65),transparent 70%)}
+body.dark .scr-home .glow{background:radial-gradient(52% 34% at 50% 4%,rgba(120,150,255,.14),transparent 70%)}
+.home-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:40px 16px 0;height:84px}
+.clay-round{
+  position:relative;width:46px;height:46px;border-radius:50%;background:#FFFDF9;display:grid;place-items:center;
+  box-shadow:0 4px 0 #D8CBB4, 0 9px 14px rgba(70,60,40,.18);
+}
+.clay-round img{width:30px;height:30px;object-fit:contain}
+.clay-round .badge{
+  position:absolute;top:-5px;right:-6px;background:var(--p-brand);color:#fff;font-family:var(--latin);font-weight:800;
+  font-size:10px;line-height:1;padding:3px 5px;border-radius:999px;border:2px solid #fff;
+}
+.adult-chip{
+  font-size:10.5px;font-weight:700;color:var(--p-soft);background:rgba(255,255,255,.55);
+  border:1px solid rgba(0,0,0,.05);padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;
+}
+.adult-chip svg{width:11px;height:11px}
+body.dark .adult-chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
+.guide{position:relative;z-index:3;display:flex;align-items:flex-end;gap:5px;padding:6px 14px 0;height:62px}
+.guide-mascot{width:58px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 5px 7px rgba(40,50,80,.22))}
+.guide-bubble{
+  position:relative;flex:1;background:var(--p-card);border-radius:16px;padding:8px 30px 8px 11px;margin-bottom:10px;
+  font-size:11.5px;font-weight:700;line-height:1.35;color:var(--p-ink);
+  box-shadow:0 4px 0 rgba(70,58,44,.08), 0 8px 14px rgba(70,58,44,.10);
+}
+.guide-bubble b{font-family:var(--latin);font-weight:800}
+.guide-bubble::before{content:"";position:absolute;left:-5px;bottom:10px;width:11px;height:11px;background:var(--p-card);transform:rotate(45deg);border-radius:2px}
+.guide-bubble svg{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--p-brand)}
+.door{
+  position:relative;z-index:2;margin:6px 14px 0;height:230px;border-radius:30px;padding:12px 14px 14px;
+  background:linear-gradient(180deg,var(--p-adv1) 0%,var(--p-adv2) 55%,var(--p-adv3) 100%);
+  box-shadow:0 9px 0 var(--p-adv-edge), 0 20px 28px rgba(120,80,20,.28), inset 0 2px 0 rgba(255,255,255,.55);
+  color:var(--p-adv-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+}
+.door .lamp{position:absolute;top:11px;right:18px;width:34px;height:7px;border-radius:999px;background:rgba(255,255,255,.65)}
+.door .porthole{
+  width:94px;height:94px;border-radius:50%;background:#FFFDF8;display:grid;place-items:center;margin-bottom:8px;
+  box-shadow:inset 0 6px 0 rgba(0,0,0,.06), 0 6px 0 rgba(120,80,20,.18);
+}
+.door .porthole img{width:80px;height:80px;object-fit:contain}
+.door .kicker{font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.78}
+.door .cta{font-family:var(--latin);font-weight:800;font-size:26px;line-height:1.05;display:inline-flex;align-items:center;gap:6px}
+.door .cta svg{width:19px;height:19px}
+.door .ttl{font-family:var(--latin);font-weight:700;font-size:13px;opacity:.85}
+.rail{position:relative;z-index:2;padding:10px 14px 0}
+.rail-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}
+.rail-head b{font-size:12px;font-weight:800;color:#3B3345}
+body.dark .rail-head b{color:var(--p-ink)}
+.rail-head span{font-size:10px;font-weight:600;color:var(--p-soft);opacity:.9}
+.rail-row{display:flex;gap:8px;margin-top:6px}
+.island{
+  position:relative;flex:none;width:70px;height:82px;border-radius:20px;background:var(--p-card);
+  display:grid;place-items:center;box-shadow:0 5px 0 rgba(110,95,70,.18), 0 9px 12px rgba(70,58,44,.12);
+}
+.island img{width:46px;height:46px;object-fit:contain}
+.island .ok-dot{
+  position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--p-ok);
+  display:grid;place-items:center;border:2.5px solid #fff;color:#fff;
+}
+.island .ok-dot svg{width:12px;height:12px}
+.island.ghost{background:rgba(255,255,255,.38);border:2px dashed var(--p-path);box-shadow:none;color:var(--p-faint);font-family:var(--latin);font-weight:800;font-size:20px}
+body.dark .island.ghost{background:rgba(255,255,255,.06)}
+.island.faded{opacity:.86}
+.tray{
+  position:relative;z-index:3;margin-top:auto;display:flex;gap:8px;padding:8px 12px 14px;
+  background:var(--p-tray);border-radius:26px 26px 0 0;
+  box-shadow:0 -2px 0 rgba(70,58,44,.07), 0 -8px 20px rgba(70,58,44,.10);
+}
+.tray .key{
+  flex:1;height:72px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11.5px;font-weight:800;color:var(--p-soft);position:relative;
+}
+.tray .key img{width:42px;height:42px;object-fit:contain;opacity:.72;filter:saturate(.85);transform:scale(.94)}
+.tray .key.active{
+  background:linear-gradient(180deg,#FFFFFF,#EEF2FF);color:var(--p-brand);
+  box-shadow:0 4px 0 #D3DBF6, 0 8px 12px rgba(60,80,180,.12);
+}
+.tray .key.active img{opacity:1;filter:none;transform:none}
+.tray .key.active::before{content:"";position:absolute;top:6px;width:20px;height:4px;border-radius:999px;background:var(--p-brand);opacity:.85}
+body.dark .tray .key.active{background:linear-gradient(180deg,#2C3858,#232C48);box-shadow:0 4px 0 #141B30, 0 8px 12px rgba(0,0,0,.3)}
+
+/* ---- S2 map ---- */
+.scr-map{display:flex;flex-direction:column;height:100%;background:linear-gradient(180deg,var(--p-bg) 0%,var(--p-bg) 58%,color-mix(in srgb,var(--p-hill2) 34%,var(--p-bg)) 100%)}
+.map-top{display:flex;align-items:center;justify-content:space-between;padding:42px 14px 0;gap:8px}
+.map-top .rbtn{width:38px;height:38px}
+.map-top .rbtn svg{width:20px;height:20px}
+.map-title{display:flex;align-items:center;gap:4px;font-family:var(--latin);font-weight:800;font-size:14px;color:var(--p-ink);white-space:nowrap}
+.map-title .spk{width:22px;height:22px;border-radius:50%;background:var(--p-brand-soft);color:var(--p-brand);display:grid;place-items:center}
+.map-title .spk svg{width:12px;height:12px}
+.slots{display:flex;gap:4px}
+.slots svg{width:16px;height:16px}
+.slots .on{color:var(--p-range);filter:drop-shadow(0 2px 0 rgba(150,100,20,.25))}
+.slots .off{color:var(--p-faint);opacity:.55}
+.map-stage{position:relative;flex:1;margin-top:4px}
+.map-stage > svg.path{position:absolute;inset:0;width:100%;height:100%}
+.node{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  width:84px;height:70px;border-radius:50%;display:grid;place-items:center;z-index:2;
+}
+.node svg{width:26px;height:26px}
+.node .label{
+  position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);
+  font-size:10.5px;font-weight:800;color:var(--p-soft);white-space:nowrap;letter-spacing:.02em;
+}
+.node.done{
+  background:linear-gradient(180deg,#6FCE96,#4CA37A 60%,#3F8E68);color:#fff;
+  box-shadow:0 7px 0 #2F7E4B, 0 13px 16px rgba(47,126,75,.24), inset 0 2px 0 rgba(255,255,255,.45);
+}
+.node.now{
+  background:linear-gradient(180deg,#FFE9A8,#FFCE6A 55%,#F2A64A);color:#5C3708;
+  box-shadow:0 7px 0 #C7812C, 0 16px 20px rgba(160,110,30,.28), inset 0 2px 0 rgba(255,255,255,.6), 0 0 0 6px rgba(240,188,87,.26);
+  animation:bob 2.6s ease-in-out infinite;
+}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-56%)}}
+.node.sleep{
+  background:linear-gradient(180deg,#D9DDE9,#BAC3D8 60%,#A6B1C9);color:#6B7794;
+  box-shadow:0 6px 0 #8693B0, 0 10px 12px rgba(70,80,110,.16), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.node.sleep .eyes{display:flex;gap:9px;margin-top:2px}
+.node.sleep .eyes i{width:11px;height:9px;border-bottom:2.5px solid #5F6B88;border-radius:0 0 9px 9px;display:block}
+.node.sleep .zzz{position:absolute;top:-15px;right:-4px;font-family:var(--latin);font-weight:800;font-size:11px;color:var(--p-faint);letter-spacing:.05em}
+.map-mascot{position:absolute;right:6px;bottom:8px;display:flex;align-items:flex-end;gap:2px;z-index:4}
+.map-mascot img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(40,50,80,.2))}
+.map-mascot .tip{
+  background:var(--p-card);border-radius:13px;padding:6px 9px;font-size:10.5px;font-weight:800;color:var(--p-ink);
+  box-shadow:0 4px 0 rgba(70,58,44,.08), 0 8px 12px rgba(70,58,44,.10);margin-bottom:14px;white-space:nowrap;
+}
+.map-foot{padding:4px 14px 14px;position:relative;z-index:3}
+.quest-key{
+  width:100%;height:56px;border-radius:20px;background:linear-gradient(180deg,#8FA6F7,#4C6EEB 58%,#3855C4);color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--latin);font-weight:800;font-size:19px;
+  box-shadow:0 6px 0 #2C44A6, 0 12px 18px rgba(50,70,180,.25), inset 0 2px 0 rgba(255,255,255,.28);
+}
+.quest-key svg{width:20px;height:20px}
+
+/* ---- S3 activity ---- */
+.scr-act{display:flex;flex-direction:column;height:100%;padding:40px 14px 14px;background:var(--p-bg)}
+.act-top{display:flex;align-items:center;justify-content:space-between;height:44px}
+.act-top .x{width:44px;height:44px;border-radius:50%;background:var(--p-card);display:grid;place-items:center;box-shadow:0 3px 0 rgba(70,58,44,.12), 0 6px 10px rgba(70,58,44,.10);color:var(--p-soft)}
+.act-top .x svg{width:18px;height:18px}
+.act-stars{display:flex;align-items:center;gap:7px}
+.act-stars .st{width:22px;height:22px}
+.act-stars .st.on{color:var(--p-range);filter:drop-shadow(0 2px 0 rgba(150,100,20,.25))}
+.act-stars .st.now{width:28px;height:28px;padding:3px;border-radius:50%;box-shadow:0 0 0 2.5px rgba(76,110,235,.35);color:var(--p-brand)}
+.act-stars .st.off{color:var(--p-faint);opacity:.5}
+.act-top .sp{width:44px}
+.act-prompt{display:flex;align-items:flex-end;gap:3px;margin-top:12px}
+.act-prompt .m{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px rgba(40,50,80,.2))}
+.act-bubble{
+  position:relative;flex:1;min-width:0;background:var(--p-card);border-radius:18px;padding:9px 40px 9px 11px;min-height:52px;
+  display:flex;align-items:center;font-size:13px;font-weight:800;line-height:1.3;color:var(--p-ink);
+  box-shadow:0 4px 0 rgba(70,58,44,.08), 0 10px 16px rgba(70,58,44,.10);
+}
+.act-bubble::before{content:"";position:absolute;left:-5px;bottom:12px;width:12px;height:12px;background:var(--p-card);transform:rotate(45deg);border-radius:2px}
+.act-bubble .en{font-family:var(--latin);font-weight:800;font-size:17px;color:var(--p-brand-dark);margin:0 2px}
+.act-bubble .speak{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(180deg,#8FA6F7,#4C6EEB 58%,#3855C4);color:#fff;display:grid;place-items:center;
+  box-shadow:0 3px 0 #2C44A6, 0 6px 10px rgba(60,80,200,.3);
+}
+.act-bubble .speak svg{width:15px;height:15px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt{
+  position:relative;height:144px;border-radius:24px;background:var(--p-card);padding:8px 6px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 5px 0 rgba(70,58,44,.10), 0 10px 16px rgba(70,58,44,.08), inset 0 0 0 2px rgba(0,0,0,.02);
+}
+.opt img{width:90px;height:90px;object-fit:contain}
+.opt .w{font-family:var(--latin);font-weight:800;font-size:20px;line-height:1.1;color:var(--p-ink)}
+.opt.correct{
+  box-shadow:0 0 0 4px var(--p-ok), 0 6px 0 var(--p-ok-dark), 0 14px 18px rgba(47,126,75,.22);
+  transform:translateY(-2px) rotate(-1deg);
+}
+.opt.correct .okbadge{
+  position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;background:var(--p-ok);color:#fff;
+  display:grid;place-items:center;box-shadow:0 0 0 3px #fff;
+}
+.opt.correct .okbadge svg{width:16px;height:16px}
+.opt.dim{opacity:.62}
+.opt .spark{position:absolute;color:var(--p-range);width:16px;height:16px;opacity:.95}
+.opt .spark.s1{top:-12px;left:-8px;transform:rotate(-12deg)}
+.opt .spark.s2{top:12px;left:-15px;width:11px;height:11px;opacity:.75}
+.opt .spark.s3{top:-6px;right:28px;width:11px;height:11px;opacity:.8}
+.act-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-bottom:6px}
+.listen-pill{
+  display:inline-flex;align-items:center;gap:7px;height:48px;padding:0 16px;border-radius:999px;background:var(--p-card);
+  box-shadow:0 4px 0 rgba(70,58,44,.09), 0 8px 12px rgba(70,58,44,.08);font-size:12.5px;font-weight:800;color:var(--p-soft);
+}
+.listen-pill svg{width:17px;height:17px;color:var(--p-brand)}
+.act-foot .plus{font-family:var(--latin);font-weight:800;font-size:15px;color:var(--p-ok-dark)}
+
+/* ---- S4 sticker book ---- */
+.scr-book{display:flex;flex-direction:column;height:100%;padding:40px 14px 14px;background:var(--p-bg)}
+.book-top{display:flex;align-items:center;justify-content:space-between;height:44px}
+.book-top .rbtn{width:42px;height:42px}
+.book-top .rbtn svg{width:20px;height:20px}
+.book-title{font-family:var(--display);font-size:17px;color:var(--p-ink);letter-spacing:.02em}
+.book-jar{display:inline-flex;align-items:center;gap:5px;font-family:var(--latin);font-weight:800;font-size:12px;color:var(--p-ink-2,var(--p-soft))}
+.book-jar img{width:26px;height:26px;object-fit:contain}
+.album{
+  position:relative;margin-top:12px;background:var(--p-card);border-radius:26px;padding:13px 14px 14px;
+  box-shadow:0 6px 0 rgba(70,58,44,.10), 0 14px 20px rgba(70,58,44,.10);
+}
+.album::before{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:1px;background:var(--p-line)}
+.album-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative;z-index:2}
+.album-head b{font-family:var(--latin);font-weight:800;font-size:13px;color:var(--p-ink)}
+.album-head span{font-family:var(--latin);font-weight:700;font-size:11px;color:var(--p-soft)}
+.album-head .new{position:absolute;right:-2px;top:24px;background:var(--p-range);color:#4E3410;font-family:var(--latin);font-weight:800;font-size:10px;padding:3px 7px;border-radius:999px;transform:rotate(4deg);box-shadow:0 3px 0 rgba(150,100,20,.25);z-index:3}
+.stk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:2}
+.cell{aspect-ratio:1;border-radius:18px;background:var(--p-page);display:grid;place-items:center;position:relative}
+.stk{
+  width:70%;height:70%;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 0 rgba(70,58,44,.14), 0 7px 10px rgba(70,58,44,.14);position:relative;
+}
+.stk img{width:80%;height:80%;object-fit:contain}
+.cell:nth-child(1) .stk{transform:rotate(-5deg)}
+.cell:nth-child(2) .stk{transform:rotate(4deg)}
+.cell:nth-child(3) .stk{transform:rotate(-3deg)}
+.cell:nth-child(3) .stk .starb{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--p-range);color:#4E3410;display:grid;place-items:center;border:2px solid #fff}
+.cell:nth-child(3) .stk .starb svg{width:10px;height:10px}
+.slot{width:58%;height:58%;border-radius:50%;border:2.5px dashed var(--p-track);display:grid;place-items:center;color:var(--p-faint);font-family:var(--latin);font-weight:800;font-size:18px;opacity:.9}
+.jar-panel{
+  margin-top:12px;background:var(--p-card);border-radius:24px;padding:12px 14px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 5px 0 rgba(70,58,44,.09), 0 10px 16px rgba(70,58,44,.08);
+}
+.jar-panel img{width:52px;height:52px;object-fit:contain;flex:none}
+.jar-info{flex:1;min-width:0}
+.jar-info b{display:block;font-size:12.5px;font-weight:800;color:var(--p-ink)}
+.jar-track{position:relative;height:14px;border-radius:999px;background:var(--p-track);margin-top:7px;overflow:visible}
+.jar-fill{position:absolute;left:0;top:0;bottom:0;width:70%;border-radius:999px;background:linear-gradient(90deg,#FFD978,#F0BC57);box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.jar-fill::after{content:"";position:absolute;right:-8px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#FFE08A;box-shadow:0 2px 0 #C9932F, 0 0 0 2px #fff}
+.jar-info small{display:block;font-size:10.5px;font-weight:600;color:var(--p-soft);margin-top:6px}
+.chest-key{
+  margin-top:auto;width:100%;height:58px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--p-adv1),var(--p-adv2) 55%,var(--p-adv3));color:var(--p-adv-ink);
+  font-family:var(--latin);font-weight:800;font-size:19px;
+  box-shadow:0 6px 0 var(--p-adv-edge), 0 12px 18px rgba(120,80,20,.24), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.chest-key svg{width:19px;height:19px}
+
+/* ---- S5 parent ---- */
+.scr-parent{
+  display:flex;flex-direction:column;height:100%;padding:40px 14px 16px;gap:9px;
+  background:var(--p-adult-bg);color:var(--p-ink);font-family:"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+}
+.par-top{display:flex;align-items:center;gap:8px;height:38px;margin-bottom:2px}
+.par-top .pb{width:32px;height:32px;border-radius:10px;border:1px solid var(--p-adult-line);display:grid;place-items:center;color:var(--p-ink)}
+.par-top .pb svg{width:16px;height:16px}
+.par-top b{font-size:15px;font-weight:700;letter-spacing:.01em}
+.par-top .exp{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--p-brand);border:1px solid var(--p-adult-line);border-radius:8px;padding:4px 8px}
+.pcard{background:var(--p-adult-card);border:1px solid var(--p-adult-line);border-radius:14px;padding:11px 12px}
+.pcard .lb{font-size:10px;font-weight:600;color:var(--p-soft);letter-spacing:.03em}
+.pcard .big{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.pcard .big b{font-family:var(--latin);font-size:26px;font-weight:800;line-height:1.1}
+.pcard .big span{font-size:11px;color:var(--p-soft)}
+.pcard .delta{font-size:10px;font-weight:600;color:var(--p-ok-dark);margin-left:6px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:38px;margin-top:8px}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--p-line);display:block}
+.bars i.hi{background:var(--p-brand)}
+.bars-x{display:flex;gap:5px;margin-top:3px}
+.bars-x span{flex:1;text-align:center;font-size:8.5px;color:var(--p-faint)}
+.prow{display:flex;align-items:center;gap:8px;margin-top:7px}
+.prow .name{width:52px;font-size:11px;font-weight:600;color:var(--p-ink);flex:none}
+.prow .track{flex:1;height:6px;border-radius:99px;background:var(--p-line);overflow:hidden}
+.prow .track i{display:block;height:100%;border-radius:99px}
+.prow .val{font-family:var(--latin);font-size:10.5px;font-weight:700;color:var(--p-soft);width:38px;text-align:right;flex:none}
+.chips-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.pchip{font-family:var(--latin);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:var(--p-adult-bg);border:1px solid var(--p-adult-line)}
+.pbtn{margin-top:9px;width:100%;height:34px;border-radius:10px;background:var(--p-brand);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.par-note{margin-top:auto;font-size:9.5px;line-height:1.6;color:var(--p-faint);text-align:center;padding:0 6px}
+
+/* ============================================================
+   Screens section layout
+   ============================================================ */
+.feature{
+  display:grid;grid-template-columns:auto 1fr;gap:46px;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:36px;padding:34px;box-shadow:var(--shadow-md);margin-bottom:22px;
+}
+.feature .phone{--w:300px}
+.fnotes h3{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.25;color:var(--ink)}
+.fnotes .kicker{font-family:var(--latin);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-bottom:8px;display:block}
+.fnotes .desc{font-size:13.5px;color:var(--ink-2);line-height:1.8;margin-top:10px;max-width:470px}
+.fnotes ul{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.fnotes li{display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.68;color:var(--ink-2)}
+.fnotes li .num{
+  flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--latin);
+  font-weight:800;font-size:11.5px;display:grid;place-items:center;margin-top:1px;
+}
+.fnotes li b{color:var(--ink);font-weight:800}
+.screens-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.scr-card{
+  display:flex;gap:20px;background:#fff;border:1px solid var(--line);border-radius:32px;padding:22px;
+  box-shadow:var(--shadow-sm);align-items:flex-start;
+}
+.scr-card .phone{--w:250px}
+.scr-card .sn{flex:1;min-width:0;padding-top:4px}
+.scr-card .sn .kicker{font-family:var(--latin);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);display:block}
+.scr-card .sn h3{font-family:var(--display);font-weight:400;font-size:21px;margin-top:4px;line-height:1.3}
+.scr-card .sn .desc{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin-top:8px}
+.scr-card .sn ul{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.scr-card .sn li{position:relative;padding-left:14px;font-size:12px;line-height:1.68;color:var(--ink-2)}
+.scr-card .sn li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.scr-card .sn li b{color:var(--ink);font-weight:800}
+
+/* ============================================================
+   06 motion / playground
+   ============================================================ */
+.motion-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.demo{background:#fff;border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.demo-head b{font-size:15px;font-weight:800}
+.demo-head span{font-size:11.5px;color:var(--ink-3)}
+.demo-cards{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.d-card{
+  position:relative;width:120px;height:128px;border-radius:22px;background:var(--paper);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+  transition:transform .18s var(--ease, cubic-bezier(.22,1,.36,1)), box-shadow .18s ease, opacity .18s ease;
+}
+.d-card img{width:74px;height:74px;object-fit:contain;pointer-events:none}
+.d-card span{font-family:var(--latin);font-weight:800;font-size:17px;color:var(--ink);pointer-events:none}
+.d-card:hover{transform:translateY(-2px)}
+.d-card.ok{background:var(--ok-soft);box-shadow:0 0 0 4px var(--ok), 0 6px 0 var(--ok-dark), 0 14px 18px rgba(47,126,75,.18);transform:translateY(-3px) rotate(-1deg)}
+.d-card.ok::after{content:"✓";position:absolute;top:-9px;right:-7px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-family:var(--latin);font-weight:800;font-size:15px;box-shadow:0 0 0 3px #fff}
+.d-card.no{background:var(--bad-soft);box-shadow:0 0 0 3px var(--bad);animation:shake .34s ease}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-1.5deg)}75%{transform:translateX(5px) rotate(1.5deg)}}
+.d-card.dim{opacity:.55}
+.demo-msg{
+  margin-top:18px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  font-size:13px;font-weight:800;color:var(--ink-2);background:var(--paper);border-radius:999px;padding:8px 14px;transition:all .2s;
+}
+.demo-msg.ok{background:var(--ok-soft);color:var(--ok-dark)}
+.demo-msg.no{background:var(--bad-soft);color:#B14B4B}
+.demo-note{margin-top:auto;padding-top:16px;font-size:12px;color:var(--ink-2);line-height:1.7}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow-sm)}
+.spec b{display:block;font-size:13px;font-weight:800;margin-bottom:4px}
+.spec p{font-size:11.8px;color:var(--ink-2);line-height:1.65}
+.tap-diagram{display:flex;align-items:flex-end;gap:14px;margin:10px 0 4px}
+.tap-c{display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--latin);font-weight:700;font-size:10.5px;color:var(--ink-2)}
+.tap-c i{border-radius:50%;display:block;border:2px solid var(--brand);background:var(--brand-tint)}
+.tap-c.big i{width:62px;height:62px;border-width:3px}
+.tap-c.small i{width:31px;height:31px;border-color:var(--ink-3);background:var(--paper)}
+.timing{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:6px 24px 8px;box-shadow:var(--shadow-sm)}
+.timing table{width:100%;border-collapse:collapse;font-size:12.5px}
+.timing th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-family:var(--latin);font-weight:700;padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.timing td{padding:11px 0;border-bottom:1px dashed var(--line);color:var(--ink-2)}
+.timing tr:last-child td{border-bottom:none}
+.timing td:first-child{font-weight:800;color:var(--ink);width:150px}
+.timing td:nth-child(2){width:130px;font-family:var(--latin);font-weight:700;color:var(--brand-dark)}
+
+/* ============================================================
+   07 roadmap
+   ============================================================ */
+.road{display:grid;grid-template-columns:1.4fr .6fr;gap:20px;align-items:start}
+.road-table{background:#fff;border:1px solid var(--line);border-radius:26px;padding:6px 22px 10px;box-shadow:var(--shadow-sm)}
+.road-table table{width:100%;border-collapse:collapse;font-size:12.8px}
+.road-table th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-family:var(--latin);font-weight:700;padding:14px 8px 9px 0;border-bottom:1px solid var(--line)}
+.road-table td{padding:13px 10px 13px 0;border-bottom:1px dashed var(--line);vertical-align:top;color:var(--ink-2);line-height:1.68}
+.road-table tr:last-child td{border-bottom:none}
+.road-table td:first-child{width:104px}
+.road-table td:last-child{width:226px}
+.road-table p{margin:0}
+.touches{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.touches code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);white-space:nowrap}
+.phase{display:inline-flex;flex-direction:column;gap:2px}
+.phase b{font-family:var(--latin);font-weight:800;font-size:12px;color:var(--brand-dark);letter-spacing:.04em}
+.phase span{font-weight:800;font-size:12.8px;color:var(--ink)}
+.road-table td > code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;background:var(--paper);border-radius:6px;padding:1px 5px;color:var(--ink);white-space:nowrap;border:1px solid var(--line)}
+.check-card{background:linear-gradient(180deg,#FFFDF8,#FFF7E6);border:1px solid #F0E1C2;border-radius:26px;padding:22px;box-shadow:var(--shadow-sm)}
+.check-card h3{font-family:var(--display);font-weight:400;font-size:19px;margin-bottom:4px}
+.check-card .sub{font-size:11.5px;color:var(--ink-3);margin-bottom:12px}
+.check-card li{display:flex;gap:9px;align-items:flex-start;font-size:12.3px;line-height:1.65;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed rgba(160,130,70,.2)}
+.check-card li:last-child{border-bottom:none}
+.check-card li i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--gold-deep);margin-top:2px;display:block}
+.check-card li b{color:var(--ink);font-weight:800}
+
+footer{padding:40px 0 56px;border-top:1px solid var(--line);background:var(--paper)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.foot b{color:var(--ink-2);font-weight:700}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .world-card{max-width:560px;margin:0 auto}
+  .diag{grid-template-columns:1fr}
+  .laws{grid-template-columns:1fr 1fr}
+  .law,.law:nth-child(4),.law:nth-child(5){grid-column:span 1}
+  .ia-board{grid-template-columns:1fr;gap:12px}
+  .ia-arrow{transform:rotate(90deg);height:28px}
+  .swatches{grid-template-columns:repeat(3,1fr)}
+  .vis-grid,.motion-grid,.road{grid-template-columns:1fr}
+  .feature{grid-template-columns:1fr;justify-items:center}
+  .feature .phone{--w:290px}
+  .screens-grid{grid-template-columns:1fr}
+  .topbar nav{display:none}
+}
+@media (max-width:680px){
+  .wrap{padding:0 18px}
+  .topbar{padding:10px 18px}
+  .issues{grid-template-columns:1fr}
+  .laws{grid-template-columns:1fr}
+  .swatches{grid-template-columns:1fr 1fr}
+  .ia-row{grid-template-columns:1fr}
+  .ia-foot{grid-template-columns:1fr}
+  .scr-card{flex-direction:column;align-items:center}
+  .scr-card .phone{--w:260px}
+  .spec-grid{grid-template-columns:1fr}
+  .demo-cards{gap:8px}
+  .d-card{width:96px;height:108px}
+  .d-card img{width:58px;height:58px}
+  .timing td:first-child,.timing td:nth-child(2){width:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.5v13l-4.6-4H4z"/><path d="M15.4 9a4.6 4.6 0 0 1 0 6"/><path d="M18 6.4a8.2 8.2 0 0 1 0 11.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.4L12 17.2l-5.8 3.1 1.2-6.4L2.6 9.4l6.5-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-star-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.4l6-.8z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3M17 6h2.5a2.5 2.5 0 0 1-2.6 3M12 14v3.5M8.5 20h7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5L15.5 12 9 18.5"/></symbol>
+</svg>
+
+<!-- ======================= TOPBAR ======================= -->
+<nav class="topbar" aria-label="页面导航">
+  <div class="brand"><i></i>乐乐岛 · UI 方案 <small>KID-FIRST v1.0</small></div>
+  <nav>
+    <a href="#diagnosis">01 诊断</a>
+    <a href="#laws">02 五条法则</a>
+    <a href="#ia">03 信息架构</a>
+    <a href="#visual">04 视觉系统</a>
+    <a href="#screens">05 关键屏幕</a>
+    <a href="#motion">06 交互</a>
+    <a href="#roadmap">07 落地</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">
+    <svg><use href="#i-moon"/></svg><span>夜景预览</span>
+  </button>
+</nav>
+
+<!-- ======================= HERO ======================= -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">KIDS-ENGLISH · INTERFACE REDESIGN · 2026.12</div>
+      <h1>把界面做成<br>一座<span class="hl">玩具岛</span></h1>
+      <p class="lede">面向 <b>5 岁、还不识字</b>的孩子：不是把成人界面缩小、换圆角，而是把「菜单」换成一座可以走进去的岛——<b>一屏只有一件事，乐乐鸟带路，点一下就有回应。</b></p>
+      <div class="chips">
+        <div class="chip"><b>5 岁</b> 不识字 · 手指粗 · 注意力 3–5 分钟</div>
+        <div class="chip gold"><b>88px</b> 儿童触控目标起</div>
+        <div class="chip"><b>1</b> 屏 1 个主任务</div>
+      </div>
+      <div class="hero-meta"><span>设计稿</span> docs/design/kid-first-redesign.html &nbsp;·&nbsp; <span>方案文档</span> docs/UI-KID-FIRST-REDESIGN.md</div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="world-card">
+        <span class="sun"></span>
+        <span class="cloud c1"></span>
+        <span class="cloud c2"></span>
+        <span class="hill h1"></span>
+        <span class="hill h2"></span>
+        <div class="mini-door">
+          <div class="porthole"><img src="../../frontend/public/lessons/l11/words/bear.webp" alt=""></div>
+          <div class="cta"><svg><use href="#i-play"/></svg>开玩</div>
+          <div class="ttl">Brown Bear</div>
+        </div>
+        <img class="toucan" src="../../frontend/public/mascot/toucan.webp" alt="">
+        <div class="ftag t1"><i></i>一屏一主物</div>
+        <div class="ftag t2"><i></i>不认字也能玩</div>
+        <div class="ftag t3"><i></i>按键 ≥ 88px</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ======================= 01 DIAGNOSIS ======================= -->
+<section class="section" id="diagnosis">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">01</div>
+      <div>
+        <h2 class="sec-title">先看孩子，再看界面</h2>
+        <p class="sec-sub">现有应用的底子很好——暖纸底、软胶玩具质感、大圆角、乐乐鸟、今天的冒险门、开宝箱三击。我们保留它们，只改掉「需要读字、需要理解流程」的部分。</p>
+      </div>
+    </div>
+
+    <div class="diag">
+      <div class="diag-good">
+        <h3><svg><use href="#i-check"/></svg>已经做对了，继续保留</h3>
+        <ul>
+          <li><svg><use href="#i-check"/></svg><span>软胶玩具手感：有厚度、按得下去、有声音——孩子凭手感就会玩</span></li>
+          <li><svg><use href="#i-check"/></svg><span>一屏不滚动的沉浸底线，避免「掉出页面」的慌张</span></li>
+          <li><svg><use href="#i-check"/></svg><span>乐乐鸟已经存在：它是全场唯一能开口说话的向导</span></li>
+          <li><svg><use href="#i-check"/></svg><span>今日冒险门：把「今天学什么」压缩成一件事</span></li>
+          <li><svg><use href="#i-check"/></svg><span>开宝箱三击 + 抛物线收取 + 贴纸与收集，是最像玩具的奖励</span></li>
+        </ul>
+        <p class="note">结论：这次不是推倒重来，而是把现有语言翻译成 5 岁孩子能独立读懂的语言。</p>
+      </div>
+
+      <div class="issues">
+        <article class="issue">
+          <span class="tag">摩擦点 01</span>
+          <h4>一级导航是三个要读的标签</h4>
+          <p>「学习 / 磨耳朵 / 我的」——对不识字的孩子，三个文字标签的区别只能靠家长解释；「我的」里一半还是家长向的信息（报告、口令）。</p>
+        </article>
+        <article class="issue">
+          <span class="tag">摩擦点 02</span>
+          <h4>说明文比操作按钮还显眼</h4>
+          <p>首页「学习足迹」「后面还有 N 课，学完这一课再铺开」都是给成人读的句子；孩子看到一个横滑货架、多张可点的图，得自己决定去哪。</p>
+        </article>
+        <article class="issue">
+          <span class="tag">摩擦点 03</span>
+          <h4>「选 → 检查 → 反馈 → 继续」四步</h4>
+          <p>对 5 岁，多出来的「检查」是一层抽象因果；检查键还要靠灰/绿与文字判断当前状态。选完就该立刻知道对错。</p>
+        </article>
+        <article class="issue">
+          <span class="tag">摩擦点 04</span>
+          <h4>沉浸页左上角的 ✕ 离屏幕边缘太近</h4>
+          <p>误触即退出，没有挽留。孩子玩到一半被无意退出，是挫败感最大的来源；而且退出后进度和地图容易让人迷糊。</p>
+        </article>
+        <article class="issue">
+          <span class="tag">摩擦点 05</span>
+          <h4>奖励用「数字」表达</h4>
+          <p>12 颗星、8 枚贝壳、连续 3 天——5 岁还没有稳定的数量与货币概念，数字是给家长看的；孩子要的是「我又收集到了什么实物」。</p>
+        </article>
+        <article class="issue">
+          <span class="tag">摩擦点 06</span>
+          <h4>13 个玩法各有各的「头」</h4>
+          <p>每进一个玩法都要重新认识一遍：题干在哪、进度在哪、怎么算对、怎么退出——学习成本花在了界面上，而不是内容上。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 LAWS ======================= -->
+<section class="section tint" id="laws">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">02</div>
+      <div>
+        <h2 class="sec-title">五条法则：写给 5 岁孩子，不是写给大人</h2>
+        <p class="sec-sub">每一条都有可验收的标准，做不完就不算完成——像写测试一样验收界面。</p>
+      </div>
+    </div>
+
+    <div class="laws">
+      <article class="law" style="--acc:var(--brand);--acc-soft:var(--brand-soft)">
+        <div class="no">01</div>
+        <span class="en">One Big Thing</span>
+        <h3>一屏一主物</h3>
+        <p>每一屏只有一个「主物」：它占屏 ≥ 40%，其余元素退成背景。首页只有一扇门；课堂里只有一道题；奖励页只有一张新贴纸。选择永远不超过一个。</p>
+        <div class="accept"><b>验收：</b>把界面眯眼/模糊看，仍能一眼指出该点哪里；一级屏可点目标 ≤ 4 个，主目标视觉权重 &gt; 50%。</div>
+      </article>
+
+      <article class="law" style="--acc:var(--ok);--acc-soft:var(--ok-soft)">
+        <div class="no">02</div>
+        <span class="en">No-Reading Path</span>
+        <h3>不认字也能玩</h3>
+        <p>导航与指令只用三样东西表达：<b>物件图</b>（拟物 3D 图标）+ <b>乐乐鸟语音</b> + <b>形状与颜色双编码</b>。文字只服务家长和辅助确认，绝不承担「必须读懂」的任务。</p>
+        <div class="accept"><b>验收：</b>把界面所有文字糊掉，孩子仍能完成「进课 → 玩完一关 → 拿贴纸」；每个新页面进入 1.2 秒内必须听到一句话。</div>
+      </article>
+
+      <article class="law" style="--acc:var(--gold-deep);--acc-soft:#FFF3D6">
+        <div class="no">03</div>
+        <span class="en">Toy-Sized Touch</span>
+        <h3>玩具般好按</h3>
+        <p>主要目标 <b>≥ 88px</b>（平板 ≥ 112px），间距 ≥ 16px；只认两种手势：<b>点一下</b>、<b>滑世界</b>。取消长按说话、取消拖拽排序、取消双击——这些对 5 岁的手指都是额外门槛。</p>
+        <div class="accept"><b>验收：</b>连续 50 次点按，误触相邻目标 = 0；所有主要按钮都能单手拇指触达（屏幕下 2/3 区域内）。</div>
+      </article>
+
+      <article class="law" style="--acc:#C25B78;--acc-soft:#FCEAF0">
+        <div class="no">04</div>
+        <span class="en">Fail-Safe, Celebrate Loud</span>
+        <h3>对要大声庆祝，错只是「再来一次」</h3>
+        <p>答对：绿环 + 盖印章 + 星星飞 + 乐乐鸟点名表扬；答错：卡片轻轻摇一摇（220ms）就恢复，没有红色警报、不震动惩罚、不扣星、不连击归零。<b>错误是过程，不是事件。</b></p>
+        <div class="accept"><b>验收：</b>答错时界面里没有任何红色大面积填充与惩罚音效；答错后 1 秒内可以重新点。</div>
+      </article>
+
+      <article class="law" style="--acc:var(--teal-deep);--acc-soft:#E1F4F2">
+        <div class="no">05</div>
+        <span class="en">Voice-Led Companion</span>
+        <h3>乐乐鸟带路</h3>
+        <p>每屏都有一个会说话的伙伴：进门问候、出题读题、答对喝彩、想退出时挽留、结束说「明天见」。它<b>只在被点或被事件触发时说话</b>，从不挡路；每个语音气泡都可重听，家长可一键静音。</p>
+        <div class="accept"><b>验收：</b>任何一屏静音 3 秒后仍可独自操作；每个语音都有同义字幕；无网络时退化为文字提示不卡死。</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 IA ======================= -->
+<section class="section" id="ia">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">03</div>
+      <div>
+        <h2 class="sec-title">一扇大门 · 两座岛 · 一个口袋</h2>
+        <p class="sec-sub">把三个平级 tab 收成「一个世界里的几样东西」：进门就一件事，想去别处只有两把玩具钥匙，收集品收在左上角的口袋里。</p>
+      </div>
+    </div>
+
+    <div class="ia-board">
+      <div class="ia-zone kid">
+        <div class="ia-label">孩子的世界 · 首页一屏</div>
+        <div class="ia-home">
+          <div class="ia-door">今日冒险门 <small>唯一的主目标 · 占屏 40%+</small></div>
+          <div class="ia-row">
+            <div class="ia-pill">宝箱<em>左上角 · 收集口袋</em></div>
+            <div class="ia-pill">学习岛<em>托盘左键 · 去玩</em></div>
+            <div class="ia-pill">童谣岛<em>托盘右键 · 听歌</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="ia-arrow" aria-hidden="true">→</div>
+      <div class="ia-zone pocket">
+        <div class="ia-label">宝箱（原「我的」· 只放收集物）</div>
+        <ul>
+          <li>贴纸册 <small>我收集到了什么</small></li>
+          <li>星星罐 <small>快装满了吗</small></li>
+          <li>日历花园 <small>今天来过啦</small></li>
+        </ul>
+        <div class="ia-locked">
+          <svg><use href="#i-lock"/></svg>
+          <div>家长小屋<small>藏在宝箱最里侧 · 算术门禁</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ia-foot">
+      <div class="ia-rule"><b>旧 → 新：底部三 tab（学习 / 磨耳朵 / 我的）</b><span>→ 两把玩具钥匙（学习 / 听歌）+ 左上角宝箱。原来「我的」里的荣誉数字移入星星罐与贴纸册；家长内容退到右上角一枚 44px 的低对比「家长」小门，孩子几乎注意不到。</span></div>
+      <div class="ia-rule"><b>旧 → 新：课程详情的「地图 / 卡片目录」双视图</b><span>→ 只有一条会呼吸的小路：关卡就是路上的石头，点石头听名字，当前关发金光并浮起。不再需要切视图、读列表。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 VISUAL ======================= -->
+<section class="section tint" id="visual">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">04</div>
+      <div>
+        <h2 class="sec-title">视觉系统：颜色只在「可摸的玩具」上</h2>
+        <p class="sec-sub">页面底色保持安静（暖纸 / 夜空 / 淡天空），饱和色集中给可点的物件——孩子扫一眼就知道「哪里有东西可以摸」。所有值从 tokens.css 派生，不新增孤立的色值。</p>
+      </div>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch">
+        <div class="c" style="background:#FAF6EE;color:#7C7386">#FAF6EE</div>
+        <div class="m"><b>暖纸底</b><span>--bg</span><em>页面底色，安静、不抢戏</em></div>
+      </div>
+      <div class="swatch">
+        <div class="c" style="background:#4C6EEB;color:#fff">#4C6EEB</div>
+        <div class="m"><b>品牌靛蓝</b><span>--brand</span><em>进度、导航、主操作</em></div>
+      </div>
+      <div class="swatch">
+        <div class="c" style="background:#3F9E62;color:#fff">#3F9E62</div>
+        <div class="m"><b>成功绿</b><span>--ok</span><em>答对 / 完成 / 已收集</em></div>
+      </div>
+      <div class="swatch">
+        <div class="c" style="background:linear-gradient(180deg,#FFE9A8,#F2A64A);color:#5C3708">GOLD</div>
+        <div class="m"><b>冒险金</b><span>--adv-face</span><em>今日之门 / 宝箱的仪式感</em></div>
+      </div>
+      <div class="swatch">
+        <div class="c" style="background:#37A8A0;color:#fff">#37A8A0</div>
+        <div class="m"><b>童谣青</b><span>--c-teal</span><em>听歌岛的专属色</em></div>
+      </div>
+      <div class="swatch">
+        <div class="c" style="background:#E26767;color:#fff">#E26767</div>
+        <div class="m"><b>提示玫红</b><span>--red</span><em>只做细描边，从不铺满</em></div>
+      </div>
+    </div>
+    <div class="tone-strip" aria-label="七色卡片色调板">
+      <span>七色卡片色调板（不新增色）</span>
+      <i class="tone-dot" style="background:#5B84EE" title="blue"></i>
+      <i class="tone-dot" style="background:#4CA37A" title="green"></i>
+      <i class="tone-dot" style="background:#EE8B5B" title="orange"></i>
+      <i class="tone-dot" style="background:#9182E8" title="purple"></i>
+      <i class="tone-dot" style="background:#E88CA8" title="pink"></i>
+      <i class="tone-dot" style="background:#37A8A0" title="teal"></i>
+      <i class="tone-dot" style="background:#F0BC57" title="gold"></i>
+    </div>
+
+    <div class="vis-grid">
+      <div class="panel">
+        <h3>字体：英文大字是主角，中文只做小注</h3>
+        <p class="sub">Baloo 2（拉丁 / 数字）+ 站酷快乐体（中文标题）；孩子区最小正文 16px</p>
+        <div class="type-big">bear<small>小熊</small></div>
+        <div class="type-rows">
+          <div class="type-row"><span class="spec">--fs-word · 64</span><span class="tsample d1">apple</span></div>
+          <div class="type-row"><span class="spec">--fs-btn · 24</span><span class="tsample d2">开玩 · 继续</span></div>
+          <div class="type-row"><span class="spec">--fs-kid · 16</span><span class="tsample d3">点图片，就回答</span></div>
+        </div>
+        <p class="panel-note">新文案里的汉字要重跑 <code>scripts/subset-font.py</code>，否则站酷快乐体缺字会回退系统字体。对比度：主文字 #383243 on #FAF6EE ≈ 11:1；绿文字一律用 <code>--ok-dark</code>（4.99:1），<code>--ok</code> 只做面与描边。</p>
+      </div>
+
+      <div class="panel">
+        <h3>质感与图标：能按下去的是玩具，按不下去的是贴纸</h3>
+        <p class="sub">沿用 --sk-gloss + 实心底座 + 落地影；主按钮 ≥ 88px 高</p>
+        <div class="tactile">
+          <div>
+            <div class="tk tk-gold"><svg><use href="#i-play"/></svg>开玩</div>
+            <div class="tk-cap">常态 · 底座 8px</div>
+          </div>
+          <div>
+            <div class="tk tk-indigo pressed"><svg><use href="#i-play"/></svg>开玩</div>
+            <div class="tk-cap">按下 · 下沉 6px</div>
+          </div>
+        </div>
+        <div class="vis-icons" aria-label="拟物素材示例">
+          <span class="tile"><img src="../../frontend/public/nav/learn.webp" alt="学习"></span>
+          <span class="tile"><img src="../../frontend/public/nav/listen.webp" alt="听歌"></span>
+          <span class="tile"><img src="../../frontend/public/nav/jar.webp" alt="宝箱"></span>
+          <span class="tile"><svg><use href="#i-spk"/></svg></span>
+          <span class="tile"><svg><use href="#i-star"/></svg></span>
+          <span class="tile"><svg><use href="#i-lock"/></svg></span>
+          <span class="tile"><svg><use href="#i-trophy"/></svg></span>
+        </div>
+        <p class="vis-icons-panel" style="font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:12px">
+          拟物 webp（自托管、同一顶光、同一圆角语言）承担「孩子会用手去摸的实物」；lucide 线条图标只承担状态与辅助语义。规则与 <code>docs/SKEUO-SPEC.md</code> 一致，不新增第二套质感。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 SCREENS ======================= -->
+<section class="section" id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">05</div>
+      <div>
+        <h2 class="sec-title">五个关键屏幕</h2>
+        <p class="sec-sub">基于项目真实素材（乐乐鸟、l11 词图、拟物导航图标）绘制的高保真示意。点击右上角「夜景预览」可查看暗色适配。</p>
+      </div>
+    </div>
+
+    <!-- S1 FEATURE -->
+    <div class="feature">
+      <div class="phone">
+        <div class="phone-screen scr-home">
+          <div class="glow"></div>
+          <div class="home-top">
+            <div class="clay-round"><img src="../../frontend/public/nav/jar.webp" alt="宝箱"><span class="badge">12</span></div>
+            <div class="adult-chip"><svg><use href="#i-lock"/></svg>家长</div>
+            <span class="pin" style="--x:62px;--y:45px">1</span>
+          </div>
+          <div class="guide">
+            <img class="guide-mascot" src="../../frontend/public/mascot/toucan.webp" alt="">
+            <div class="guide-bubble">今天去 <b>Brown Bear</b> 家！<svg><use href="#i-spk"/></svg></div>
+            <span class="pin" style="--x:278px;--y:92px">2</span>
+          </div>
+          <div class="door">
+            <span class="lamp"></span>
+            <div class="porthole"><img src="../../frontend/public/lessons/l11/words/bear.webp" alt=""></div>
+            <div class="kicker">今天玩什么</div>
+            <div class="cta">开玩 <svg><use href="#i-play"/></svg></div>
+            <div class="ttl">Brown Bear</div>
+            <span class="pin" style="--x:276px;--y:262px">3</span>
+          </div>
+          <div class="rail">
+            <div class="rail-head"><b>我的脚印</b><span>点回去再玩</span></div>
+            <div class="rail-row">
+              <div class="island"><img src="../../frontend/public/lessons/l11/words/bear.webp" alt=""><span class="ok-dot"><svg><use href="#i-check"/></svg></span></div>
+              <div class="island faded"><img src="../../frontend/public/lessons/l11/words/duck.webp" alt=""><span class="ok-dot"><svg><use href="#i-check"/></svg></span></div>
+              <div class="island faded"><img src="../../frontend/public/lessons/l11/words/dog.webp" alt=""><span class="ok-dot"><svg><use href="#i-check"/></svg></span></div>
+              <div class="island ghost">?</div>
+            </div>
+            <span class="pin" style="--x:280px;--y:400px">4</span>
+          </div>
+          <div class="tray">
+            <div class="key active"><img src="../../frontend/public/nav/learn.webp" alt="">学习</div>
+            <div class="key"><img src="../../frontend/public/nav/listen.webp" alt="">听歌</div>
+            <span class="pin" style="--x:278px;--y:568px">5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fnotes">
+        <span class="kicker">S1 · HOME / THE DOOR</span>
+        <h3>今日门：把「今天学什么」交回给孩子的一按</h3>
+        <p class="desc">不用读字、不用选课：门开就是今天的课。门面上的熊、金色的「开玩」、门顶的乐乐鸟——三件事在同一屏里指向同一个动作。</p>
+        <ul>
+          <li><span class="num">1</span><div><b>宝箱替代「我的」。</b>左上角常驻，孩子看到的是口袋里的贴纸与星星罐，不是荣誉数字与设置。</div></li>
+          <li><span class="num">2</span><div><b>乐乐鸟说第一句话。</b>进入页面 1.2 秒内说「今天去 Brown Bear 家」，喇叭可重听；不识字也能知道这一屏要做什么。</div></li>
+          <li><span class="num">3</span><div><b>主门占屏 40%+，全屏只有一个主目标。</b>封面是玩具不是海报；课名用英文小字给家长确认，孩子靠声音认路。</div></li>
+          <li><span class="num">4</span><div><b>我的脚印只列走过的课。</b>最多 4 个可点；虚线剪影是「下一课会亮」，不露标题、不可点，不制造「还有好多没学」的压力。</div></li>
+          <li><span class="num">5</span><div><b>两把玩具钥匙。</b>学习 / 听歌，每把 ≥ 88×72px；删掉第三个文字 tab，导航不再依赖识字。</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screens-grid">
+      <!-- S2 MAP -->
+      <div class="scr-card">
+        <div class="phone">
+          <div class="phone-screen scr-map">
+            <div class="map-top">
+              <div class="rbtn"><svg><use href="#i-back"/></svg></div>
+              <div class="map-title">Brown Bear <span class="spk"><svg><use href="#i-spk"/></svg></span></div>
+              <div class="slots">
+                <svg class="on"><use href="#i-star"/></svg>
+                <svg class="on"><use href="#i-star"/></svg>
+                <svg class="off"><use href="#i-star-line"/></svg>
+              </div>
+            </div>
+            <div class="map-stage">
+              <svg class="path" viewBox="0 0 300 430" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M72 42 C 150 28 232 48 212 96 C 196 138 108 132 92 180 C 78 226 208 220 216 262 C 224 304 130 316 104 352" fill="none" stroke="var(--p-path)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+              </svg>
+              <div class="node done" style="--x:23%;--y:10%"><svg><use href="#i-check"/></svg><span class="label">看图</span></div>
+              <div class="node now" style="--x:71%;--y:22%"><svg><use href="#i-spk"/></svg><span class="label">听一听</span></div>
+              <div class="node sleep" style="--x:31%;--y:42%"><span class="eyes"><i></i><i></i></span><span class="zzz">z z</span><span class="label">连一连</span></div>
+              <div class="node sleep" style="--x:72%;--y:61%"><span class="eyes"><i></i><i></i></span><span class="zzz">z z</span><span class="label">跟我说</span></div>
+              <div class="node sleep" style="--x:35%;--y:82%"><span class="eyes"><i></i><i></i></span><span class="zzz">z z</span><span class="label">唱童谣</span></div>
+              <div class="map-mascot">
+                <img src="../../frontend/public/mascot/toucan.webp" alt="">
+              </div>
+            </div>
+            <div class="map-foot">
+              <div class="quest-key"><svg><use href="#i-trophy"/></svg>去闯关</div>
+            </div>
+          </div>
+        </div>
+        <div class="sn">
+          <span class="kicker">S2 · LESSON PATH</span>
+          <h3>本课小路：关卡是路上的石头</h3>
+          <p class="desc">一条蜿蜒的小路替代清单与双视图。走过的石头戴上绿勾，当前那颗发金光并轻轻上下呼吸，还没到的石头在「睡觉」。</p>
+          <ul>
+            <li><b>节点 84×70px</b>，椭圆软胶按键，间距 ≥ 36px，不会点串。</li>
+            <li><b>「睡着的石头」</b>取代灰色铁锁：它是还没睡醒的朋友，不是被禁止的门。</li>
+            <li><b>右上角 3 个星槽</b>是本课目标的可视化；点标题可朗读英文课名。</li>
+            <li><b>底部唯一金蓝大键「去闯关」</b>，高 56px+（示意稿）；真实实现按 <code>--tap-kid</code> 抬到 88px。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- S3 ACTIVITY -->
+      <div class="scr-card">
+        <div class="phone">
+          <div class="phone-screen scr-act">
+            <div class="act-top">
+              <div class="x"><svg><use href="#i-x"/></svg></div>
+              <div class="act-stars">
+                <svg class="st on"><use href="#i-star"/></svg>
+                <svg class="st now"><use href="#i-star-line"/></svg>
+                <svg class="st off"><use href="#i-star-line"/></svg>
+                <svg class="st off"><use href="#i-star-line"/></svg>
+              </div>
+              <div class="sp"></div>
+            </div>
+            <div class="act-prompt">
+              <img class="m" src="../../frontend/public/mascot/toucan.webp" alt="">
+              <div class="act-bubble">哪个是 <span class="en">bear</span>？
+                <span class="speak"><svg><use href="#i-spk"/></svg></span>
+              </div>
+            </div>
+            <div class="act-grid">
+              <div class="opt dim">
+                <img src="../../frontend/public/lessons/l11/words/duck.webp" alt="">
+                <span class="w">duck</span>
+              </div>
+              <div class="opt correct">
+                <svg class="spark s1"><use href="#i-spark"/></svg>
+                <svg class="spark s2"><use href="#i-spark"/></svg>
+                <svg class="spark s3"><use href="#i-spark"/></svg>
+                <span class="okbadge"><svg><use href="#i-check"/></svg></span>
+                <img src="../../frontend/public/lessons/l11/words/bear.webp" alt="">
+                <span class="w">bear</span>
+              </div>
+              <div class="opt dim">
+                <img src="../../frontend/public/lessons/l11/words/dog.webp" alt="">
+                <span class="w">dog</span>
+              </div>
+              <div class="opt dim">
+                <img src="../../frontend/public/lessons/l11/words/bird.webp" alt="">
+                <span class="w">bird</span>
+              </div>
+            </div>
+            <div class="act-foot">
+              <div class="listen-pill"><svg><use href="#i-spk"/></svg>再听一次</div>
+              <span class="plus">+1 ★</span>
+            </div>
+          </div>
+        </div>
+        <div class="sn">
+          <span class="kicker">S3 · ACTIVITY FRAME</span>
+          <h3>玩法工作台：13 个玩法共用一个「头」</h3>
+          <p class="desc">每道题都是同一副骨架：✕ + 星星路 + 乐乐鸟的题干气泡 + 选项 / 舞台 + 底部「再听一次」。孩子进任何玩法都不用重新学怎么玩。</p>
+          <ul>
+            <li><b>点选即判，去掉「检查」。</b>点图片 = 回答；选错 220ms 后自动复原，选对自动进下一题（1.2s）。</li>
+            <li><b>题干只有一句话 + 一个喇叭</b>，中英混排时英文单词用 Balloo 加粗放大，点喇叭重听。</li>
+            <li><b>选项卡片图片占 65%</b>，单词是配字；正确态 = 绿环 + 勾章 + 三颗小星，其余卡片退淡但不标红。</li>
+            <li><b>顶部星星路 = 唯一进度</b>；没有第二条进度条，也不放数字计数。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- S4 REWARD -->
+      <div class="scr-card">
+        <div class="phone">
+          <div class="phone-screen scr-book">
+            <div class="book-top">
+              <div class="rbtn"><svg><use href="#i-back"/></svg></div>
+              <div class="book-title">我的贴纸册</div>
+              <div class="book-jar"><img src="../../frontend/public/nav/jar.webp" alt="">12</div>
+            </div>
+            <div class="album">
+              <div class="album-head"><b>Brown Bear</b><span>3 / 6</span></div>
+              <div class="stk-grid">
+                <div class="cell"><div class="stk"><img src="../../frontend/public/lessons/l11/words/bear.webp" alt=""></div></div>
+                <div class="cell"><div class="stk"><img src="../../frontend/public/lessons/l11/words/bird.webp" alt=""></div></div>
+                <div class="cell"><div class="stk"><img src="../../frontend/public/lessons/l11/words/duck.webp" alt=""><span class="starb"><svg><use href="#i-star"/></svg></span></div></div>
+                <div class="cell"><div class="slot">?</div></div>
+                <div class="cell"><div class="slot">?</div></div>
+                <div class="cell"><div class="slot">?</div></div>
+              </div>
+            </div>
+            <div class="jar-panel">
+              <img src="../../frontend/public/nav/jar.webp" alt="">
+              <div class="jar-info">
+                <b>星星罐</b>
+                <div class="jar-track"><span class="jar-fill"></span></div>
+                <small>再得 3 颗星就满啦</small>
+              </div>
+            </div>
+            <div class="chest-key"><svg><use href="#i-spark"/></svg>开宝箱</div>
+          </div>
+        </div>
+        <div class="sn">
+          <span class="kicker">S4 · COLLECT &amp; REWARD</span>
+          <h3>贴纸册：把「12 颗星」变成「我有一只小熊」</h3>
+          <p class="desc">孩子的奖励必须是能看见、能收集、能数的实物。每完成一课落一张模切贴纸；星星罐用「装满了多少」代替数字。</p>
+          <ul>
+            <li><b>贴纸有白边、有歪斜、有影子</b>——像真的贴在纸上；点它会晃一下并读出单词。</li>
+            <li><b>空位是压痕轮廓</b>，暗示「这里还会来一张」，比锁更有期待感。</li>
+            <li><b>星星罐是视觉进度</b>，数字只放在右上角小徽章给家长。</li>
+            <li><b>开宝箱保留三击 + 抛物线收取</b>（全站最有玩具感的仪式），但只出现在阶段奖励里。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- S5 PARENT -->
+      <div class="scr-card">
+        <div class="phone">
+          <div class="phone-screen scr-parent">
+            <div class="par-top">
+              <div class="pb"><svg><use href="#i-back"/></svg></div>
+              <b>家长小屋</b>
+              <span class="exp">导出</span>
+            </div>
+            <div class="pcard">
+              <div class="lb">本周学习时长</div>
+              <div class="big"><b>42</b><span>分钟</span><span class="delta">+8 比上周</span></div>
+              <div class="bars" aria-hidden="true">
+                <i style="height:34%"></i><i style="height:48%"></i><i style="height:26%"></i>
+                <i style="height:62%"></i><i style="height:78%"></i><i style="height:52%"></i><i class="hi" style="height:88%"></i>
+              </div>
+              <div class="bars-x"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            </div>
+            <div class="pcard">
+              <div class="lb">三个维度的掌握度</div>
+              <div class="prow"><span class="name">听一听</span><span class="track"><i style="width:75%;background:#3855C4"></i></span><span class="val">18 / 24</span></div>
+              <div class="prow"><span class="name">认一认</span><span class="track"><i style="width:50%;background:#26837C"></i></span><span class="val">12 / 24</span></div>
+              <div class="prow"><span class="name">说一说</span><span class="track"><i style="width:25%;background:#CB932F"></i></span><span class="val">6 / 24</span></div>
+            </div>
+            <div class="pcard">
+              <div class="lb">最近要复习的词</div>
+              <div class="chips-row">
+                <span class="pchip">bear</span><span class="pchip">yellow</span><span class="pchip">duck</span><span class="pchip">dog</span>
+              </div>
+              <div class="pbtn">开始 5 分钟复习</div>
+            </div>
+            <div class="par-note">家长区与儿童区使用两套视觉语言：平面、克制、数据优先。</div>
+          </div>
+        </div>
+        <div class="sn">
+          <span class="kicker">S5 · PARENT CORNER</span>
+          <h3>家长小屋：进门就切换成「大人模式」</h3>
+          <p class="desc">藏在宝箱最里侧，经过算术门禁。视觉语言刻意切换：细分隔线、平铺卡片、克制的字号——让家长一眼知道「这不是孩子该玩的地方」。</p>
+          <ul>
+            <li><b>不加拟物、不加动效</b>，数据和文字优先，信息密度高于儿童区。</li>
+            <li><b>三个维度以进度线呈现</b>（对应学习引擎的 listen / read / speak），比单一「掌握度」更能说明该练什么。</li>
+            <li><b>「开始 5 分钟复习」</b>是家长端唯一的行动按钮，直接进入孩子端复习流程。</li>
+            <li><b>导出</b>保留在右上角，给家长群 / 老师看的是数据，不是截图。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 MOTION ======================= -->
+<section class="section tint" id="motion">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">06</div>
+      <div>
+        <h2 class="sec-title">一次点按，会发生什么</h2>
+        <p class="sec-sub">反馈要快到孩子能建立因果：按下 120ms 内就有形变与声音；对错反馈都在 0.5 秒内完成，不需要按「继续」。</p>
+      </div>
+    </div>
+
+    <div class="motion-grid">
+      <div class="demo">
+        <div class="demo-head"><b>点一张卡片试试看</b><span>哪一个才是 bear？</span></div>
+        <div class="demo-cards" id="demoCards">
+          <button class="d-card" type="button" data-ok="0"><img src="../../frontend/public/lessons/l11/words/duck.webp" alt="duck"><span>duck</span></button>
+          <button class="d-card" type="button" data-ok="1"><img src="../../frontend/public/lessons/l11/words/bear.webp" alt="bear"><span>bear</span></button>
+          <button class="d-card" type="button" data-ok="0"><img src="../../frontend/public/lessons/l11/words/dog.webp" alt="dog"><span>dog</span></button>
+        </div>
+        <div class="demo-msg" id="demoMsg" role="status" aria-live="polite">哪个是 bear？</div>
+        <p class="demo-note"><b>对了：</b>绿环保留、盖章弹出、星星散开、乐乐鸟说「太棒了，这是 bear！」，1.2 秒后自动进下一题。<br><b>错了：</b>卡片左右轻摇 220ms 后恢复，同伴卡片不变红，没有惩罚音效，随时可以再点一次。</p>
+      </div>
+
+      <div>
+        <div class="spec-grid">
+          <div class="spec">
+            <b>触控尺寸：88px 起</b>
+            <div class="tap-diagram">
+              <div class="tap-c big"><i></i>5 岁 · 88px</div>
+              <div class="tap-c small"><i></i>成人 HIG 44px</div>
+            </div>
+            <p>主要目标宽高都 ≥ 88（平板 112）；同屏目标间距 ≥ 16px。</p>
+          </div>
+          <div class="spec">
+            <b>退出要挽留</b>
+            <p>点 ✕ 先弹出乐乐鸟的半屏挽留：「要回家了吗？」两个大键——「继续玩」/「回家」。误触不再丢进度。</p>
+          </div>
+          <div class="spec">
+            <b>只认两种手势</b>
+            <p>点一下、滑世界。长按说话改为「点一下开始录，再点一下停」；拖拽题型改为点选配对。</p>
+          </div>
+          <div class="spec">
+            <b>语音与静音</b>
+            <p>每个新页面自动说一句话；语音气泡可重听；家长在宝箱设置里可一键静音，静音时保留同义字幕。</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+      <div class="timing">
+        <table>
+          <thead><tr><th>时刻</th><th>时长</th><th>发生什么</th></tr></thead>
+          <tbody>
+            <tr><td>按下</td><td>120ms</td><td>形变下沉 6px + 轻触反馈 + 一声「哒」</td></tr>
+            <tr><td>点选后判定</td><td>立即</td><td>不需要「检查」步骤；触屏抬起即出结果</td></tr>
+            <tr><td>答对</td><td>450ms</td><td>绿环 + 印章弹入 + 三颗星散开 + 乐乐鸟具体表扬</td></tr>
+            <tr><td>答错</td><td>220ms</td><td>卡片轻摇复原 + 乐乐鸟说「再试一试」；不标红</td></tr>
+            <tr><td>自动前进</td><td>1.2s</td><td>答对后自动进下一题，不按「继续」</td></tr>
+            <tr><td>过关仪式</td><td>按需</td><td>贴纸落进册子（250ms 弹入）+ 奖励入袋，可跳过</td></tr>
+          </tbody>
+        </table>
+      </div>
+  </div>
+</section>
+
+<!-- ======================= 07 ROADMAP ======================= -->
+<section class="section" id="roadmap">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">07</div>
+      <div>
+        <h2 class="sec-title">怎么落到这个仓库里</h2>
+        <p class="sec-sub">不推倒现有设计系统：先补 token 与语音，再一屏一屏地换，每一步都能单独上线、单独回退。</p>
+      </div>
+    </div>
+
+    <div class="road">
+      <div class="road-table">
+        <table>
+          <thead><tr><th>阶段</th><th>做什么 · 改哪里</th><th>完成标准</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="phase"><b>P0</b><span>地基</span></div></td>
+              <td>
+                <p>补儿童触控与字号 token；乐乐鸟语音导览（可重听 / 可静音 / 有字幕）。</p>
+                <div class="touches"><code>tokens.css</code><code>useMascot.ts</code><code>MascotToucan.vue</code><code>speech.ts</code></div>
+              </td>
+              <td>新增 <code>--tap-kid</code> / <code>--radius-toy</code> / <code>--fs-word</code> 亮暗双值；语音导览单测覆盖。</td>
+            </tr>
+            <tr>
+              <td><div class="phase"><b>P1</b><span>新首页与导航</span></div></td>
+              <td>
+                <p>重做今日门与两键托盘；宝箱入口替代「我的」一级 tab；家长入口收进右上角小门。</p>
+                <div class="touches"><code>PracticeView.vue</code><code>AdventureDoor.vue</code><code>LessonIsland.vue</code><code>BottomNav.vue</code><code>router/index.ts</code></div>
+              </td>
+              <td>一级屏可点目标 ≤ 4；无字测试通过；旧 <code>/me</code> 路由重定向到宝箱。</td>
+            </tr>
+            <tr>
+              <td><div class="phase"><b>P2</b><span>玩法统一骨架</span></div></td>
+              <td>
+                <p>抽出 <code>ActivityFrame</code>（✕ + 星路 + 气泡题干 + 反馈层）；点选即判，去掉检查步。</p>
+                <div class="touches"><code>components/activities/*</code><code>useQuizSession.ts</code><code>useActivityRuntime.ts</code><code>HeaderBar.vue</code></div>
+              </td>
+              <td>13 个玩法共用同一顶栏与反馈层；退出确认走挽留层。</td>
+            </tr>
+            <tr>
+              <td><div class="phase"><b>P3</b><span>收集与奖励</span></div></td>
+              <td>
+                <p>贴纸册（每课一版贴纸）+ 星星罐视觉化；宝箱三击保留在阶段奖励。</p>
+                <div class="touches"><code>ChestReward.vue</code><code>components/treasure/*</code><code>stores/progress</code></div>
+              </td>
+              <td>奖励不再以数字为主展示；贴纸数据可离线与云同步。</td>
+            </tr>
+            <tr>
+              <td><div class="phase"><b>P4</b><span>家长小屋</span></div></td>
+              <td>
+                <p>切成人视觉层，三维度掌握度与复习入口。</p>
+                <div class="touches"><code>views/me/ParentView.vue</code><code>ReportView.vue</code></div>
+              </td>
+              <td>家长区不出现拟物与语音气泡；亮度与密度符合成人阅读。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="check-card">
+        <h3>5 岁端走查清单</h3>
+        <div class="sub">每屏上线前逐条过一遍，任何一条不过就退回</div>
+        <ul>
+          <li><i></i><span><b>无字测试：</b>糊掉所有文字后仍能完成主流程</span></li>
+          <li><i></i><span><b>主物测试：</b>眯眼看，一眼能找到该点的地方</span></li>
+          <li><i></i><span><b>拇指测试：</b>单手握住手机，主要按钮都能碰到</span></li>
+          <li><i></i><span><b>误触测试：</b>点 20 次相邻位置不点错目标</span></li>
+          <li><i></i><span><b>退出测试：</b>点 ✕ 会先出现挽留层，不会直接丢进度</span></li>
+          <li><i></i><span><b>听声测试：</b>闭眼也能听懂这一屏要做什么</span></li>
+          <li><i></i><span><b>暗色测试：</b>夜景预览下仍是同一套层次与对比度</span></li>
+          <li><i></i><span><b>减动测试：</b><code>prefers-reduced-motion</code> 下无丢失信息</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><b>乐乐岛 · Kid-First UI</b> — 5 岁儿童界面重设计方案 v1.0 · 2026-12-17 · UI Designer</div>
+    <div>视觉基线：frontend/src/styles/tokens.css · 拟物规范：docs/SKEUO-SPEC.md · 方案文档：docs/UI-KID-FIRST-REDESIGN.md</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // dark preview for mockups only
+  var btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var on = document.body.classList.toggle('dark');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var span = btn.querySelector('span');
+      if (span) span.textContent = on ? '日间预览' : '夜景预览';
+    });
+  }
+
+  // micro-interaction demo
+  var wrap = document.getElementById('demoCards');
+  var msg = document.getElementById('demoMsg');
+  if (wrap && msg) {
+    var cards = Array.prototype.slice.call(wrap.querySelectorAll('.d-card'));
+    cards.forEach(function(card){
+      card.addEventListener('click', function(){
+        var ok = card.getAttribute('data-ok') === '1';
+        if (ok) {
+          cards.forEach(function(c){ c.classList.remove('no','dim'); if (c !== card) c.classList.add('dim'); });
+          card.classList.add('ok');
+          msg.textContent = '太棒了！这是 bear 🐻';
+          msg.className = 'demo-msg ok';
+        } else {
+          cards.forEach(function(c){ if (c !== card) c.classList.remove('ok'); });
+          card.classList.remove('ok');
+          void card.offsetWidth;
+          card.classList.add('no');
+          msg.textContent = '再试一试～';
+          msg.className = 'demo-msg no';
+          setTimeout(function(){ card.classList.remove('no'); }, 420);
+        }
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

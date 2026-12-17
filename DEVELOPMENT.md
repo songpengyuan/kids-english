@@ -75,10 +75,9 @@ kids-english/
 │   │   │   ├── GameView.vue    # 多课总地图（#/game，入口已收起，代码保留）
 │   │   │   ├── GameLessonView.vue # 本课闯关地图（#/course/:id/game，只画这一课）
 │   │   │   └── QuestView.vue   # 闯关玩法（#/game/quest/:id/:stage?，薄壳转发 LessonView）
-│   │   └── me/                 # 我的域：#/me 及子路由
-│   │       ├── MyView.vue      # 我的（#/me）
+│   │   └── me/                 # 宝箱域：#/me 重定向到宝箱，及子路由
+│   │       ├── TreasureView.vue# 宝箱（#/me/treasure；Kid-First P1 起替代旧「我的」页）
 │   │       ├── StreakView.vue  # 连击日历（#/me/streak）
-│   │       ├── TreasureView.vue# 宝藏罐（#/me/treasure）
 │   │       ├── HeroDetailView.vue # 英雄图鉴（#/me/treasure/hero/:id）
 │   │       └── ReportView.vue  # 家长报告（#/me/report）
 │   ├── components/
@@ -159,16 +158,15 @@ LessonView.vue   stage: menu | learn | quiz | match | speak | song | talk | resu
 
 | 组件 | props | emits | 说明 |
 |---|---|---|---|
-| BottomNav | — | — | 底部导航：自由/游戏/我的，路由高亮（App.vue 全局，玩法页隐藏） |
+| BottomNav | — | — | 底部导航（Kid-First P1 两把玩具钥匙：学习 / 听歌），路由高亮（App.vue 全局，玩法页隐藏） |
 | HomePage | — | — | 课时卡片分页 + 复习/继续入口；游戏模式已拆独立路由 #/game |
-| MyView | — | — | 独立页 /me：统计（星星/连击/贝壳/贴纸/今日学情）+ 宝藏/报告/复习入口 |
 | LessonView | — | — | 按 `stage` 渲染各玩法或结算页；闯关模式有关卡卡（questStart） |
 | LearnView / QuizView / MatchView / SpeakView | `words` | `done(stars)` | 玩法结束上报星级（1~3）；内部把错词记入 progress.words |
 | SongView | `lesson` | `back` / `song-done` | 童谣页，星级固定 1（内部 markSong） |
 | TalkView | `lesson` | `done(stars)` | 亲子对话，带首次引导 |
 | ReviewView | — | — | 独立页 /review：到期词复习（间隔重复队列，复用 useQuizSession） |
 | ReportView | — | — | 独立页 /report：今日学情 + 错词清单 + 宝藏概览 |
-| TreasureView | — | — | 独立页 /treasure：贝壳 + 图鉴 + 贴纸商店 |
+| TreasureView | — | — | 宝箱（/me/treasure；旧 /me 重定向到此）：收藏册/学习日历/复习入口 + 贝壳 + 英雄图鉴 + 家长角（速览/家长中心/夜间模式/乐乐鸟导览静音/添加到桌面） |
 | HeroDetailView | /me/treasure/hero/:id | form= | 详情页：顶部多姿势轮播（左右滑动/箭头/小点）＋放大查看器（姿势切换）；形态缩略切换；介绍/技能/常用语朗读 |
 | ChestReward | — | `done` | 自包含三连击开箱 + 抛物线收取（flyCurve 纯函数轨迹），可跳过 |
 | WordCard | `word`, `size`, `speakZhHint` | — | 纯展示 + 点击朗读（点读记 seen） |

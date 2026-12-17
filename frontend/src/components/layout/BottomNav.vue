@@ -1,20 +1,15 @@
 <script setup lang="ts">
 /**
- * 底部导航（三房间软胶底栏 · 2026-12-15 全站游戏化 · 波 B）
+ * 底部导航 · 两把玩具钥匙（Kid-First UI · P1，2026-12-17）
  *
- * 三颗自托管拟物图标按键：「乐园（/course）/ 音乐屋（/listen）/ 小家（/me）」。
- * - 软胶玩具机 L2：高光顶面 + 实心底座 + 落地投影；按下厚度塌陷。
- * - 选中态 = 饱和品牌面 + 顶部指示灯亮起（不只是文字变色）。
- * - 路由路径不变（/course /listen /me）；显隐规则只认路径（nav-visibility.ts），不掺播放状态。
- *
- * 中间位永远只做导航（2026-10-17 反馈：只换图标、不做播放键）：
- *   · 没在播 → 拟物耳机；
- *   · 正在播 → 图标右下角叠三根跳动的声波徽章（状态显示，不是键）。
- *   为什么不做播放/暂停键：tab 的第一职责是导航，键面必须等于行为；上一版做成暂停键后
- *   盖住整格唯一命中区，孩子点上去只暂停、不导航，开始播放后从别的 tab 回不去音乐屋。
- *   暂停由音乐屋详情页大圆播放键 + 锁屏 MediaSession 承担。
- * - 小家 tab 高亮覆盖其子页：/me、/treasure、/report、/review 等。
- * - 玩法页（/course/:id）等非三首页不渲染本组件（沉浸，见 App.vue / shouldShowNav）。
+ * 设计依据：docs/UI-KID-FIRST-REDESIGN.md §4 / S1
+ * - 只留两把玩具钥匙：「学习（/course）/ 听歌（/listen）」，每把 ≥ 88×72px 命中区；
+ *   删掉第三个文字 tab「我的」—— 宝箱（贴纸册 / 星星罐）改为首页左上角的圆钮入口，
+ *   家长内容收进首页右上角「家长」小门，一级导航不再依赖识字。
+ * - 选中态 = 浅品牌面 + 顶部指示灯亮起（不只是文字变色）。
+ * - 听歌键永远是入口，不做播放控制：正在播时图标右下角叠三颗跳动的声波徽章（状态显示，不是键）。
+ *   暂停由音乐屋详情页大圆播放键 + 锁屏 MediaSession 承担（历史事故见 BottomNav.test.ts）。
+ * - 显隐规则只认路径（nav-visibility.ts），不掺播放状态。
  */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -27,34 +22,20 @@ const route = useRoute();
 const router = useRouter();
 const player = usePlayerStore();
 
-const isHome = computed(() => route.name === "learn");
+const isLearn = computed(() => route.name === "learn");
 const isListen = computed(() => route.name === "listen");
-const isMe = computed(
-  () =>
-    route.name === "me" ||
-    route.name === "streak" ||
-    route.name === "treasure" ||
-    route.name === "hero-detail" ||
-    route.name === "report" ||
-    route.name === "review"
-);
 
-function goPractice() {
+function goLearn() {
   hapticTap();
-  speakZh("乐园");
-  if (isHome.value) return;
+  speakZh("学习");
+  if (isLearn.value) return;
   void router.push("/course").catch(() => {});
 }
-function goMe() {
-  hapticTap();
-  speakZh("小家");
-  if (route.name === "me") return;
-  void router.push("/me").catch(() => {});
-}
-/** 音乐屋入口（中间整格，任何状态下都是导航，不做播放控制） */
+
+/** 听歌入口（整格都是导航，任何播放状态下都不做播放控制） */
 function goListen() {
   hapticTap();
-  speakZh("音乐屋");
+  speakZh("听歌");
   if (isListen.value) return;
   void router.push("/listen").catch(() => {});
 }
@@ -65,22 +46,22 @@ function goListen() {
     <BaseButton variant="plain"
       role="tab"
       class="bn-tab"
-      aria-label="乐园"
-      :aria-selected="isHome"
-      :class="{ on: isHome }"
-      @click="goPractice"
+      aria-label="学习"
+      :aria-selected="isLearn"
+      :class="{ on: isLearn }"
+      @click="goLearn"
     >
       <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone"><img class="bn-img" src="/nav/learn.webp" alt="" aria-hidden="true" /></span>
-      <span class="bn-cap">乐园</span>
+      <span class="bn-cap">学习</span>
     </BaseButton>
 
-    <!-- 中间位：入口形态恒定，只有右下角声波徽章在播/停之间切换。
+    <!-- 听歌键：入口形态恒定，只有右下角声波徽章在播/停之间切换。
          图标是状态显示，不是可点控件 —— 整格一个 handler，不存在内层拦截。 -->
     <BaseButton variant="plain"
       role="tab"
       class="bn-tab"
-      :aria-label="player.playing ? '音乐屋（正在播放）' : '音乐屋'"
+      :aria-label="player.playing ? '听歌（正在播放）' : '听歌'"
       :aria-selected="isListen"
       :class="{ on: isListen }"
       @click="goListen"
@@ -90,19 +71,13 @@ function goListen() {
         <img class="bn-img" src="/nav/listen.webp" alt="" aria-hidden="true" />
         <span v-if="player.playing" class="bn-eq" aria-hidden="true"><i></i><i></i><i></i></span>
       </span>
-      <span class="bn-cap">音乐屋</span>
-    </BaseButton>
-
-    <BaseButton variant="plain" role="tab" class="bn-tab" aria-label="小家" :aria-selected="isMe" :class="{ on: isMe }" @click="goMe">
-      <span class="bn-lamp" aria-hidden="true"></span>
-      <span class="bn-zone"><img class="bn-img" src="/nav/me.webp" alt="" aria-hidden="true" /></span>
-      <span class="bn-cap">小家</span>
+      <span class="bn-cap">听歌</span>
     </BaseButton>
   </nav>
 </template>
 
 <style scoped>
-/* 软胶托板（L3）：整条底栏是实体机壳，三颗按键嵌在上面 */
+/* 软胶托盘（Kid-First）：两把钥匙嵌在浅色托盘上，托盘顶角用 --radius-toy 的玩具圆角 */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -112,15 +87,15 @@ function goListen() {
   margin-inline: auto;
   max-width: 1180px; /* 与 #app 同宽居中 */
   display: flex;
-  gap: 8px;
+  gap: var(--tap-gap);
   padding:
-    10px
+    8px
     calc(var(--pad-x) + env(safe-area-inset-right))
     max(10px, env(safe-area-inset-bottom))
     calc(var(--pad-x) + env(safe-area-inset-left));
-  background: var(--sk-gloss), var(--nav-tray-face);
+  background: var(--sk-gloss), var(--tray-face);
   border-top: 1px solid color-mix(in srgb, var(--nav-tray-edge) 55%, transparent);
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-toy) var(--radius-toy) 0 0;
   box-shadow:
     inset 0 2px 0 color-mix(in srgb, var(--white) 55%, transparent),
     inset 0 -3px 0 color-mix(in srgb, var(--black) 18%, transparent),
@@ -132,25 +107,24 @@ function goListen() {
     inset 0 -3px 0 var(--nav-tray-edge),
     0 -6px 18px color-mix(in srgb, var(--black) 45%, transparent);
 }
-/* 单颗按键（L2）：高光顶面 + 实心侧壁 + 落地投影 */
+/* 单把钥匙：未选中是托盘上的凹位（只有图标 + 文字），选中才"抬起来"成一颗键 */
 .bn-tab {
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding: 12px 0 5px;
+  min-height: clamp(72px, 9.5vh, 88px);
+  padding: 12px 0 6px;
   border: none;
   border-radius: var(--radius-s);
-  background: var(--sk-gloss), var(--nav-key-face);
-  color: var(--nav-key-ink);
-  box-shadow:
-    0 var(--sk-depth-sm) 0 var(--nav-key-edge),
-    var(--sk-shadow);
+  background: transparent;
+  color: var(--ink-soft);
   font-weight: var(--fw-strong);
-  font-size: var(--fs-small);
+  font-size: var(--fs-kid);
   transition:
     background var(--dur-base),
     color var(--dur-base),
@@ -163,38 +137,35 @@ function goListen() {
   -webkit-user-select: none;
 }
 .bn-tab:active {
-  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--nav-key-edge), var(--sk-shadow);
+  transform: scale(var(--sk-press-scale));
 }
-/* 选中：整颗键面饱和品牌色 + 实心底座，顶上指示灯点亮 */
+/* 选中：浅品牌面 + 实心底座，像一颗被按亮的软胶键 */
 .bn-tab.on {
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
+  background: var(--sk-gloss), var(--brand-soft);
+  color: var(--brand);
   box-shadow:
-    0 var(--sk-depth-sm) 0 var(--brand-dark),
+    0 var(--sk-depth-sm) 0 var(--brand-tint),
     var(--sk-shadow);
 }
 .bn-tab.on:active {
-  box-shadow: 0 1px 0 var(--brand-dark), var(--sk-shadow);
+  transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
+  box-shadow: 0 1px 0 var(--brand-tint), var(--sk-shadow);
 }
-/* 指示灯：未选中暗灯（凹槽），选中亮饱和灯 + 浅 rim */
+/* 指示灯：未选中隐藏，选中亮起品牌色 */
 .bn-lamp {
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(14px, 3vw, 20px);
-  height: clamp(4px, 0.8vh, 6px);
+  width: clamp(16px, 4vw, 22px);
+  height: 4px;
   border-radius: 999px;
-  background: var(--nav-lamp-off);
-  box-shadow: inset 0 1px 1px var(--sk-base);
+  background: transparent;
   transition: background var(--dur-base), box-shadow var(--dur-base);
 }
 .bn-tab.on .bn-lamp {
-  background: var(--home-lamp-on);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--home-lamp-on) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--white) 55%, transparent);
+  background: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 24%, transparent);
 }
 /* 命中动画：图标弹跳 + 淡入 */
 .bn-tab.on .bn-img {
@@ -212,27 +183,27 @@ function goListen() {
   from { opacity: 0.4; }
   to { opacity: 1; }
 }
-/* 图标位：三格统一高度，标签基线一致 */
+/* 图标位：两格统一高度，标签基线一致 */
 .bn-zone {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: clamp(38px, 5vh, 46px);
   line-height: 1;
 }
 .bn-img {
-  width: 38px;
-  height: 38px;
+  width: clamp(36px, 4.8vh, 44px);
+  height: clamp(36px, 4.8vh, 44px);
   object-fit: contain;
-  opacity: 0.7;
-  transform: scale(0.92);
-  filter: saturate(0.82) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.16));
+  opacity: 0.72;
+  transform: scale(0.94);
+  filter: saturate(0.85) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.16));
   transition: opacity var(--dur-base), transform var(--dur-base), filter var(--dur-base);
 }
 .bn-tab.on .bn-img {
   opacity: 1;
-  transform: scale(1.06) translateY(-1px);
+  transform: none;
   filter: saturate(1) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
   animation: tab-pop var(--dur-base) var(--ease-pop);
 }
@@ -290,7 +261,7 @@ function goListen() {
   }
 }
 .bn-cap {
-  font-size: var(--fs-small);
+  font-size: var(--fs-kid);
   font-weight: var(--fw-strong);
   line-height: 1.1;
   white-space: nowrap;

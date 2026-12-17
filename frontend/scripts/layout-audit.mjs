@@ -90,7 +90,8 @@ const VIEWPORTS = [
  * 产出的是 9 张"首页"截图 + 假阳性全绿。**改了走查发现之前先确认这份清单跟得上路由。**
  *
  * 不含 `/me/report` 与 `/me/parent`：它们 meta.requiresParent，
- * 未解锁时 parentGuard 会重定向到 `/me`，测不到真实页面。
+ * 未解锁时 parentGuard 会重定向到 `/course?parentGate=1`，测不到真实页面。
+ * 旧 `#/me` 已在 Kid-First P1 重定向到宝箱 `#/me/treasure`，清单不再单列（避免与 treasure 重复）。
  */
 const PAGES = [
   { name: "home", q: "#/course" },
@@ -115,7 +116,6 @@ const PAGES = [
   { name: "l12-spinner", q: "#/course/l12/spinner" },
   { name: "review", q: "#/course/review" },
   { name: "listen", q: "#/listen" },
-  { name: "me", q: "#/me" },
   { name: "calendar", q: "#/me/calendar" },
   { name: "treasure", q: "#/me/treasure" },
   { name: "hero", q: "#/me/treasure/hero/tiga" },

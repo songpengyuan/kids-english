@@ -57,7 +57,7 @@ vi.hoisted(() => {
   };
 });
 
-import { speak, speakZh, stopSpeaking, setPrerecordedEnabled } from "../speech";
+import { speak, speakZh, speakGuide, stopSpeaking, setPrerecordedEnabled, GUIDE_VOICE } from "../speech";
 import { setSoundOn } from "../sound";
 
 const cap = () => (globalThis as any).__ttsCaptured as { u: any; at: number }[];
@@ -89,6 +89,51 @@ describe("speech: TTS 语言选择", () => {
     await speakZh("没关系，再试一次！", 1.05, { pitch: 1.4 });
     expect(cap()[cap().length - 1].u.pitch).toBe(1.4); // 乐乐鸟
     expect(cap()[cap().length - 1].u.rate).toBe(1.05);
+  });
+});
+
+describe("speech: speakGuide（乐乐鸟语音导览 · Kid-First P0）", () => {
+  beforeEach(() => {
+    cap().length = 0;
+    setSoundOn(true);
+  });
+  afterEach(() => setSoundOn(true));
+
+  it("固定角色音色：中文 + rate 1.05 / pitch 1.4（与全站默认 1.1 区分）", async () => {
+    const ok = await speakGuide("今天去 Brown Bear 家！");
+    expect(ok).toBe(true);
+    expect(cap().length).toBe(1);
+    const u = cap()[0].u;
+    expect(u.text).toBe("今天去 Brown Bear 家！");
+    expect(u.lang).toBe("zh-CN");
+    expect(u.rate).toBe(GUIDE_VOICE.rate);
+    expect(u.pitch).toBe(GUIDE_VOICE.pitch);
+    expect((u.voice as { lang: string }).lang.startsWith("zh")).toBe(true);
+  });
+
+  it("空文案：直接返回 false，不发声音", async () => {
+    expect(await speakGuide("")).toBe(false);
+    expect(cap().length).toBe(0);
+  });
+
+  it("音效总开关静音：返回 false、只有字幕不出声", async () => {
+    setSoundOn(false);
+    expect(await speakGuide("点左边宝箱看宝贝")).toBe(false);
+    expect(cap().length).toBe(0);
+  });
+
+  it("背景音乐播放期间让位（iOS TTS 会暂停歌曲）：返回 false 不发声", async () => {
+    const { createPinia, setActivePinia } = await import("pinia");
+    setActivePinia(createPinia());
+    const { usePlayerStore } = await import("../../stores/player");
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const player = usePlayerStore();
+    player.playSong(0);
+    expect(await speakGuide("今天去 Brown Bear 家！")).toBe(false);
+    expect(cap().length).toBe(0);
+    player.playing = false;
+    vi.restoreAllMocks();
   });
 });
 

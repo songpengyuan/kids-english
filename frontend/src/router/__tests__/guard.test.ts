@@ -13,9 +13,9 @@ import { parentGateDecision } from "../parentGuard";
 describe("家长门禁守卫（parentGateDecision 纯函数）", () => {
   const to = (meta: Record<string, unknown>) => ({ meta } as RouteLocationNormalizedLoadedGeneric);
 
-  it("未解锁 + requiresParent → 重定向 /me?parentGate=1", () => {
+  it("未解锁 + requiresParent → 重定向回首页并带 parentGate=1（Kid-First P1：首页自家门弹门禁）", () => {
     const r = parentGateDecision(to({ requiresParent: true }), false);
-    expect(r).toEqual({ path: "/me", query: { parentGate: "1" }, replace: true });
+    expect(r).toEqual({ path: "/course", query: { parentGate: "1" }, replace: true });
   });
   it("已解锁 → 放行", () => {
     expect(parentGateDecision(to({ requiresParent: true }), true)).toBe(true);

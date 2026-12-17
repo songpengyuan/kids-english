@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import Button from "../Button.vue";
 import Progress from "../Progress.vue";
+import Switch from "../Switch.vue";
 import Tabs from "../Tabs.vue";
 import { buttonVariants } from "../button-variants";
 
@@ -72,5 +73,27 @@ describe("shadcn Progress", () => {
 
     const over = mount(Progress, { props: { value: 999, max: 10 } });
     expect((over.element.lastElementChild as HTMLElement).style.width).toBe("100%");
+  });
+});
+
+describe("shadcn Switch", () => {
+  it("role=switch：aria-checked 跟随 modelValue，标签透传为无障碍名", () => {
+    const off = mount(Switch, { props: { modelValue: false, label: "静音乐乐鸟语音导览" } });
+    const offBtn = off.find('[role="switch"]');
+    expect(offBtn.exists()).toBe(true);
+    expect(offBtn.attributes("aria-checked")).toBe("false");
+    expect(offBtn.attributes("aria-label")).toBe("静音乐乐鸟语音导览");
+
+    const on = mount(Switch, { props: { modelValue: true, label: "静音乐乐鸟语音导览" } });
+    expect(on.find('[role="switch"]').attributes("aria-checked")).toBe("true");
+  });
+
+  it("点击触发 update:modelValue（切换行为交给 reka-ui，不手写 aria）", async () => {
+    const w = mount(Switch, { props: { modelValue: true, label: "导览" } });
+    const btn = w.find('[role="switch"]');
+    await btn.trigger("click");
+    expect(w.emitted("update:modelValue")).toEqual([[false]]);
+    // 受控：父级没回写前状态不变
+    expect(btn.attributes("aria-checked")).toBe("true");
   });
 });

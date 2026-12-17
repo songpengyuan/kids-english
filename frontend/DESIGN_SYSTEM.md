@@ -18,7 +18,7 @@
 
 ## 1. 设计原则
 
-- **儿童优先**：触控目标 ≥ `--tap-min`（手机 52px / iPad 64px），圆角大，颜色饱和
+- **儿童优先**：触控目标 ≥ `--tap-min`（手机 52px / iPad 64px）；Kid-First 一级主目标用 `--tap-kid`（手机 88px / iPad 112px），圆角大（玩具圆角 `--radius-toy`），颜色饱和
 - **一屏装下**：不滚动页面为主，尺寸用 `clamp(min(vh, vw))` 流体自适应
 - **立体可爱**：卡片用 `box-shadow: 0 press 0 deep-color` 做厚度，按下下沉
 - **少即是多**：每页不超过 3 个主要交互元素，避免孩子迷路
@@ -163,6 +163,7 @@
 | `--radius` | 大卡片（课程卡、弹窗、抽屉、列表行） |
 | `--radius-s` | 小卡片/按钮/图标砖 |
 | `--radius-pill` | 胶囊（标签、进度条、正圆控件） |
+| `--radius-toy` | 玩具大圆角（Kid-First：主门、两键托盘、宝箱入口卡，手机 32px；宽屏随档位放大） |
 
 正圆控件用 `.round` / `.round-sm`，**不要写 `border-radius: 50%`**——50% 在非正方元素上会拉成椭圆。
 
@@ -176,6 +177,8 @@
 | `--fs-small` | 辅助说明 |
 | `--fs-btn` | 按钮文字 |
 | `--fs-emoji-xl` / `--fs-emoji-l` | 大 emoji |
+| `--fs-word` / `--fs-word-label` | 儿童区大词面 / 词标签（Kid-First，`clamp(40px, 9vh, 72px)` 起） |
+| `--fs-kid` / `--fs-kid-btn` | 儿童区正文 / 玩具键文案（Kid-First，比 `--fs-small` / `--fs-btn` 更大更耐读） |
 
 字重只有三档：`400`（默认）、`--fw-mid: 700`、`--fw-strong: 800`。
 ⚠️ Baloo 2 的可变字重范围是 **400–800**，写 `font-weight: 900` 会触发浏览器"合成假粗体"，跨设备渲染不一致、中文发糊。**上限就是 `--fw-strong`。**
@@ -226,7 +229,7 @@
 
 | 组件 | 路径 | 用途 |
 |------|------|------|
-| `BottomNav` | `components/layout/BottomNav.vue` | 底部三 tab（学习 / 磨耳朵 / 我的），三个都是 `<button>`。中间位**恒为磨耳朵入口**（全站唯一入口），整格只有一种行为 = 进/留在 `/listen`；**只有图标随播放状态变**：没在播 → 🎧，正在播 → 三根跳动的声波条（`--brand` 色，`prefers-reduced-motion` 下退化为静态高矮波）。**中间位不放播放/暂停键** |
+| `BottomNav` | `components/layout/BottomNav.vue` | Kid-First P1 起是**两把玩具钥匙**（学习 `/course` / 听歌 `/listen`），嵌在 `--tray-face` 软胶托盘上，选中态 = 品牌浅面 + 顶部指示灯；均为 `<button>`。听歌键**恒为 `/listen` 入口**（全站唯一入口），任何播放状态下整格只有一种行为 = 导航；**只有图标右下角随播放状态叠三根声波条**（`--brand` 色，`prefers-reduced-motion` 下退化为静态高矮波），**不放播放/暂停键**。旧「我的」tab 已取消（宝箱入口在首页左上角） |
 | `SafeBottom` | `components/layout/SafeBottom.vue` | 底部安全距离共用容器 |
 | `HeaderBar` | `components/layout/HeaderBar.vue` | **全站唯一子页面顶栏**；返回钮 `--tap-min` 正圆 + 标题占中列（flex 分配，装不下省略号）+ 右侧 `showBadges` 徽章或 `#right` 插槽。标题**不再绝对居中**：右侧簇宽的页面（课程详情 3 徽章+切换 ≈192px）在 390px 下绝对居中必然重叠，flex 中列让重叠在结构上不可能发生。**玩法局（`isPlay`）不出徽章**（星/贝壳/火焰是累计总量，局内数值不变，且其中两枚是按钮会把孩子带离本局；奖励反馈放在 `menu` / `result`）。不出徽章时右侧簇补一个 `--tap-min` 宽的占位，中列才不会偏右 26px |
 | `LessonProgressHeader` | `components/lesson/LessonProgressHeader.vue` | 玩法局顶栏中列：`playTotal >= MIN_DOTS` → 逐个点亮的圆点；**不足则显示弱化玩法名**（`label`）。**这条判断只在这里**，页面不再抄一份 `playTotal > 1`、也不再列举"哪些玩法没步数"的 stage 名单——玩法发不发 `emit("total")` 就是唯一真源，加新玩法模板一行都不用动 |

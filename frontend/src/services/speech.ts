@@ -349,3 +349,25 @@ export async function speakZh(text: string, rate = 1, opts: SpeakZhOptions = {})
   if (musicPlaying()) return; // 背景音乐门：TTS 会暂停 iOS 上的歌（见 musicPlaying 注释）
   await speakWithTTS(text, { rate, lang: "zh-CN", pitch: opts.pitch });
 }
+
+/* ---------- 乐乐鸟语音导览（Kid-First UI · P0） ---------- */
+/**
+ * 导览角色音色：比全站默认（1.1）更亮更快，一耳朵就听出"是乐乐鸟在带路"。
+ * 与 useMascot 的 MASCOT_VOICE 同值（导出供测试与动画节奏对齐）。
+ */
+export const GUIDE_VOICE = { rate: 1.05, pitch: 1.4 } as const;
+
+/**
+ * 语音导览朗读（乐乐鸟）：固定角色音色 + 中文，语义同 speakZh——
+ * 受音效总开关约束（`soundEnabled`）、背景音乐播放期间让位（iOS TTS 会暂停歌曲）。
+ *
+ * 返回是否真的发出了声音：静音 / 被音乐门拦下 → `false`。
+ * 调用方据此退化为"只有字幕"（字幕与语音同文案），流程不阻塞。
+ */
+export async function speakGuide(text: string): Promise<boolean> {
+  if (!text) return false;
+  if (!soundEnabled()) return false;
+  if (musicPlaying()) return false;
+  await speakWithTTS(text, { rate: GUIDE_VOICE.rate, lang: "zh-CN", pitch: GUIDE_VOICE.pitch });
+  return true;
+}

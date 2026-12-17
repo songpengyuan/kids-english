@@ -8,13 +8,14 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("../../services/speech", () => ({ speak: vi.fn(), speakZh: vi.fn() }));
-import { speak, speakZh } from "../../services/speech";
+vi.mock("../../services/speech", () => ({ speak: vi.fn(), speakZh: vi.fn(), speakGuide: vi.fn() }));
+import { speak, speakZh, speakGuide } from "../../services/speech";
 import { useMascot, __resetMascotState } from "../useMascot";
 import { MASCOT_LINES } from "../../data/mascotLines";
 
 beforeEach(() => {
   vi.useFakeTimers();
+  localStorage.clear();
   __resetMascotState();
   vi.clearAllMocks();
 });
@@ -136,5 +137,101 @@ describe("useMascot · oopsVoice（舞台鸟皮肤的纯语音打气）", () => 
     expect(call?.[0]).toBeTruthy();
     expect(call?.[1]).toBe(1.05);
     expect(call?.[2]).toMatchObject({ pitch: 1.4 });
+  });
+});
+
+describe("useMascot · 语音导览（Kid-First UI · P0）", () => {
+  it("guide：设字幕 + 用 speakGuide（导览角色音色）说一遍", () => {
+    const m = useMascot();
+    m.guide("今天去 Brown Bear 家！");
+    expect(m.guideText.value).toBe("今天去 Brown Bear 家！");
+    expect(speakGuide).toHaveBeenCalledWith("今天去 Brown Bear 家！");
+    // 字幕与语音同文案；导览不经过气泡 TTL，页面存活期间常驻
+    vi.advanceTimersByTime(5000);
+    expect(m.guideText.value).toBe("今天去 Brown Bear 家！");
+  });
+
+  it("guide({ voice: false })：只出字幕不出声", () => {
+    const m = useMascot();
+    m.guide("点金门开始玩", { voice: false });
+    expect(m.guideText.value).toBe("点金门开始玩");
+    expect(speakGuide).not.toHaveBeenCalled();
+  });
+
+  it("空文案 / 无导览：不覆盖字幕、不发声", () => {
+    const m = useMascot();
+    m.guide("");
+    expect(m.guideText.value).toBe("");
+    expect(speakGuide).not.toHaveBeenCalled();
+    m.replayGuide();
+    expect(speakGuide).not.toHaveBeenCalled();
+  });
+
+  it("replayGuide：重听当前导览（同一文案）", () => {
+    const m = useMascot();
+    m.guide("今天去 Brown Bear 家！", { voice: false });
+    vi.clearAllMocks();
+    m.replayGuide();
+    expect(speakGuide).toHaveBeenCalledWith("今天去 Brown Bear 家！");
+  });
+
+  it("clearGuide：离屏清空字幕", () => {
+    const m = useMascot();
+    m.guide("今天去 Brown Bear 家！", { voice: false });
+    m.clearGuide();
+    expect(m.guideText.value).toBe("");
+  });
+
+  it("replay：重听当前气泡（speakZh 角色音色）；无气泡时 no-op", () => {
+    const m = useMascot();
+    m.replay();
+    expect(speakZh).not.toHaveBeenCalled();
+    m.say("太棒啦", { voice: false });
+    vi.clearAllMocks();
+    m.replay();
+    expect(speakZh).toHaveBeenCalledWith("太棒啦", 1.05, { pitch: 1.4 });
+  });
+
+  it("家长静音：导览/重听/气泡语音都不出声，字幕照常显示；开关持久化到 localStorage", () => {
+    const m = useMascot();
+    expect(m.guideMuted.value).toBe(false);
+    m.setGuideMuted(true);
+    expect(m.guideMuted.value).toBe(true);
+    expect(localStorage.getItem("kids-english-guide-muted-v1")).toBe("1");
+
+    m.guide("今天去 Brown Bear 家！");
+    expect(m.guideText.value).toBe("今天去 Brown Bear 家！"); // 字幕照常
+    expect(speakGuide).not.toHaveBeenCalled();
+    m.replayGuide();
+    expect(speakGuide).not.toHaveBeenCalled();
+
+    m.say("太棒啦");
+    expect(m.bubble.value).toBe("太棒啦");
+    expect(speakZh).not.toHaveBeenCalled();
+    m.replay();
+    expect(speakZh).not.toHaveBeenCalled();
+
+    m.oopsVoice();
+    m.cheerEn();
+    expect(speakZh).not.toHaveBeenCalled();
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("toggleGuideMuted：切换并返回新状态；关回来立即恢复发声", () => {
+    const m = useMascot();
+    expect(m.toggleGuideMuted()).toBe(true);
+    expect(m.guideMuted.value).toBe(true);
+    expect(m.toggleGuideMuted()).toBe(false);
+    expect(localStorage.getItem("kids-english-guide-muted-v1")).toBe("0");
+    m.guide("你好呀");
+    expect(speakGuide).toHaveBeenCalledWith("你好呀");
+  });
+
+  it("静音状态跨会话保留（新会话读到 localStorage）", () => {
+    const m = useMascot();
+    m.setGuideMuted(true);
+    __resetMascotState();
+    expect(m.guideMuted.value).toBe(true);
+    m.setGuideMuted(false);
   });
 });

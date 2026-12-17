@@ -45,6 +45,7 @@ vi.hoisted(() => {
 vi.mock("../../services/speech", () => ({
   speak: vi.fn(),
   speakZh: vi.fn(),
+  speakGuide: vi.fn(),
   stopSpeaking: vi.fn(),
 }));
 vi.mock("../../services/effects", () => ({
@@ -71,7 +72,6 @@ import GameView from "../game/GameView.vue";
 import QuestView from "../game/QuestView.vue";
 import CourseDetailView from "../course/CourseDetailView.vue";
 import CourseAboutView from "../course/CourseAboutView.vue";
-import MyView from "../me/MyView.vue";
 import ReportView from "../me/ReportView.vue";
 import ParentView from "../me/ParentView.vue";
 import TreasureView from "../me/TreasureView.vue";
@@ -126,7 +126,7 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
 
   /* ---------- 四域主页面 ---------- */
 
-  it("学习主页（今日冒险岛：主门指向今日课 + 学习足迹只露走过的课与一格下一课剪影）", async () => {
+  it("学习主页（今日门：主门指向今日课 + 乐乐鸟导览 + 脚印只露走过的小岛与一格下一课剪影）", async () => {
     const w = await mountPage(LearnView, "/course");
     const door = w.find(".adv-door");
     expect(door.exists()).toBe(true);
@@ -136,14 +136,57 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     // 动线逐个铺开：不再一屏把 10 课小岛全摊出来
     expect(w.findAll(".island")).toHaveLength(0);
     expect(w.text()).not.toContain("Walking In The Jungle");
-    // 下一课只露一格不可点的剪影（不露封面/标题）
+    // 乐乐鸟导览条：一句带字幕的话 + 可重听（进入 1.2s 内开口）
+    const guide = w.find(".home-guide");
+    expect(guide.exists()).toBe(true);
+    expect(guide.text()).toContain("I Am the Music Man");
+    expect(guide.text()).toContain("今天去");
+    expect(guide.find(".guide-replay").attributes("aria-label")).toBe("再听一次");
+    // 下一课只露一格不可点的剪影（不露封面/标题，只有一个问号）
     const ghost = w.find(".island-ghost");
     expect(ghost.exists()).toBe(true);
     expect(ghost.element.tagName).not.toBe("BUTTON");
     expect(ghost.find("button").exists()).toBe(false);
-    expect(ghost.text()).toContain("下一课");
-    // 其余课时藏在后面，只报数
-    expect(w.find(".islands-note").text()).toContain(String(lessons.length - 2));
+    expect(ghost.text().trim()).toBe("?");
+    expect(ghost.attributes("aria-label")).toBe("下一课，还没解锁");
+    // 其余课时藏在后面，不再以文字报数（无字化）
+    expect(w.find(".islands-note").exists()).toBe(false);
+    // 一级屏入口：左上宝箱 + 右上家长小门（低对比次要入口）
+    expect(w.find(".home-chest").attributes("aria-label")).toBe("宝箱");
+    expect(w.find(".home-parent").attributes("aria-label")).toBe("家长入口");
+    w.unmount();
+    expect(errors).toEqual([]);
+  });
+
+  it("学习主页：宝箱圆键 → 宝箱页 /me/treasure（替代旧「我的」一级 tab）", async () => {
+    const w = await mountPage(LearnView, "/course");
+    await w.find(".home-chest").trigger("click");
+    await flushPromises();
+    const router = (w.vm as unknown as { $router: Router }).$router;
+    expect(router.currentRoute.value.path).toBe("/me/treasure");
+    w.unmount();
+    expect(errors).toEqual([]);
+  });
+
+  it("学习主页：家长小门未解锁时先弹算术门（不直接进家长区）", async () => {
+    const w = await mountPage(LearnView, "/course");
+    await w.find(".home-parent").trigger("click");
+    await flushPromises();
+    expect(w.find(".gate-card").exists()).toBe(true);
+    w.unmount();
+    expect(errors).toEqual([]);
+  });
+
+  it("学习主页：导览静音后重听钮显示「语音已静音」，字幕照常显示", async () => {
+    const { useMascot, __resetMascotState } = await import("../../composables/useMascot");
+    __resetMascotState();
+    useMascot().setGuideMuted(true);
+    const w = await mountPage(LearnView, "/course");
+    expect(w.find(".guide-text").text()).toContain("今天去");
+    expect(w.find(".guide-replay").attributes("aria-label")).toBe("语音已静音");
+    w.unmount();
+    useMascot().setGuideMuted(false);
+    __resetMascotState();
     expect(errors).toEqual([]);
   });
 
@@ -161,7 +204,9 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(w.find(".adv-door").text()).toContain(ordered[1].title);
     const islands = w.findAll(".island");
     expect(islands).toHaveLength(1);
-    expect(islands[0].text()).toContain("I Am the Music Man");
+    // 无字化：封面 + 无障碍标签承载课名与状态
+    expect(islands[0].attributes("aria-label")).toContain("I Am the Music Man");
+    expect(islands[0].attributes("aria-label")).toContain("已通关");
     await islands[0].trigger("click");
     await flushPromises();
     const router = (w.vm as unknown as { $router: Router }).$router;
@@ -183,6 +228,7 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     await flushPromises();
     const router = (w.vm as unknown as { $router: Router }).$router;
     expect(router.currentRoute.value.path).toBe("/course/l10");
+    w.unmount();
     expect(errors).toEqual([]);
   });
 
@@ -447,18 +493,16 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(errors).toEqual([]);
   });
 
-  /* ---------- 我的域 ---------- */
+  /* ---------- 我的域（宝箱 /me/treasure 为一级页） ---------- */
 
-  it("小家：孩子层先看到荣誉 + 收藏册/英雄图鉴（奖励 store 口径不变）", async () => {
-    const w = await mountPage(MyView, "/me");
-    expect(w.text()).toContain("星星");
-    expect(w.text()).toContain("贝壳");
-    expect(w.text()).toContain("连击天");
+  it("宝箱：孩子层先看到宝贝入口（收藏册/学习日历）+ 贝壳 + 英雄图鉴，家长区默认收起", async () => {
+    const w = await mountPage(TreasureView, "/me/treasure");
+    expect(w.text()).toContain("宝箱");
     expect(w.text()).toContain("我的收藏册");
-    expect(w.text()).toContain("英雄图鉴");
-    expect(w.text()).toContain("宝藏罐");
     expect(w.text()).toContain("学习日历");
-    // 家长速览/家长中心/主题开关收进家长门，不占孩子首屏
+    expect(w.text()).toContain("贝壳");
+    expect(w.text()).toContain("英雄图鉴");
+    // 家长速览/家长中心/主题开关收进家长角，不占孩子首屏
     expect(w.find(".glance").exists()).toBe(false);
     expect(w.text()).not.toContain("家长中心");
     expect(w.text()).not.toContain("夜间模式");
@@ -470,28 +514,39 @@ describe("页面冒烟：每个页面都能渲染（无 Vue 报错）", () => {
     expect(errors).toEqual([]);
   });
 
-  it("小家 · 家长门解锁后展开家长角：速览条/家长中心/夜间模式", async () => {
+  it("宝箱 · 家长门解锁后展开家长角：速览条/家长中心/夜间模式/乐乐鸟语音导览开关", async () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     useAuthStore().unlockParent();
-    const w = await mountPage(MyView, "/me", {}, pinia);
+    const w = await mountPage(TreasureView, "/me/treasure", {}, pinia);
     expect(w.find(".glance").text()).toContain("今天");
     expect(w.find(".glance").text()).toContain("本周");
     expect(w.text()).toContain("家长中心");
     expect(w.text()).toContain("夜间模式");
-    // 专属页：分数/目标明细仍在学习报告，小家不复述
+    expect(w.text()).toContain("乐乐鸟语音导览");
+    // 导览静音开关（shadcn Switch / role=switch）：默认开（aria-checked=true），点一下关掉并持久化
+    const sw = w.find(".switch-root");
+    expect(sw.exists()).toBe(true);
+    expect(sw.attributes("role")).toBe("switch");
+    expect(sw.attributes("aria-checked")).toBe("true");
+    await sw.trigger("click");
+    expect(sw.attributes("aria-checked")).toBe("false");
+    expect(localStorage.getItem("kids-english-guide-muted-v1")).toBe("1");
+    await sw.trigger("click");
+    expect(sw.attributes("aria-checked")).toBe("true");
+    // 专属页：分数/目标明细仍在学习报告，宝箱不复述
     expect(w.text()).not.toContain("目标：复习");
     expect(errors).toEqual([]);
   });
 
-  it("小家：一屏只允许一个主行动（.entry-row--primary）", async () => {
-    const w = await mountPage(MyView, "/me");
-    // 设计系统的硬约束：主行动唯一，否则页面又回到「所有卡片同权重」的老问题。
-    // 断言的是结构而不是文案，改动文案不会误伤、加第二个主行动会立刻红。
-    // mountPage 为了兼容各页组件类型把 component 断言成 never，这里补回 Element 类型
-    const root = w.element as unknown as Element;
-    const primary = root.querySelectorAll(".entry-row--primary");
-    expect(primary.length).toBe(1);
+  it("宝箱：收藏册入口 → /me/collection", async () => {
+    const w = await mountPage(TreasureView, "/me/treasure");
+    const entry = w.findAll(".vault-card").find((c) => c.text().includes("我的收藏册"));
+    expect(entry).toBeTruthy();
+    await entry!.trigger("click");
+    const router = (w.vm as unknown as { $router: Router }).$router;
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe("/me/collection"));
+    expect(errors).toEqual([]);
   });
 
   it("学习日历（已合并原连击日历）", async () => {

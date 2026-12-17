@@ -29,6 +29,7 @@
 | [ADR-007](./ADR-007-capability-fields-flat-with-gates.md) | 课时能力字段：扁平可缺省 + 校验闸门 | Accepted（2026-10-24 落地） | 内容/契约 | 已完成 |
 | [ADR-008](./ADR-008-domain-events-and-activity-runtime.md) | 领域事件层与玩法运行时（阶段 1） | Accepted（2026-12-16 落地：投影器 + useActivityRuntime，QuizView/ReviewView 试点） | 前端/领域架构 | 阶段 1 试点完成 |
 | [ADR-009](./ADR-009-learning-engine.md) | 学习引擎（阶段 2）：技能图、维度化掌握度、FSRS-lite 与自适应选练 | Accepted（2026-12-16 落地：domain/learning + dims 落库 + memory 投影器 + 全玩法迁事件 + 复习页自适应） | 前端/学习引擎 | 阶段 2 落地 |
+| [ADR-010](./ADR-010-kid-first-ui.md) | Kid-First UI：面向 5 岁孩子的导航与首页（P0 token/语音导览 + P1 新首页两键托盘） | Accepted（2026-12-17 落地 P0/P1；P2–P4 待做） | 前端/交互 | P0/P1 已落地 |
 
 状态取值：`Proposed`（提案，待拍板）/ `Accepted`（已拍板）/ `Deprecated` / `Superseded by ADR-NNN`。
 

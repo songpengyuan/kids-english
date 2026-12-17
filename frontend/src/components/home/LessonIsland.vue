@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
- * 今日冒险岛 · 课时小岛（波 A）
+ * 我的脚印 · 课时小岛（Kid-First UI · P1，2026-12-17）
  *
- * 横向排布的软胶大键：图 + 英文短标题 + 指示灯。
- * 点岛直接进 #/course/:id（本课关卡世界），不再经过介绍长文。
- * 指示灯：未玩 = 暗，玩过 = 蓝灯，整课通关 = 绿灯（不靠数字）。
+ * 「无字也能认」的走过脚印：一张课封面 + 右下角状态角标（不显示标题文字，读名字靠点按语音 + aria-label）。
+ * - 整课通关 = 绿色勾章（形状 + 颜色双编码，不只靠颜色）；
+ * - 玩过一半 = 蓝点；
+ * 点岛直接进 #/course/:id（本课关卡世界），不经介绍长文。
  */
 import { computed } from "vue";
+import { Check } from "@lucide/vue";
 import type { Lesson } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import BaseButton from "../ui/BaseButton.vue";
@@ -39,31 +41,27 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
       <img v-if="cover" class="island__img" :src="cover" alt="" />
       <span v-else class="island__emoji">{{ lesson.emoji }}</span>
     </span>
-    <span class="island__title">{{ lesson.title }}</span>
-    <span class="island__lamp" :class="{ on: played, done }" aria-hidden="true"></span>
+    <span v-if="done" class="island__check" aria-hidden="true"><Check class="island__check-ico" /></span>
+    <span v-else-if="played" class="island__dot" aria-hidden="true"></span>
   </BaseButton>
 </template>
 
 <style scoped>
 .island {
+  position: relative;
   flex: none;
-  width: clamp(104px, 27vw, 148px);
-  min-height: clamp(128px, 22vh, 172px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-xs);
-  padding: var(--gap-s) var(--gap-xs);
+  width: clamp(76px, 19vw, 104px);
+  aspect-ratio: 70 / 82;
+  display: grid;
+  place-items: center;
   border: none;
-  border-radius: var(--radius);
+  border-radius: clamp(16px, 2.4vh, 22px);
   /* 软胶小按键：高光顶面 + 实心底座 */
   background: var(--sk-gloss), var(--home-island-face);
   color: var(--home-island-ink);
   box-shadow:
     0 var(--sk-depth-sm) 0 var(--home-island-edge),
     var(--sk-shadow);
-  text-align: center;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -82,53 +80,48 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
 .island__cover {
   display: grid;
   place-items: center;
-  width: clamp(54px, 14vw, 84px);
-  height: clamp(54px, 14vw, 84px);
-  border-radius: var(--radius-s);
-  background: var(--sk-gloss), color-mix(in srgb, var(--white) 58%, transparent);
+  width: 62%;
+  aspect-ratio: 1;
   overflow: hidden;
 }
-:root[data-theme="dark"] .island__cover {
-  background: var(--sk-gloss), color-mix(in srgb, var(--black) 20%, transparent);
-}
 .island__img {
-  width: 86%;
-  height: 86%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .island__emoji {
-  font-size: clamp(34px, 9vw, 52px);
+  font-size: clamp(32px, 9vw, 48px);
   line-height: 1;
 }
-.island__title {
-  font-size: var(--fs-small);
-  font-weight: var(--fw-strong);
-  line-height: 1.18;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-/* 指示灯：暗 = 没玩；蓝 = 玩过；绿 = 通关（饱和面 + 浅 rim） */
-.island__lamp {
-  flex: none;
-  width: clamp(10px, 2.4vw, 13px);
-  height: clamp(10px, 2.4vw, 13px);
+/* 已通关：绿色圆角标 + 白色勾（模切白边 --sticker-border，固定白） */
+.island__check {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: clamp(20px, 5.4vw, 26px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  background: var(--home-lamp-off);
-  box-shadow: inset 0 -1px 2px var(--sk-base), 0 1px 0 color-mix(in srgb, var(--white) 50%, transparent);
+  background: var(--ok);
+  color: var(--on-tone);
+  border: 2.5px solid var(--sticker-border);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--black) 18%, transparent);
 }
-.island__lamp.on {
+.island__check-ico {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.2;
+}
+/* 玩过一半：蓝点（需与已通关的勾章在形状上可区分） */
+.island__dot {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: clamp(10px, 2.6vw, 13px);
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: var(--brand);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--brand) 28%, transparent),
-    inset 0 -1px 1px var(--sk-base);
-}
-.island__lamp.done {
-  background: var(--home-lamp-done);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--home-lamp-done) 30%, transparent),
-    inset 0 -1px 1px var(--sk-base);
+  box-shadow: 0 0 0 2px var(--sticker-border);
 }
 </style>

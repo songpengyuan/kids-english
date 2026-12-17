@@ -19,8 +19,8 @@
  *   旧地址一律**不留兼容重定向**（家用 PWA 无外部书签负担，留着只是死代码）：
  *   /game/quest/:id、/game/lesson/:id、/course/:id/detail、/course/:id/game|menu
  *   都落入未知路径，由 beforeEach 统一送回课程主页。
- *   #/me（我的域）
- *     ├─ /me                            我的
+ *   #/me（宝箱域，2026-12-17 Kid-First P1 起「我的」tab 取消）
+ *     ├─ /me                           重定向到宝箱 /me/treasure（旧书签 / 家长门旧跳转不 404）
  *     ├─ /me/calendar                   学习日历（**已合并原连击日历**，/me/streak 重定向至此）
  *     ├─ /me/treasure                   宝藏罐（图鉴 + 贴纸商店）
  *     │   └─ /me/treasure/hero/:id      英雄图鉴详情
@@ -139,11 +139,13 @@ export const appRoutes: RouteRecordRaw[] = [
       ],
     },
 
-    // ---------- 我的域 ----------
+    // ---------- 宝箱域（原「我的」域） ----------
     {
       path: "/me",
       children: [
-        { path: "", name: "me", component: () => import("../views/me/MyView.vue"), meta: { title: "我的" } },
+        // Kid-First P1：底部「我的」tab 取消，原小家页收编进宝箱；/me 一律重定向到宝箱。
+        // 宝箱页（TreasureView）同时承载贴纸册/图鉴/日历入口与家长设置（含乐乐鸟导览静音）。
+        { path: "", redirect: "/me/treasure" },
         // 连击日历已并入学习日历（两个页面都是同一个月网格，重复维护）。
         // 旧书签 /me/streak 与顶栏火焰徽章重定向到合并后的唯一日历。
         { path: "streak", redirect: "/me/calendar" },
@@ -152,7 +154,7 @@ export const appRoutes: RouteRecordRaw[] = [
           path: "treasure",
           children: [
             // 空子路径承载宝藏罐（与学习/游戏域一致：父容器无组件，顶层渲染）
-            { path: "", name: "treasure", component: () => import("../views/me/TreasureView.vue"), meta: { title: "宝藏罐" } },
+            { path: "", name: "treasure", component: () => import("../views/me/TreasureView.vue"), meta: { title: "宝箱" } },
             { path: "hero/:id", name: "hero-detail", component: () => import("../views/me/HeroDetailView.vue"), meta: { title: "英雄图鉴" } },
           ],
         },
@@ -194,7 +196,8 @@ export const router = createRouter({
 router.beforeEach((to) => {
   // 未知路径 → 课程主页
   if (to.name === "not-found") return { path: "/course", replace: true };
-  // 家长门禁：requiresParent 路由未解锁 → 回 /me?parentGate=1（MyView 弹算术题）
+  // 家长门禁：requiresParent 路由未解锁 → 回首页 /course?parentGate=1（PracticeView 弹算术题）
+  // 2026-12-17 Kid-First P1：/me 已重定向到宝箱，家长门改由首页「家长」小门承接
   const gate = parentGateDecision(to, useAuthStore().parentUnlocked);
   if (gate !== true) return gate;
   // 应用入口门禁：备案域名下进入学习应用需家长口令（未解锁一律回 #/gate 口令页）
