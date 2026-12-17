@@ -30,7 +30,8 @@ describe("useFeedback", () => {
     const fb = useFeedback();
     expect(fb.tap().anim).toBe("anim-pop");
     expect(fb.correct().anim).toBe("anim-bounce");
-    expect(fb.wrong().anim).toBe("anim-shake");
+    // 答错用"下沉 + 变淡"（anim-sink），不是抖动：抖动是惩罚语汇（见 useFeedback 注释）
+    expect(fb.wrong().anim).toBe("anim-sink");
     expect(fb.celebrate().anim).toBe("anim-bounce");
   });
 
@@ -40,8 +41,9 @@ describe("useFeedback", () => {
     expect(h.hapticSuccess).toHaveBeenCalled();
     expect(fx.sfxCorrect).toHaveBeenCalled();
     fb.answer(false);
-    expect(h.hapticWrong).toHaveBeenCalled();
     expect(fx.sfxWrong).toHaveBeenCalled();
+    // 答错不振（2026-12-17）：触觉只用来确认"做对了"，不用来惩罚
+    expect(h.hapticWrong).not.toHaveBeenCalled();
   });
 
   it("celebrate 用过关级反馈（三连震动 + 庆祝动画），不是普通答对", () => {

@@ -514,6 +514,18 @@ html.no-bottom-nav #app {
   30% { transform: scale(1.18) rotate(-3deg); }
   60% { transform: scale(1.1) rotate(3deg); }
 }
+/* 答错语汇（2026-12-17 改）：不再是"抖"。
+ * 抖动 = 惩罚语汇（东西被撞坏了），对 5 岁是"我做错了、它在生气"。
+ * 选错应该是"选错了，看看那个"——所以用下沉 2px + 褪到 60%，160ms 收场，
+ * 像把卡片轻轻放回桌面。shake-x 保留，但只用在"锁住的关卡"这类物体上。 */
+@keyframes sink-fade {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(2px); opacity: 0.6; }
+}
+@keyframes teach-ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.9), 0 0 0 10px rgba(255, 200, 0, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.9), 0 0 0 14px rgba(255, 200, 0, 0.18); }
+}
 @keyframes shake-x {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-10px); }
@@ -543,6 +555,15 @@ html.no-bottom-nav #app {
 .anim-pop { animation: pop-in 0.35s ease-out both; }
 .anim-bounce { animation: bounce-tada 0.5s ease; }
 .anim-shake { animation: shake-x 0.45s ease; }
+/* 答错：下沉 + 变淡，不振不抖（见 sink-fade 注释） */
+.anim-sink { animation: sink-fade 0.16s var(--ease-out) both; }
+/* 答错教学：把"正确答案"用金圈脉动标出来（跨四个玩法共用的全局类） */
+.teach-ring {
+  border-radius: 18px;
+  animation: teach-ring-pulse 1.1s ease-in-out infinite;
+  position: relative;
+  z-index: 3;
+}
 .anim-wiggle { animation: wiggle 0.6s ease infinite; }
 .anim-float { animation: float-y 2.4s ease-in-out infinite; }
 .anim-fade-up { animation: fade-up 0.4s ease-out both; }

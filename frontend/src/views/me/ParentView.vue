@@ -40,6 +40,8 @@ import {
 import { speakZh } from "../../services/speech";
 import type { Child } from "../../types";
 import { useGateStore } from "../../stores/gate";
+import { calmOn, toggleCalm } from "../../services/calm";
+import { Wind } from "@lucide/vue";
 import BaseButton from "../../components/ui/BaseButton.vue";
 
 const progress = useProgressStore();
@@ -101,6 +103,13 @@ async function clearMediaCache() {
   } finally {
     clearing.value = false;
   }
+}
+
+/** 安静模式开关（家长的设置项，不给孩子按） */
+const calmMsg = ref("");
+function onToggleCalm() {
+  const on = toggleCalm();
+  calmMsg.value = on ? "已开启：装饰动效已停，结果反馈保留" : "已恢复完整动效";
 }
 
 function toggleGate() {
@@ -258,6 +267,16 @@ function pickChild(id: number) {
         <span class="set-label"><Volume2 class="k-ico" /> 声音</span>
         <SoundToggle />
       </div>
+      <!-- 安静模式：关掉飘浮/摇摆/礼花等装饰动效，保留答对答错的反馈动画。
+           睡前、晕动敏感、或家长觉得"屏幕太闹"时用；和系统"减弱动态效果"各管一层。 -->
+      <div class="set-row">
+        <span class="set-label"><Wind class="k-ico" /> 安静模式</span>
+        <BaseButton variant="plain" class="gate" :class="{ 'gate--on': calmOn }" @click="onToggleCalm">
+          {{ calmOn ? "减少动效中" : "动效完整" }}
+        </BaseButton>
+      </div>
+      <p class="gate-desc">打开后停掉飘浮、摇摆、礼花等装饰动效，答对/答错的结果反馈仍然保留。</p>
+      <p v-if="calmMsg" class="gate-msg">{{ calmMsg }}</p>
       <!-- 应用入口口令门禁（备案合规；口令固定，家长只可开/关） -->
       <div class="set-row">
         <span class="set-label"><KeyRound class="k-ico" /> 应用口令门禁</span>

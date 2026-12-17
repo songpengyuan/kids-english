@@ -9,6 +9,7 @@ import {
   hapticWrong
 } from "./haptics";
 import { soundEnabled } from "./sound";
+import { calmEffective } from "./calm";
 
 /**
  * 礼花配色：直接读 CSS 变量，跟着主题走。
@@ -28,6 +29,9 @@ function tokenColor(name: string, fallback: string): string {
 let celebrateTick = 0;
 export function celebrate() {
   hapticCelebrate();
+  // canvas 层的礼花不归 CSS 管：安静模式 / 系统减弱动态在这里拦掉。
+  // 触感保留——它是"答对了"的确认，不是装饰。
+  if (calmEffective()) return;
   const colors = ["--c-green", "--c-blue", "--c-orange", "--c-purple", "--c-pink"].map((n) =>
     tokenColor(n, "#ffc800")
   );
@@ -51,6 +55,7 @@ export function celebrate() {
 /** 过关：更盛大的双侧礼花 */
 export function bigCelebrate() {
   hapticCelebrate();
+  if (calmEffective()) return;
   const gold = tokenColor("--yellow", "#ffc800");
   const blue = tokenColor("--blue", "#1cb0f6");
   const end = Date.now() + 900;
@@ -162,6 +167,37 @@ function ensureBus(c: AudioContext): { dry: GainNode; wet: GainNode | null } {
   return { dry: masterBus, wet: wetBus };
 }
 
+/**
+ * 解锁音频（P0：第一次点击之前，iOS/Safari 里的 AudioContext 是挂起的）
+ *
+ * 现象：孩子点"开始"，画面走了但第一声"啵"没响；要等下一题才有声音——
+ * 因为第一次合成发生在第一次点击之外（rAF / 朗读回调里），拿不到手势授权。
+ *
+ * 做法：在 App 挂载后监听**第一次** pointerdown（一次性），在手势里
+ *   1) 建 ctx、2) resume()、3) 播一个 0 增益的 1 帧 buffer 把输出管线真正唤醒。
+ * 之后任何时刻合成都不再丢首音。
+ */
+let unlocked = false;
+export function unlockAudio(): void {
+  if (unlocked) return;
+  unlocked = true;
+  const c = audioCtx();
+  if (!c) return;
+  try {
+    void c.resume();
+    const buf = c.createBuffer(1, 1, c.sampleRate);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    g.gain.value = 0;
+    src.connect(g);
+    g.connect(c.destination);
+    src.start(0);
+  } catch {
+    /* 拿不到授权就下次手势再试（unlocked 已置位，但 audioCtx() 每次仍会 resume） */
+  }
+}
+
 interface ToneOpts {
   /** 滑音目标频率（指数滑落，用于 pop / 下滑） */
   to?: number;
@@ -269,9 +305,10 @@ export function sfxCorrect(combo = 0) {
   tone(2637.02 * up, 0.12, 0.12, "sine", 0.028, { wet: 0.4 }); // 星屑
 }
 
-/** 错误音效：温柔下行（低通"噗"托底，不刺耳，避免打击幼儿） */
+/** 错误音效：温柔下行（低通"噗"托底，不刺耳，避免打击幼儿）
+ *  2026-12-17：不再附带 hapticWrong —— 触觉只用于"做对了/拿到了"的确认，
+ *  答错给孩子"嗡"一下是纯惩罚信号（家长中心的错误口令仍单独走 hapticWrong）。 */
 export function sfxWrong() {
-  hapticWrong();
   tone(311.13, 0, 0.14, "sine", 0.1, { to: 277.18 });
   tone(246.94, 0.11, 0.2, "sine", 0.09, { to: 220 });
   noise(0, 0.12, 0.024, { freq: 240, type: "lowpass" });

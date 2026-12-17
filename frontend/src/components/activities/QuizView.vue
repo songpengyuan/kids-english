@@ -346,11 +346,12 @@ onBeforeUnmount(() => {
 .opt.wrong .w {
   background: transparent;
 }
-/* 答错：抖一下、淡淡发红，不消失（错误不惩罚，也不靠排除法白拿答案） */
+/* 答错：下沉一点、淡淡发红，不消失（错误不惩罚，也不靠排除法白拿答案）
+   2026-12-17：抖动（shake-x）换成下沉（sink-fade）——抖动读起来是"撞坏了" */
 .opt.wrong {
   border-color: var(--red);
   background: var(--quiz-bad);
-  animation: shake-x 0.45s ease;
+  animation: sink-fade 0.16s var(--ease-out) both;
   opacity: 0.82;
 }
 @keyframes ocard-lift {

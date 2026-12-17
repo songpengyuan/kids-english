@@ -11,12 +11,15 @@ import './styles/base.css'
 import App from './App.vue'
 import { initHaptics, hapticsInfo } from './services/haptics'
 import { initTheme } from './services/theme'
+import { initCalm } from './services/calm'
 import { initErrorCapture } from './utils/errors'
 import { pendingEvents } from './services/telemetry'
 import { ensureDomainProjectors } from './domain'
 
 // 先应用主题再挂载，避免暗色用户刷新时闪白
 initTheme()
+// 安静模式同理（家长偏好写在 localStorage，首屏就先停掉飘浮动画）
+initCalm()
 
 // 页面标题（P2-2）：路由 meta.title 驱动浏览器标签页标题，首页保持品牌名
 router.afterEach((to) => {

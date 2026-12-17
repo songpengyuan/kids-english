@@ -29,7 +29,6 @@ import {
 import {
   hapticTap,
   hapticSuccess,
-  hapticWrong,
   hapticMatch,
   hapticCelebrate,
   hapticChestOpen,
@@ -45,11 +44,14 @@ export type FeedbackKind =
   | "chest"
   | "coin";
 
-/** 反馈语义 → 视觉动画类（时长走 base.css 的 .anim-*，已处理 reduced-motion） */
+/** 反馈语义 → 视觉动画类（时长走 base.css 的 .anim-*，已处理 reduced-motion）
+ * 答错用 anim-sink（下沉 2px + 变淡 160ms）而不是 anim-shake：
+ * 抖动是"东西被撞坏了"的惩罚语汇，孩子会读成"它在生气"；
+ * 下沉像把卡片轻轻放回桌面，传达的是"不是这张"。 */
 const ANIM: Record<FeedbackKind, string> = {
   tap: "anim-pop",
   correct: "anim-bounce",
-  wrong: "anim-shake",
+  wrong: "anim-sink",
   match: "anim-pop",
   celebrate: "anim-bounce",
   chest: "anim-pop",
@@ -75,7 +77,7 @@ export function useFeedback() {
         sfxCorrect();
         break;
       case "wrong":
-        hapticWrong();
+        // 不振：答错还要手机"嗡"一下，对儿童是纯惩罚信号；视觉+音效足够说明问题
         sfxWrong();
         break;
       case "match":

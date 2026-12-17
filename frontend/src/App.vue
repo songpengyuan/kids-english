@@ -13,6 +13,7 @@ import { useProgressStore } from "./stores/progress";
 import { usePlayerStore } from "./stores/player";
 import { initPWA, applyUpdateIfIdle } from "./services/pwa";
 import { flush as flushTelemetry, setSessionContext, track } from "./services/telemetry";
+import { unlockAudio } from "./services/effects";
 
 const router = useRouter();
 const route = useRoute();
@@ -50,6 +51,10 @@ watch(showNav, (v) => {
 }, { immediate: true });
 
 onMounted(() => {
+  // 音频解锁（P0）：iOS/Safari 只在"用户手势"里允许 AudioContext 启动。
+  // 之前第一次点"开始"时画面走了、第一声却没响，要等下一题才有声音。
+  // 挂载后等第一次 pointerdown，在手势里把 ctx 建好并唤醒（细节见 services/effects.ts）。
+  window.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
   // 「在首页 = 可安全刷新」：有新版本时首页静默刷新，玩法中不打断
   initPWA(() => ["", "#/", "#/course"].includes(location.hash));
   // 云模式初始化：恢复登录 → 拉取课程内容 + 同步学习进度（失败静默，保持本地模式）
@@ -80,6 +85,10 @@ onMounted(() => {
   // 跨天检查：应用放了一夜再打开（或切回前台）时，把"今日目标/连击"翻到新的一天。
   // computed 不会因为日期变化自动失效，必须有这个显式触发点。
   const onVisible = () => {
+    // 切到后台就暂停所有 CSS 循环动画（星空/波浪/飘浮这些"永远在跑"的装饰），
+    // 回来再续上：省电、也避免 iOS 后台挂起后回来时动画相位错乱。
+    if (document.hidden) document.documentElement.dataset.paused = "1";
+    else delete document.documentElement.dataset.paused;
     if (!document.hidden) streak.refreshDay();
   };
   document.addEventListener("visibilitychange", onVisible);
@@ -116,11 +125,22 @@ onMounted(() => {
     <CuteBackdrop />
     <!-- 缓存三个页面壳（学习主页 #/course、多课总地图 #/game、课程详情 #/course/:id）：
          回地图时 GamePath 的 onActivated 对比关卡状态触发解锁动效、恢复滚动位置 -->
-    <router-view v-slot="{ Component }">
-      <KeepAlive include="LearnView,GameView,CourseDetailView">
-        <component :is="Component" />
-      </KeepAlive>
-    </router-view>
+    <!-- 路由转场（P0）：之前 <router-view> 直挂，页面是硬切（点击 → 白闪一帧 → 新页）。
+         现在包一层 220ms 淡入上浮，返回反向 180ms。三处刻意的选择：
+         1. 不用 mode="out-in"：那会先等旧页走完（220ms）再让新页入场，
+            整体要 440ms，点一下"卡半秒"比硬切更难受；
+         2. 旧页 absolute 叠在新页上（见 .route-leave-active）：
+            #app 是定高 flex 容器，两个 flex:1 子元素同时在场会各占一半高度、整页被压扁；
+         3. KeepAlive 保留在 Transition 内层，缓存/activating 行为不变。 -->
+    <div class="route-host">
+      <router-view v-slot="{ Component }">
+        <Transition name="route">
+          <KeepAlive include="LearnView,GameView,CourseDetailView">
+            <component :is="Component" />
+          </KeepAlive>
+        </Transition>
+      </router-view>
+    </div>
     <BottomNav v-if="showNav" />
     <!-- 吉祥物「乐乐鸟」：dock 常驻（主 tab/课程详情）+ 玩法页事件出场，全 App 单实例 -->
     <MascotToucan />
@@ -151,6 +171,68 @@ onMounted(() => {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ===== 路由转场 =====
+ * .route-host 是给 Transition 用的定位上下文：旧页离场时 absolute 叠在
+ * 新页上面（否则两个 flex:1 子元素同时在场，整页高度被劈成两半闪一下）。
+ * 只动 opacity / transform，合成层内完成，不触发重排。 */
+.route-host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.route-enter-active {
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.route-leave-active {
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* 离场页不再吃点击，避免"点到了已经不存在的页面" */
+}
+.route-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.route-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-enter-active,
+  .route-leave-active {
+    transition: none;
+  }
+  .route-leave-active {
+    display: none;
+  }
+}
+
+/* ===== 安静模式（家长在"我的 → 设置"打开）=====
+ * 只停"装饰性循环"（ambient），保留 .anim-pop / .anim-bounce / .anim-shake /
+ * .anim-sink / .anim-fade-up 这些一次性反馈——结果必须看得见。
+ * 做法：除反馈类以外，把循环动画收敛成播放一次（终态基本都是静止姿势）。 */
+html[data-calm="1"] *:not(.anim-pop):not(.anim-bounce):not(.anim-shake):not(.anim-sink):not(.anim-fade-up) {
+  animation-iteration-count: 1 !important;
+}
+html[data-calm="1"] .anim-float,
+html[data-calm="1"] .anim-wiggle {
+  animation: none !important;
+}
+
+/* 切到后台时全局暂停动画（App.vue 的 visibilitychange 维护 data-paused）。
+ * 装饰性循环动效在看不见的标签页里继续跑只是白烧电。 */
+html[data-paused="1"] *,
+html[data-paused="1"] *::before,
+html[data-paused="1"] *::after {
+  animation-play-state: paused !important;
 }
 
 /* 细滚动条：桌面端默认滚动条又粗又黑（关卡列表/磨耳朵实测），压成细条；

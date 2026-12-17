@@ -864,7 +864,8 @@ onBeforeUnmount(() => {
 .cell.wrong {
   border-color: var(--red);
   background: var(--state-bad-bg);
-  animation: shake-x 0.45s ease;
+  /* 答错语汇全站统一：下沉 + 变淡，不振不抖（见 base.css 的 sink-fade） */
+  animation: sink-fade 0.16s var(--ease-out) both;
 }
 .cell.gone {
   opacity: 0.3;
