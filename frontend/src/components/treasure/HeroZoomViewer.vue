@@ -11,7 +11,7 @@
  * 姿势索引与主图区共用（v-model:index）——两份索引迟早会不同步。
  */
 import { ref } from "vue";
-import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
+import { Dialog as ShadcnDialog } from "../ui/shadcn";
 import BasePathIcon from "../ui/BasePathIcon.vue";
 import HeroFormThumbs from "./HeroFormThumbs.vue";
 import type { FlatForm } from "../../data/heroes";
@@ -62,14 +62,13 @@ function stepPose(d: number) {
     :class="{ leaving }"
     @click.self="requestClose"
   >
-    <DialogRoot :open="true">
-      <DialogContent
-        class="zoom-card"
-        :aria-label="`${heroName}${formName}大图`"
-        @escape-key-down.prevent="requestClose"
-      >
-      <DialogTitle class="sr-only">{{ heroName }}{{ formName }}大图</DialogTitle>
-      <DialogDescription class="sr-only">放大查看英雄形态图片，可切换姿势与形态</DialogDescription>
+    <ShadcnDialog
+      :title="`${heroName}${formName}大图`"
+      description="放大查看英雄形态图片，可切换姿势与形态"
+      :overlay="false"
+      content-class="zoom-card"
+      @escape-key-down.prevent="requestClose"
+    >
       <BaseButton variant="plain" class="zoom-close" aria-label="关闭大图" @click="requestClose">
         <BasePathIcon name="close" />
       </BaseButton>
@@ -125,8 +124,7 @@ function stepPose(d: number) {
       />
 
       <p v-if="forms.length > 1" class="zoom-tip">左右箭头换姿势，下方缩略图换形态</p>
-      </DialogContent>
-    </DialogRoot>
+    </ShadcnDialog>
   </div>
 </template>
 
@@ -147,7 +145,7 @@ function stepPose(d: number) {
 .zoom-mask.leaving {
   opacity: 0;
 }
-.zoom-card {
+:deep(.zoom-card) {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -156,7 +154,7 @@ function stepPose(d: number) {
   width: min(94vw, 640px);
   animation: zoom-in 0.22s var(--ease-pop);
 }
-.zoom-mask.leaving .zoom-card {
+.zoom-mask.leaving :deep(.zoom-card) {
   animation: none;
   transform: scale(0.96);
   transition: transform 0.16s ease;
@@ -171,7 +169,7 @@ function stepPose(d: number) {
     transform: scale(1);
   }
 }
-.zoom-close {
+:deep(.zoom-close) {
   position: absolute;
   top: -8px;
   right: -6px;
@@ -189,10 +187,10 @@ function stepPose(d: number) {
   cursor: pointer;
   transition: transform var(--dur-fast);
 }
-.zoom-close:active {
+:deep(.zoom-close:active) {
   transform: scale(0.92);
 }
-.zoom-stage {
+:deep(.zoom-stage) {
   position: relative;
   display: flex;
   align-items: center;
@@ -206,7 +204,7 @@ function stepPose(d: number) {
     rgba(255, 255, 255, 0.08);
 }
 /* 查看器内姿势箭头（比页面内的大一号，远距离也点得中） */
-.zoom-arrow {
+:deep(.zoom-arrow) {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -224,25 +222,25 @@ function stepPose(d: number) {
   font-size: 22px;
   transition: transform var(--dur-fast);
 }
-.zoom-arrow:active {
+:deep(.zoom-arrow:active) {
   transform: translateY(-50%) scale(0.94);
 }
-.zoom-arrow.prev {
+:deep(.zoom-arrow.prev) {
   left: 10px;
 }
-.zoom-arrow.next {
+:deep(.zoom-arrow.next) {
   right: 10px;
 }
-.zoom-img {
+:deep(.zoom-img) {
   width: 84%;
   height: 84%;
   object-fit: contain;
   filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.5));
 }
-.zoom-img.sil {
+:deep(.zoom-img.sil) {
   filter: brightness(0.22) drop-shadow(0 10px 26px rgba(0, 0, 0, 0.5));
 }
-.zoom-name {
+:deep(.zoom-name) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -254,27 +252,27 @@ function stepPose(d: number) {
   border-radius: var(--radius-s);
   padding: 4px 10px;
 }
-.zoom-name:active {
+:deep(.zoom-name:active) {
   background: rgba(255, 255, 255, 0.14);
 }
-.zoom-tip {
+:deep(.zoom-tip) {
   margin: 0;
   font-size: var(--fs-small);
   color: rgba(255, 255, 255, 0.55);
 }
 
 /* 形态切换淡入淡出（查看器内大图，幅度比主图区大） */
-.form-fade-enter-active,
-.form-fade-leave-active {
+:deep(.form-fade-enter-active),
+:deep(.form-fade-leave-active) {
   transition:
     opacity 0.16s ease,
     transform 0.16s ease;
 }
-.form-fade-enter-from {
+:deep(.form-fade-enter-from) {
   opacity: 0;
   transform: scale(0.94);
 }
-.form-fade-leave-to {
+:deep(.form-fade-leave-to) {
   opacity: 0;
   transform: scale(0.96);
 }

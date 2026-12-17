@@ -17,7 +17,13 @@
  *  ③ **组件库出口同步**：`ui/*.vue` 每个组件都必须在 `ui/index.ts` 里导出。
  *     漏导出 → 别人 import 时找不到统一入口，只能写相对路径，久而久之又散掉。
  *
- *  ④ **命名规则**（2026-12-17 起零例外，不做"约定就够"）：
+ *  ④ **原语层不得被绕过**（2026-12-17）：
+ *     · `reka-ui` 只允许在 `src/components/ui/shadcn/` 里 import —— 业务组件直接
+ *       引 headless 库，等于焦点/Esc/aria 的实现在项目里存了第二份，改一处漏三处；
+ *     · `shadcn/*.vue` 每个原语必须至少被一处使用，没人用的原语直接删掉
+ *       （本轮删了 Switch：全站没有真正的开关 UI，图标按钮走 Button 的 card 变体）。
+ *
+ *  ⑤ **命名规则**（2026-12-17 起零例外，不做"约定就够"）：
  *     · `ui/*.vue` 必须 `Base*`（shadcn/ 保留上游原名，加前缀就失去与上游对照的意义）
  *     · `ui` 之外禁止 `Base*` / `App*` 前缀 —— 业务组件按所属域目录命名
  *     · 组件名全局唯一（同名 .vue 两处 = import 时靠路径猜，迟早改错）
@@ -109,7 +115,63 @@ for (const name of components) {
   }
 }
 
-/* ---------- ④ 命名规则 ---------- */
+/* ---------- ④ 原语层不得被绕过 ---------- */
+const SHADCN_DIR = path.join(UI_DIR, "shadcn");
+const isShadcn = (file) => file.startsWith(SHADCN_DIR + path.sep);
+
+const codeFiles = [];
+function walkCode(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === "__tests__" || e.name === "node_modules") continue;
+      walkCode(p, out);
+    } else if (/\.(vue|ts)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+walkCode(SRC, codeFiles);
+
+for (const file of codeFiles) {
+  if (isShadcn(file)) continue;
+  const code = stripComments(fs.readFileSync(file, "utf8"));
+  if (/from\s+["']reka-ui["']/.test(code)) {
+    problems.push(
+      `${path.relative(ROOT, file)}  直接 import reka-ui —— 只能经 src/components/ui/shadcn/ 原语层`
+    );
+  }
+}
+
+const shadcnPrims = fs
+  .readdirSync(SHADCN_DIR, { withFileTypes: true })
+  .filter((e) => e.isFile() && e.name.endsWith(".vue"))
+  .map((e) => e.name.replace(/\.vue$/, ""));
+
+/** 判定"被使用"必须有真实 import，注释/文档里提一嘴不算 */
+function isUsed(name) {
+  return codeFiles.some((f) => {
+    if (isShadcn(f)) return false;
+    const src = fs.readFileSync(f, "utf8");
+    if (new RegExp(`shadcn/${name}(?:\\.vue)?["']`).test(src)) return true;
+    return src
+      .split("\n")
+      .some(
+        (line) =>
+          /from\s+["'][^"']*shadcn["']/.test(line) && new RegExp(`\\b${name}\\b`).test(line)
+      );
+  });
+}
+
+for (const name of shadcnPrims) {
+  const used = isUsed(name);
+  if (!used) {
+    problems.push(
+      `src/components/ui/shadcn/${name}.vue  没有任何使用方 —— 原语留死代码会误导后来者，删掉或先用起来`
+    );
+  }
+}
+
+/* ---------- ⑤ 命名规则 ---------- */
 const NAME_RE = /^[A-Z][A-Za-z0-9]*$/;
 const seen = new Map();
 
@@ -150,6 +212,21 @@ for (const file of allVues) {
     problems.push(`${rel}  组件名 ${name} 与 ${path.relative(ROOT, seen.get(key))} 重名`);
   } else {
     seen.set(key, file);
+  }
+}
+
+/* ---------- ⑥ ui 测试文件名跟组件走 ---------- */
+const uiTestDir = path.join(UI_DIR, "__tests__");
+if (fs.existsSync(uiTestDir)) {
+  const names = new Set(components);
+  for (const f of fs.readdirSync(uiTestDir)) {
+    if (!f.endsWith(".test.ts")) continue;
+    const target = f.replace(/\.test\.ts$/, "");
+    if (!names.has(target)) {
+      problems.push(
+        `src/components/ui/__tests__/${f}  测试名对不上任何 ui 组件（组件改名后测试文件要跟着改）`
+      );
+    }
   }
 }
 

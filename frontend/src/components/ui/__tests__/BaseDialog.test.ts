@@ -16,7 +16,8 @@ describe("BaseDialog", () => {
       slots: { default: "<p>内容</p>" },
     });
     expect(wrapper.attributes("role")).toBeUndefined();
-    expect(wrapper.find('[role="dialog"]').attributes("aria-label")).toBe("确认");
+    // 无障碍名走 aria-labelledby（sr-only 标题），不再用 aria-label 硬挂
+    expect(wrapper.find('[role="dialog"]').text()).toContain("确认");
     await wrapper.find(".app-dialog-mask").trigger("click");
     expect(wrapper.emitted("close")).toBeFalsy(); // 还没到退场结束
     vi.advanceTimersByTime(200);

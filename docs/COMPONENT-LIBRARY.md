@@ -59,8 +59,25 @@
 
 ### 2.2 shadcn-vue 原语（`ui/shadcn/`）
 
-基于 reka-ui（headless 行为）+ cva（变体）+ Tailwind（token 映射），新组件的推荐基座：`Button`、`Dialog`、`Tabs`、`Switch`。
-**保留上游原名**（不叫 `BaseButton` 之类）：这样能跟 shadcn 文档、CLI、上游 diff 对得上。迁移原则与避坑见 [UI-FRAMEWORK-MIGRATION.md](./UI-FRAMEWORK-MIGRATION.md)。
+基于 reka-ui（headless 行为）+ cva（变体）+ Tailwind（token 映射），新组件的推荐基座。
+**保留上游原名**（不叫 `BaseButton` 之类）：这样能跟 shadcn 文档、CLI、上游 diff 对得上。
+
+| 原语 | 职责 | 谁在用 |
+|---|---|---|
+| `Button` | 按钮行为 + cva 变体（`k-surface` 视觉） | `BaseButton`；`SoundToggle`/`ThemeToggle` 的 `card` 变体 |
+| `Tabs` | reka Tabs（roving tabindex + 滑动指示条） | `BaseSegmentedTabs` |
+| `Dialog` | **只做行为**：role=dialog、焦点陷阱、Esc、滚动锁定、背景 aria-hidden、点外部事件；视觉由调用方给 | `BaseDialog`、`BaseDrawer`、`ParentGate`、`HeroZoomViewer` |
+
+> **`reka-ui` 只允许在这四个文件里 import**（`guard-ui` 强制）。业务组件直接引 headless 库，
+> 等于焦点/Esc/aria 的实现存了第二份，改一处漏三处。
+>
+> `Dialog` 不提供视觉，是因为四个使用方的外观差得很远（居中卡片 / 底部抽屉 / 门禁 /
+> 大图查看），统一视觉只会把它们都改坏；统一的是**行为**。标题通过 `title` prop 传，
+> 渲染成 sr-only 的 `DialogTitle`（dialog 必须能被读屏读出名字）。
+>
+> 原语不留死代码：`Switch` 曾因"家长端可能需要开关"被建出来，全站一个使用者都没有，
+> 已于 2026-12-17 删除（图标开关走 `Button` 的 `card` 变体）。要用时按 shadcn 文档重建，
+> `guard-ui` 会拦住"建了没人用"的情况。
 
 ### 2.3 业务组件（按域）
 
@@ -75,7 +92,9 @@
 > ① `src/components/ui/` 之外**不允许**裸 `<button>` / `<input>` / `<select>` / `<textarea>`；
 > ② 不允许手写 `role="dialog"` / `role="switch"`（用 `BaseDialog`/`BaseDrawer`/`Switch`）；
 > ③ `ui/*.vue` 每个组件必须在 `ui/index.ts` 导出；
-> ④ 命名：`ui/*.vue` 必须 `Base*`；`ui/` 外禁止 `Base*`/`App*`；组件名全局唯一；`components/` 根目录不放 `.vue`。
+> ④ 命名：`ui/*.vue` 必须 `Base*`；`ui/` 外禁止 `Base*`/`App*`；组件名全局唯一；`components/` 根目录不放 `.vue`；
+> ⑤ 原语层不得绕过：`reka-ui` 只能在 `ui/shadcn/` 内 import；`shadcn/*.vue` 必须至少被一处使用；
+>    `ui/__tests__/X.test.ts` 的 `X` 必须是真实存在的 ui 组件（改名时测试跟着改）。
 > 复现：`cd frontend && npm run guard:ui`。
 
 遇到"页面里需要的 UI 没有现成组件"时：

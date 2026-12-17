@@ -315,3 +315,57 @@ node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
 - 组件库 16 个组件全部 `Base*`；`ui/` 外 0 个 `Base*`/`App*`；`components/` 根目录 0 个 `.vue`；
 - 单测 118 文件 / 1048 条、`type-check`、`guard-ui`、`guard-ts` 全绿；
 - 组件改名后 DOM 与样式零变化（只改标识符与文件位置，class 名一个没动）。
+
+## 11. 第六批（2026-12-17）：shadcn 原语层收口——没人用的删掉，绕过它的收回来
+
+上一批把命名统一了，但原语层还有两个反向问题：**建了没人用**和**用了不等于走原语**。
+
+### 11.1 审计结果（改之前实测）
+
+| 原语 | 使用方 | 问题 |
+|---|---|---|
+| `shadcn/Button` | `BaseButton`、`SoundToggle`、`ThemeToggle` | 正常 |
+| `shadcn/Tabs` | `BaseSegmentedTabs` | 正常 |
+| `shadcn/Dialog` | **0** | 而 `BaseDialog`/`BaseDrawer`/`ParentGate`/`HeroZoomViewer` 四处在**各自**直接 import reka-ui Dialog |
+| `shadcn/Switch` | **0** | 全站没有真正的开关 UI（音效/主题是图标按钮），纯死代码 |
+
+后果：焦点陷阱、Esc、aria 的实现散在 5 个文件里，改一处漏四处；`Switch` 占着导出位误导后来者。
+
+### 11.2 做法
+
+1. **`shadcn/Dialog` 改成"只做行为"**：`title`/`description`（渲染 sr-only 的 Title/Desc）、
+   `open`/`modal`/`trapFocus`、`overlay`（调用方自己画遮罩时关掉）、`contentClass`/`overlayClass`、
+   `preventAutoFocus`、`forceAriaModal`；事件透出 `escapeKeyDown` / `pointerDownOutside`。
+   四个使用方外观差得远（居中卡片/抽屉/门禁/大图），统一视觉只会都改坏——统一的是行为。
+2. **四处收回**：`BaseDialog`、`BaseDrawer`、`ParentGate`、`HeroZoomViewer` 全部改调
+   `ui/shadcn/Dialog`，删掉各自的 `DialogRoot/DialogContent/DialogTitle` 与重复的 aria 样板。
+   现在 `reka-ui` 只出现在 `ui/shadcn/` 三个文件里。
+3. **删 `Switch`**：没有使用者。要用时按 shadcn 文档重建（10 行），比留一具尸体强。
+4. **测试跟着组件走**：`AppDialog.test.ts`→`BaseDialog.test.ts`、`SpeakText.test.ts`→`BaseSpeakText.test.ts`。
+
+### 11.3 踩坑：`display` 不在自己文件里的元素，scoped 样式会失效
+
+卡片 DOM 从"本文件模板"挪进了子组件（`ShadcnDialog` 的 `DialogContent`），父组件的
+scoped 属性不再挂在卡片元素上，`.app-dialog-card` / `.drawer` / `.gate-card` / `.zoom-card`
+全部失配。修法是 `:deep()`：
+
+- `.app-dialog-card` → `:deep(.app-dialog-card)`（编译成 `[data-v-x] .app-dialog-card`，
+  祖先就是同文件的遮罩，能匹配）
+- **`@media` 块里的同名规则也要一起改**（`BaseDrawer` 的 reduced-motion 分支漏改过一次）
+- 逗号分组的选择器只能逐个包（`.a, .b {}` 里只包 `.b` 会得到半截 `[data-v]` 语义）
+- 最隐蔽的一条：`.zoom-mask.leaving .zoom-card` 不能整体包成 `:deep(.zoom-mask.leaving .zoom-card)`
+  ——那会要求再套一层带 scope 的祖先；正确写法是 `.zoom-mask.leaving :deep(.zoom-card)`。
+  编译产物已核对：`.zoom-mask.leaving[data-v-3983abca] .zoom-card`。
+
+### 11.4 规则（已进 `guard-ui.mjs`）
+
+- `reka-ui` 只允许在 `ui/shadcn/` 内 import；
+- `shadcn/*.vue` 必须至少被一处使用（禁死原语）；
+- `ui/__tests__/X.test.ts` 的 `X` 必须是真实存在的 ui 组件。
+
+### 11.5 结果
+
+- `reka-ui` 引用点：5 个文件 → 3 个（全在 `ui/shadcn/`）；`shadcn` 原语 4 → 3，全部有使用方；
+- 单测 118 文件 / 1048 条、`type-check`、`guard-ui`、`guard-ts`、构建、白屏冒烟、PWA 14/14 全过；
+- 编译后选择器逐条核对（`[data-v-*] .app-dialog-card`、`.drawer-mask[data-v-*]`、
+  `.gate-mask[data-v-*]`、`.zoom-mask.leaving[data-v-*] .zoom-card`），弹层视觉与动画未变。

@@ -72,7 +72,7 @@ describe("LessonView · 玩法中途退出确认", () => {
     await w.vm.$nextTick();
     expect(w.text()).toContain("还没玩完哦");
     expect(w.text()).toContain("答过的题会不见的");
-    expect(w.find('[aria-label="确认离开"]').exists()).toBe(true);
+    expect(w.find('[role="dialog"]').text()).toContain("确认离开");
   });
 
   it("弹窗点「离开」→ 真退出（replace 回课程详情 menu 视图）", async () => {

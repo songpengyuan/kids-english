@@ -2,11 +2,13 @@
 /**
  * BaseDrawer —— 底部抽屉（原手写 Transition + 遮罩）
  *
- * 迁移（2026-12-16）：遮罩/弹层行为统一委托 reka-ui Dialog 原语
- * （role=dialog、焦点陷阱、Esc 关闭、背景 aria-hidden），保留原有
- * props（open/title/dark）、header 插槽与 close 事件契约。
+ * 迁移（2026-12-16）：遮罩/弹层行为委托 Dialog 原语（role=dialog、焦点陷阱、
+ * Esc 关闭、背景 aria-hidden），保留原有 props（open/title/dark）、header
+ * 插槽与 close 事件契约。
+ * 2026-12-17：原语统一走 `ui/shadcn/Dialog`。
  */
-import { DialogRoot, DialogContent, DialogTitle } from "reka-ui";
+import { Dialog as ShadcnDialog } from "./shadcn";
+import BaseButton from "./BaseButton.vue";
 
 defineProps<{ open: boolean; title?: string; dark?: boolean }>();
 const emit = defineEmits<{ (e: "close"): void }>();
@@ -14,24 +16,22 @@ const emit = defineEmits<{ (e: "close"): void }>();
 
 <template>
   <div v-if="open" class="drawer-mask" @click.self="emit('close')">
-    <DialogRoot :open="true">
-      <DialogContent
-        class="drawer"
-        :class="{ dark }"
-        :aria-label="title"
-        @escape-key-down.prevent="emit('close')"
-      >
-        <div v-if="title || $slots.header" class="drawer-head">
-          <slot name="header">
-            <DialogTitle class="drawer-title">{{ title }}</DialogTitle>
-            <button class="drawer-close" aria-label="关闭" @click="emit('close')">✕</button>
-          </slot>
-        </div>
-        <div class="drawer-body">
-          <slot />
-        </div>
-      </DialogContent>
-    </DialogRoot>
+    <ShadcnDialog
+      :title="title || '抽屉'"
+      :overlay="false"
+      :content-class="['drawer', { dark }]"
+      @escape-key-down.prevent="emit('close')"
+    >
+      <div v-if="title || $slots.header" class="drawer-head">
+        <slot name="header">
+          <span class="drawer-title">{{ title }}</span>
+          <BaseButton variant="plain" class="drawer-close" aria-label="关闭" @click="emit('close')">✕</BaseButton>
+        </slot>
+      </div>
+      <div class="drawer-body">
+        <slot />
+      </div>
+    </ShadcnDialog>
   </div>
 </template>
 
@@ -45,7 +45,7 @@ const emit = defineEmits<{ (e: "close"): void }>();
   align-items: flex-end;
   animation: drawer-mask-in var(--dur-base) ease;
 }
-.drawer {
+:deep(.drawer) {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -56,29 +56,29 @@ const emit = defineEmits<{ (e: "close"): void }>();
   flex-direction: column;
   animation: drawer-in var(--dur-base) var(--ease-out);
 }
-.drawer.dark {
+:deep(.drawer.dark) {
   background: var(--player-surface);
 }
-.drawer-head {
+:deep(.drawer-head) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--gap-m) var(--gap-m) var(--gap-s);
   border-bottom: 1px solid var(--line);
 }
-.drawer.dark .drawer-head {
+:deep(.drawer.dark .drawer-head) {
   border-bottom-color: var(--mask-control);
 }
-.drawer-title {
+:deep(.drawer-title) {
   margin: 0;
   font-weight: var(--fw-strong);
   font-size: var(--fs-body);
   color: var(--ink);
 }
-.drawer.dark .drawer-title {
+:deep(.drawer.dark .drawer-title) {
   color: var(--player-text);
 }
-.drawer-close {
+:deep(.drawer-close) {
   width: var(--tap-min);
   height: var(--tap-min);
   border-radius: var(--radius-pill);
@@ -91,14 +91,14 @@ const emit = defineEmits<{ (e: "close"): void }>();
   flex: none;
   transition: background var(--dur-fast);
 }
-.drawer-close:active {
+:deep(.drawer-close:active) {
   background: var(--btn-plain-deep);
 }
-.drawer.dark .drawer-close {
+:deep(.drawer.dark .drawer-close) {
   background: var(--mask-control);
   color: var(--mask-ink);
 }
-.drawer-body {
+:deep(.drawer-body) {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -114,7 +114,7 @@ const emit = defineEmits<{ (e: "close"): void }>();
 }
 @media (prefers-reduced-motion: reduce) {
   .drawer-mask,
-  .drawer {
+  :deep(.drawer) {
     animation: none;
   }
 }

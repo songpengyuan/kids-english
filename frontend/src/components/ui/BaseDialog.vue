@@ -2,9 +2,9 @@
 /**
  * 通用对话框（BaseDialog）
  *
- * 迁移（2026-12-16）：遮罩/弹层行为改由 reka-ui Dialog 原语承担
- * （role=dialog、焦点陷阱、Esc 关闭、背景 aria-hidden），视觉仍是原有
- * `.app-dialog-mask` / `.app-dialog-card` + token，退场动画契约不变。
+ * 迁移（2026-12-16）：遮罩/弹层行为委托 Dialog 原语（role=dialog、焦点陷阱、
+ * Esc 关闭、背景 aria-hidden），视觉仍是 `.app-dialog-mask` / `.app-dialog-card`。
+ * 2026-12-17：原语统一走 `ui/shadcn/Dialog`（业务组件不再直接碰 reka-ui）。
  *
  * 兼容契约（页面零改动）：
  * - 父组件仍用 `v-if` 控制显隐，关闭仍 emit('close')；
@@ -12,7 +12,7 @@
  * - slot 仍暴露 `{ close }`。
  */
 import { ref } from "vue";
-import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
+import { Dialog as ShadcnDialog } from "./shadcn";
 
 defineProps<{ ariaLabel?: string }>();
 const emit = defineEmits<{ close: [] }>();
@@ -28,19 +28,16 @@ function requestClose() {
 
 <template>
   <div class="app-dialog-mask" :class="{ leaving }" @click.self="requestClose">
-    <DialogRoot :open="true">
-      <DialogContent
-        class="app-dialog-card anim-pop"
-        :class="{ leaving }"
-        :aria-label="ariaLabel"
-        @escape-key-down.prevent="requestClose"
-        @open-auto-focus="($event) => $event.preventDefault()"
-      >
-        <DialogTitle class="sr-only">{{ ariaLabel || "对话框" }}</DialogTitle>
-        <DialogDescription class="sr-only">{{ ariaLabel || "对话框" }}</DialogDescription>
-        <slot :close="requestClose" />
-      </DialogContent>
-    </DialogRoot>
+    <ShadcnDialog
+      :title="ariaLabel || '对话框'"
+      :description="ariaLabel"
+      :overlay="false"
+      :prevent-auto-focus="true"
+      :content-class="['app-dialog-card', 'anim-pop', { leaving }]"
+      @escape-key-down.prevent="requestClose"
+    >
+      <slot :close="requestClose" />
+    </ShadcnDialog>
   </div>
 </template>
 
@@ -60,7 +57,7 @@ function requestClose() {
 .app-dialog-mask.leaving {
   opacity: 0;
 }
-.app-dialog-card {
+:deep(.app-dialog-card) {
   width: min(420px, 100%);
   max-height: 80vh;
   overflow-y: auto;
@@ -74,7 +71,7 @@ function requestClose() {
     opacity var(--dur-base) ease,
     transform var(--dur-base) ease;
 }
-.app-dialog-card.leaving {
+:deep(.app-dialog-card.leaving) {
   opacity: 0;
   transform: scale(0.94);
 }

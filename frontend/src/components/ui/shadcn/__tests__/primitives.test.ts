@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import Button from "../Button.vue";
 import Tabs from "../Tabs.vue";
-import Switch from "../Switch.vue";
 import { buttonVariants } from "../button-variants";
 
 describe("shadcn Button", () => {
@@ -61,11 +60,3 @@ describe("shadcn Tabs", () => {
   });
 });
 
-describe("shadcn Switch", () => {
-  it("reka-ui SwitchRoot 反映 checked 状态", () => {
-    const w = mount(Switch, { props: { modelValue: true, ariaLabel: "音效" } });
-    const sw = w.find('[role="switch"]');
-    expect(sw.attributes("aria-checked")).toBe("true");
-    expect(sw.attributes("aria-label")).toBe("音效");
-  });
-});

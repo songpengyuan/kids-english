@@ -61,6 +61,8 @@ type 前缀：feat / fix / refactor / perf / docs / test / chore（+ scope，如
 - `ui/` 之外按域目录命名（`lesson/` `game/` `rewards/` …），**禁止 `Base*` / `App*`**；`App*` 前缀已整体取消。
 - 组件名 PascalCase、全局唯一；`src/components/` 根目录不放 `.vue`。
 - 新增组件：进 `ui/` 就 `Base*` + 在 `ui/index.ts` 导出 + 在 `docs/COMPONENT-LIBRARY.md` 第 2 章登记。
+- `reka-ui` **只能**在 `src/components/ui/shadcn/` 里 import；业务组件的弹层一律用 `BaseDialog`/`BaseDrawer`。
+- `ui/shadcn/*.vue` 必须至少有一处使用，没人用的原语直接删（不留"以后可能用"的死代码）。
 
 ## 强类型约束（2026-12-17 起由 CI 强制）
 

@@ -9,7 +9,7 @@
  *  - 右上角 ✕ 可关闭（孩子误入时家长可取消，不进入家长区）。
  */
 import { onMounted, ref } from "vue";
-import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
+import { Dialog as ShadcnDialog } from "../ui/shadcn";
 import { speakZh } from "../../services/speech";
 import { hapticTap, hapticWrong } from "../../services/haptics";
 import { checkGateAnswer, makeGateQuestion, type GateQuestion } from "../../utils/parentGateMath";
@@ -56,16 +56,16 @@ onMounted(() => {
 
 <template>
   <div class="gate-mask">
-    <DialogRoot :open="true" :modal="false">
-      <DialogContent
-        class="gate-card"
-        aria-label="家长验证"
-        aria-modal="true"
-        :trap-focus="true"
-        @escape-key-down.prevent="close"
-      >
-        <DialogTitle class="sr-only">家长验证</DialogTitle>
-        <DialogDescription class="sr-only">请回答算术题以进入家长区</DialogDescription>
+    <ShadcnDialog
+      title="家长验证"
+      description="请回答算术题以进入家长区"
+      :modal="false"
+      :trap-focus="true"
+      :force-aria-modal="true"
+      :overlay="false"
+      content-class="gate-card"
+      @escape-key-down.prevent="close"
+    >
         <BaseButton variant="plain" class="gate-close" aria-label="关闭" @click="close">✕</BaseButton>
         <p class="gate-title">家长验证</p>
         <p class="gate-question">请回答：<b>{{ q.a }} + {{ q.b }} = ?</b></p>
@@ -76,8 +76,7 @@ onMounted(() => {
           <BaseButton variant="plain" class="g-key" @click="append('0')">0</BaseButton>
           <BaseButton variant="plain" class="g-key g-ok" @click="confirm">确定</BaseButton>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </ShadcnDialog>
   </div>
 </template>
 
@@ -91,7 +90,7 @@ onMounted(() => {
   justify-content: center;
   background: rgba(20, 20, 30, 0.55);
 }
-.gate-card {
+:deep(.gate-card) {
   position: relative;
   width: min(320px, 84vw);
   background: var(--card-bg);
@@ -100,7 +99,7 @@ onMounted(() => {
   padding: var(--gap-l) var(--gap-m) var(--gap-m);
   text-align: center;
 }
-.gate-close {
+:deep(.gate-close) {
   position: absolute;
   top: 10px;
   right: 14px;
@@ -108,22 +107,22 @@ onMounted(() => {
   font-weight: var(--fw-strong);
   color: var(--ink-faint);
 }
-.gate-title {
+:deep(.gate-title) {
   margin: 0 0 4px;
   font-size: var(--fs-body);
   font-weight: var(--fw-strong);
   color: var(--ink-soft);
 }
-.gate-question {
+:deep(.gate-question) {
   margin: 0 0 8px;
   font-weight: var(--fw-strong);
   font-size: 16px;
 }
-.gate-question b {
+:deep(.gate-question b) {
   font-size: 20px;
   color: var(--blue);
 }
-.gate-input {
+:deep(.gate-input) {
   height: 34px;
   margin: 0 auto 10px;
   max-width: 140px;
@@ -135,16 +134,16 @@ onMounted(() => {
   border-bottom: 2px solid var(--line);
   color: var(--ink);
 }
-.gate-input.wrong {
+:deep(.gate-input.wrong) {
   color: var(--red);
   border-color: var(--red);
 }
-.gate-pad {
+:deep(.gate-pad) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-.g-key {
+:deep(.g-key) {
   height: 46px;
   border-radius: var(--radius-s);
   font-size: 18px;
@@ -152,14 +151,14 @@ onMounted(() => {
   background: var(--line);
   color: var(--ink);
 }
-.g-key:active {
+:deep(.g-key:active) {
   transform: translateY(1px);
 }
-.g-ctl {
+:deep(.g-ctl) {
   font-size: 15px;
   color: var(--ink-faint);
 }
-.g-ok {
+:deep(.g-ok) {
   background: var(--ok);
   color: var(--on-tone);
 }
