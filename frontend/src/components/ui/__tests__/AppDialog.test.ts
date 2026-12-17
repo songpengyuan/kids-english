@@ -4,14 +4,14 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
-import AppDialog from "../AppDialog.vue";
+import BaseDialog from "../BaseDialog.vue";
 
-describe("AppDialog", () => {
+describe("BaseDialog", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   it("点遮罩 → 180ms 后 emit close", async () => {
-    const wrapper = mount(AppDialog, {
+    const wrapper = mount(BaseDialog, {
       props: { ariaLabel: "确认" },
       slots: { default: "<p>内容</p>" },
     });
@@ -24,7 +24,7 @@ describe("AppDialog", () => {
   });
 
   it("退场动画期间重复点击只 emit 一次", async () => {
-    const wrapper = mount(AppDialog, { slots: { default: "<p>内容</p>" } });
+    const wrapper = mount(BaseDialog, { slots: { default: "<p>内容</p>" } });
     const mask = wrapper.find(".app-dialog-mask");
     await mask.trigger("click");
     await mask.trigger("click");
@@ -33,7 +33,7 @@ describe("AppDialog", () => {
   });
 
   it("slot 暴露 close()：点卡片里的按钮同样能关", async () => {
-    const wrapper = mount(AppDialog, {
+    const wrapper = mount(BaseDialog, {
       slots: { default: `<template #default="{ close }"><button @click="close">知道了</button></template>` },
     });
     await wrapper.find("button").trigger("click");

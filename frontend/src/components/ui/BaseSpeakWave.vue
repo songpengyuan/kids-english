@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * SpeakWave —— 「正在朗读」声波指示器（设计系统第 ③ 层）
+ * BaseSpeakWave —— 「正在朗读」声波指示器（设计系统第 ③ 层）
  *
  * 抽出来的原因：这个 `<span class="wave"><i/><i/><i/></span>` + 一份
  * `wave-bounce` keyframes，在 MatchView / QuizView / HeroDetailView 里
@@ -11,9 +11,9 @@
  * 调用方不需要再写一遍。
  *
  * 用法：
- *   <SpeakWave v-if="speaking" />                     默认中号，跟随 currentColor
- *   <SpeakWave size="sm" />                           chip/句卡里的紧凑型
- *   <SpeakWave size="lg" tone="var(--blue)" />        大按钮内 + 指定颜色
+ *   <BaseSpeakWave v-if="speaking" />                     默认中号，跟随 currentColor
+ *   <BaseSpeakWave size="sm" />                           chip/句卡里的紧凑型
+ *   <BaseSpeakWave size="lg" tone="var(--blue)" />        大按钮内 + 指定颜色
  */
 withDefaults(
   defineProps<{

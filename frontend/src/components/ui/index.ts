@@ -1,33 +1,36 @@
 /**
- * 组件库统一出口（2026-12-17 立）。
+ * 组件库统一出口（2026-12-17 立，2026-12-17 命名收口）。
  *
  * 为什么要有这个文件：
  * 组件散在 `components/ui/*.vue` 时，页面只能写相对路径 `../ui/XXX.vue`，
  * 层级一变就全改；也看不出"库里到底有什么"。统一从这里 import，配合
- * `scripts/guard-ui.mjs` 的"出口同步"检查，新增组件忘登记会 CI 失败。
+ * `scripts/guard-ui.mjs` 的"出口同步 + 命名"检查，忘登记或名字不合规都会 CI 失败。
  *
- * 分层：
- * - `ui/*.vue`           —— 项目自有的通用件（Base* 为原语壳，其余为业务中立件）
- * - `ui/shadcn/*`        —— shadcn-vue 原语（reka-ui 行为 + cva 变体 + Tailwind 视觉）
+ * 命名硬规则：
+ * - `ui/*.vue`    —— 项目自有通用件，**一律 `Base*`**（Base = 无业务语义的视觉/交互原语）
+ * - `ui/shadcn/*` —— shadcn-vue 原语，保留上游原名（Button / Dialog / Tabs / Switch），
+ *                   加前缀会破坏与 shadcn 文档、CLI、上游 diff 的对照
+ * - `ui` 之外     —— 业务组件，按域目录命名（lesson/ game/ rewards/ …），
+ *                   禁止 `Base*` / `App*` 前缀，禁止与库内组件重名
  *
  * 用法：import { BaseButton, BaseInput } from "../components/ui";
  */
-export { default as AddToHomeDialog } from "./AddToHomeDialog.vue";
-export { default as AppDialog } from "./AppDialog.vue";
 export { default as BaseButton } from "./BaseButton.vue";
+export { default as BaseDialog } from "./BaseDialog.vue";
 export { default as BaseDrawer } from "./BaseDrawer.vue";
+export { default as BaseEmojiTile } from "./BaseEmojiTile.vue";
+export { default as BaseEmptyState } from "./BaseEmptyState.vue";
+export { default as BaseEntryRow } from "./BaseEntryRow.vue";
+export { default as BaseIconTile } from "./BaseIconTile.vue";
 export { default as BaseInput } from "./BaseInput.vue";
-export { default as EmojiTile } from "./EmojiTile.vue";
-export { default as EmptyState } from "./EmptyState.vue";
-export { default as EntryRow } from "./EntryRow.vue";
-export { default as IconTile } from "./IconTile.vue";
-export { default as MetricTile } from "./MetricTile.vue";
-export { default as PageShell } from "./PageShell.vue";
-export { default as SectionTitle } from "./SectionTitle.vue";
-export { default as SegmentedTabs } from "./SegmentedTabs.vue";
-export { default as SkIcon } from "./SkIcon.vue";
-export { default as SpeakText } from "./SpeakText.vue";
-export { default as SpeakWave } from "./SpeakWave.vue";
+export { default as BaseMetricTile } from "./BaseMetricTile.vue";
+export { default as BasePageShell } from "./BasePageShell.vue";
+export { default as BasePathIcon } from "./BasePathIcon.vue";
+export { default as BaseSectionTitle } from "./BaseSectionTitle.vue";
+export { default as BaseSegmentedTabs } from "./BaseSegmentedTabs.vue";
+export { default as BaseSkeuoIcon } from "./BaseSkeuoIcon.vue";
+export { default as BaseSpeakText } from "./BaseSpeakText.vue";
+export { default as BaseSpeakWave } from "./BaseSpeakWave.vue";
 
 /* shadcn 原语层（reka-ui + cva + Tailwind） */
 export * from "./shadcn";

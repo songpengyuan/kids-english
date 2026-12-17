@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * EmptyState —— 空状态（设计系统第 ③ 层）
+ * BaseEmptyState —— 空状态（设计系统第 ③ 层）
  *
  * 「还没有数据」的页面统一成一个，保证"空"这件事在全站长得一样。
  * 迁移（2026-12-16）：样式从 base.css 全局类迁到 Tailwind token 工具类，

@@ -18,7 +18,7 @@
  *      </StageHead>
  */
 import type { Component } from "vue";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 withDefaults(
@@ -51,7 +51,7 @@ const emit = defineEmits<{ home: [] }>();
       title="回家"
       @click="emit('home')"
     >
-      <PathIcon name="home" />
+      <BasePathIcon name="home" />
     </BaseButton>
     <span v-if="$slots.tip" class="tip">
       <slot name="tip" />

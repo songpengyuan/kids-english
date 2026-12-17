@@ -5,8 +5,8 @@
  * reka-ui 提供：焦点陷阱、Esc 关闭、aria 语义、滚动锁定等无障碍行为。
  * 视觉全部走 token 映射的 Tailwind 类 + .anim-pop，遵守「强反馈」。
  *
- * 与 AppDialog 的差异：AppDialog 由父组件 v-if 控制 + 180ms 退场后 emit close（旧契约），
- * 本原语用 v-model:open 标准契约，供新组件使用；旧 AppDialog 保持不动，零回归。
+ * 与 BaseDialog 的差异：BaseDialog 由父组件 v-if 控制 + 180ms 退场后 emit close（旧契约），
+ * 本原语用 v-model:open 标准契约，供新组件使用；旧 BaseDialog 保持不动，零回归。
  */
 import { DialogRoot, DialogOverlay, DialogContent, DialogTitle, DialogClose } from "reka-ui";
 import { cn } from "../../../lib/cn";

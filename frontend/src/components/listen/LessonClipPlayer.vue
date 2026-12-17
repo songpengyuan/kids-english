@@ -18,8 +18,8 @@ import { hapticTap } from "../../services/haptics";
 import type { Lesson } from "../../data/lessons";
 import { phraseCoverUrl } from "../../utils/phraseCover";
 import { useViewport } from "../../composables/useViewport";
-import EmojiTile from "../ui/EmojiTile.vue";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseEmojiTile from "../ui/BaseEmojiTile.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 interface Clip {
@@ -304,7 +304,7 @@ onBeforeUnmount(() => {
         <ChevronDown class="k-ico" />
       </BaseButton>
       <div class="cp-song">
-        <span class="cp-cover"><EmojiTile :emoji="curLesson.emoji" :tone="curLesson.tone" size="md" /></span>
+        <span class="cp-cover"><BaseEmojiTile :emoji="curLesson.emoji" :tone="curLesson.tone" size="md" /></span>
         <div class="cp-song-text">
           <p class="cp-title">{{ curLesson.title }}</p>
           <p class="cp-sub">{{ wordCount }} 个单词 · {{ phraseCount }} 句亲子口语</p>
@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
       <div class="cp-kind-row">
         <span class="cp-kind">{{ kindLabel }}</span>
         <span v-if="embedded" class="cp-kind-count">{{ idx + 1 }} / {{ total }}</span>
-        <SpeakWave v-if="playing" size="sm" tone="var(--brand)" />
+        <BaseSpeakWave v-if="playing" size="sm" tone="var(--brand)" />
       </div>
       <div class="cp-visual">
         <img v-if="current?.image" class="cp-img" :src="current.image" alt="" />

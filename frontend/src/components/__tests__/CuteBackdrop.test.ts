@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
-import CuteBackdrop from "../CuteBackdrop.vue";
+import CuteBackdrop from "../layout/CuteBackdrop.vue";
 
 const ROUTES: { path: string; sky?: boolean }[] = [
   { path: "/course" },

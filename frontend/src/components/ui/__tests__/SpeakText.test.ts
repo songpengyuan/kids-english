@@ -9,16 +9,16 @@ vi.mock("../../../services/speech", () => ({
 }));
 
 import { speak, speakZh } from "../../../services/speech";
-import SpeakText from "../SpeakText.vue";
+import BaseSpeakText from "../BaseSpeakText.vue";
 
-describe("SpeakText 统一点读组件", () => {
+describe("BaseSpeakText 统一点读组件", () => {
   beforeEach(() => {
     vi.mocked(speak).mockReset().mockResolvedValue(undefined);
     vi.mocked(speakZh).mockReset().mockResolvedValue(undefined);
   });
 
   it("span 形态（默认）：渲染文字，点击触发 speak 并透传单词定位参数", async () => {
-    const wrapper = mount(SpeakText, {
+    const wrapper = mount(BaseSpeakText, {
       props: { text: "blue", lessonId: "l4", wordId: "blue" },
       slots: { default: "blue" },
     });
@@ -37,7 +37,7 @@ describe("SpeakText 统一点读组件", () => {
   });
 
   it("中文文案模式：传 zh 时优先朗读中文（speakZh）", async () => {
-    const wrapper = mount(SpeakText, {
+    const wrapper = mount(BaseSpeakText, {
       props: { text: "blue", zh: "蓝色", bypassMute: false },
     });
     await wrapper.find(".spk-inline").trigger("click");
@@ -46,7 +46,7 @@ describe("SpeakText 统一点读组件", () => {
   });
 
   it("纯文案（无单词定位）走 ttsOnly 语义：speak 不带 lessonId/wordId（由服务层默认参数补齐）", async () => {
-    const wrapper = mount(SpeakText, {
+    const wrapper = mount(BaseSpeakText, {
       props: { text: "The Sea Song", ttsOnly: true, rate: 0.9 },
     });
     await wrapper.find(".spk-inline").trigger("click");
@@ -59,7 +59,7 @@ describe("SpeakText 统一点读组件", () => {
   });
 
   it("button 形态：渲染原生按钮并带 aria-label / aria-pressed", async () => {
-    const wrapper = mount(SpeakText, {
+    const wrapper = mount(BaseSpeakText, {
       props: { text: "apple", as: "button", zh: "" },
     });
     const btn = wrapper.find("button.spk");
@@ -72,9 +72,9 @@ describe("SpeakText 统一点读组件", () => {
 
   it("span 形态点读不冒泡：宿主容器的点击不会被误触发", async () => {
     const wrapper = mount({
-      components: { SpeakText },
+      components: { BaseSpeakText },
       data: () => ({ hostClicks: 0 }),
-      template: `<div @click="hostClicks++"><SpeakText text="cat" /></div>`,
+      template: `<div @click="hostClicks++"><BaseSpeakText text="cat" /></div>`,
     });
     await wrapper.find(".spk-inline").trigger("click");
     expect(vi.mocked(speak)).toHaveBeenCalled();

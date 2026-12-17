@@ -11,8 +11,8 @@
  *   · 未收集 → 显示剪影 + 价格；贝壳够就能兑换，不够则提示"再攒 N 个贝壳"
  *   · 已收集 → 显示 ★（可重复兑换升级，最高 3★）—— 给贝壳一个长期去处
  *
- * 页面结构（2026-10 设计系统统一）：骨架用 PageShell、区块标题用 SectionTitle、
- * 顶部两个筛选用 SegmentedTabs、空态用 EmptyState，本文件不再自写卡片底色与圆角。
+ * 页面结构（2026-10 设计系统统一）：骨架用 BasePageShell、区块标题用 BaseSectionTitle、
+ * 顶部两个筛选用 BaseSegmentedTabs、空态用 BaseEmptyState，本文件不再自写卡片底色与圆角。
  *
  * 数据流单向：本页只调 rewards store 的 buyForm，不改其它状态。
  */
@@ -32,13 +32,13 @@ import { MAX_FORM_STARS, useRewardsStore } from "../../stores/rewards";
 import { sfxCoin, sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import { speak, speakZh } from "../../services/speech";
 import { Star } from "@lucide/vue";
-import PageShell from "../../components/ui/PageShell.vue";
-import SectionTitle from "../../components/ui/SectionTitle.vue";
-import SegmentedTabs from "../../components/ui/SegmentedTabs.vue";
-import EmptyState from "../../components/ui/EmptyState.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
+import BaseSectionTitle from "../../components/ui/BaseSectionTitle.vue";
+import BaseSegmentedTabs from "../../components/ui/BaseSegmentedTabs.vue";
+import BaseEmptyState from "../../components/ui/BaseEmptyState.vue";
 import HeroFormCard from "../../components/treasure/HeroFormCard.vue";
 import type { AlbumForm } from "../../components/treasure/HeroFormCard.vue";
-import ShellIcon from "../../components/ShellIcon.vue";
+import ShellIcon from "../../components/rewards/ShellIcon.vue";
 
 defineOptions({ name: "TreasureView" }); // KeepAlive include 需要稳定组件名
 
@@ -140,7 +140,7 @@ function buy(formId: string) {
 </script>
 
 <template>
-  <PageShell
+  <BasePageShell
     scroll
     title="宝藏罐"
     icon="gift"
@@ -164,19 +164,19 @@ function buy(formId: string) {
     <!-- 英雄图鉴：世代 → 角色 → 形态 -->
     <section class="card album anim-fade-up">
       <header class="album__head">
-        <SectionTitle>英雄图鉴</SectionTitle>
+        <BaseSectionTitle>英雄图鉴</BaseSectionTitle>
         <span class="album__progress">
           {{ rewards.ownedCount }} / {{ FORM_TOTAL }} 个形态 · {{ HERO_TOTAL }} 位角色（{{ rewards.albumPct }}%）
         </span>
       </header>
 
-      <SegmentedTabs
+      <BaseSegmentedTabs
         :model-value="viewTab"
         :items="VIEW_TABS"
         @update:model-value="viewTab = $event as 'owned' | 'all'"
       />
 
-      <EmptyState
+      <BaseEmptyState
         v-if="viewTab === 'owned' && rewards.ownedCount === 0"
         title="还没有获得英雄"
         desc="去闯关攒贝壳兑换吧！"
@@ -223,7 +223,7 @@ function buy(formId: string) {
         </div>
       </div>
     </section>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

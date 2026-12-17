@@ -15,7 +15,7 @@
  * - 反馈齐备：CSS 动画 + WebAudio 音效 + 触感震动；不引入额外动画库。
  */
 import { computed, nextTick, ref } from "vue";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import {
   bigCelebrate,
   sfxChestOpen,
@@ -30,7 +30,7 @@ import { useChestMachine } from "../../composables/useChestMachine";
 import { useFlyToEl } from "../../composables/useFlyToEl";
 import { useMascot } from "../../composables/useMascot";
 import { shellRowsOf, rowOffsetOf } from "../../utils/shellLayout";
-import ShellIcon from "../ShellIcon.vue";
+import ShellIcon from "./ShellIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 const rewards = useRewardsStore();
@@ -191,7 +191,7 @@ const cap = computed(() => {
   <div class="chest-wrap" @click="onWrapClick">
     <!-- 关闭：固定右上角，任何阶段都能点（开箱动画/奖励面板都不拦路） -->
     <BaseButton variant="plain" class="chest-close" aria-label="关闭" title="关闭" @click="closeOverlay">
-      <PathIcon name="close" class="close-ico" />
+      <BasePathIcon name="close" class="close-ico" />
     </BaseButton>
 
     <!-- 顶部贝壳徽标：收取动画的目标（fixed 右上，接收时脉冲 + 数字递增） -->
@@ -299,7 +299,7 @@ const cap = computed(() => {
       </BaseButton>
     </div>
     <p v-if="phase === 'collected'" class="cap collected">
-      <PathIcon name="gift" class="gift-ico" /> 已收进宝藏罐！收藏册里能看到哦
+      <BasePathIcon name="gift" class="gift-ico" /> 已收进宝藏罐！收藏册里能看到哦
     </p>
 
     <!-- 飞行中的宝石/贝壳（fixed，跟随抛物线轨迹） -->

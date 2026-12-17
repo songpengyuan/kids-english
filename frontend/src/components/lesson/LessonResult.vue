@@ -15,7 +15,7 @@
  */
 import { Star } from "@lucide/vue";
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import { speak, speakText, speakZh } from "../../services/speech";
@@ -144,7 +144,7 @@ function nav(fn: () => void) {
       <p v-if="stars < 3 && maxStars !== 1" class="quest-total-stars">重玩可拿满 3 星</p>
       <!-- 今日目标首次达成：连击火焰横幅 -->
       <div v-if="streakJustHit" class="streak-banner anim-pop">
-        <PathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
+        <BasePathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
       </div>
       <!-- 闯关完成不开箱：停在大画面，只给一个"下一步"出口（返回地图走左上角 ←）。
            下一关不存在时依次接力：宝箱刚解锁 → 开宝箱；宝箱已领且全课通关 → 下一课。
@@ -152,7 +152,7 @@ function nav(fn: () => void) {
            也曾只判"没有下一关"就显示"全部完成"——重玩最后一关但全课没通关也误报。 -->
       <div v-if="nextLevel" class="btn-row">
         <BaseButton :disabled="navClicked" @click="say('下一关'); nav(() => emit('goNextLevel'))">
-          下一关：<PathIcon :name="nextLevel.actKey" /> {{ nextLevel.name }} →
+          下一关：<BasePathIcon :name="nextLevel.actKey" /> {{ nextLevel.name }} →
         </BaseButton>
       </div>
       <div v-else-if="chestReady && !questChestClaimed" class="btn-row">
@@ -212,7 +212,7 @@ function nav(fn: () => void) {
         <span v-if="finaleLine.zh" class="finale-zh">{{ finaleLine.zh }}</span>
       </BaseButton>
       <div v-if="streakJustHit" class="streak-banner anim-pop">
-        <PathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
+        <BasePathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
       </div>
       <div v-if="adventureNext" class="btn-row">
         <BaseButton
@@ -220,7 +220,7 @@ function nav(fn: () => void) {
           :disabled="navClicked"
           @click="say('继续冒险'); nav(() => emit('goAdventureNext'))"
         >
-          继续冒险：<PathIcon :name="adventureNext.actKey" /> {{ adventureNext.name }} →
+          继续冒险：<BasePathIcon :name="adventureNext.actKey" /> {{ adventureNext.name }} →
         </BaseButton>
       </div>
       <div v-else-if="adventureProgress?.done" class="btn-row btn-row--stack">

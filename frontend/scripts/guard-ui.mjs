@@ -11,11 +11,17 @@
  *     所以这里设成**零容忍**：新代码写裸元素会直接失败。
  *
  *  ② **手写弹层/开关语义**：`role="dialog"` / `role="switch"` 只允许在 ui/ 内出现
- *     （`AppDialog` / `BaseDrawer` / `shadcn/Switch` 已覆盖焦点陷阱、Esc、状态机）。
+ *     （`BaseDialog` / `BaseDrawer` / `shadcn/Switch` 已覆盖焦点陷阱、Esc、状态机）。
  *     `role="tab"` 不查：它常挂在普通按钮上表达"页签式选项"，属于合法 ARIA 用法。
  *
  *  ③ **组件库出口同步**：`ui/*.vue` 每个组件都必须在 `ui/index.ts` 里导出。
  *     漏导出 → 别人 import 时找不到统一入口，只能写相对路径，久而久之又散掉。
+ *
+ *  ④ **命名规则**（2026-12-17 起零例外，不做"约定就够"）：
+ *     · `ui/*.vue` 必须 `Base*`（shadcn/ 保留上游原名，加前缀就失去与上游对照的意义）
+ *     · `ui` 之外禁止 `Base*` / `App*` 前缀 —— 业务组件按所属域目录命名
+ *     · 组件名全局唯一（同名 .vue 两处 = import 时靠路径猜，迟早改错）
+ *     · `components/` 根目录不许躺 .vue，必须进领域目录（老代码 3 个游离件已归位）
  *
  * 脚本忽略：注释（HTML `<!-- -->` / JS `//` `/* *\/`）、`__tests__`、`styles/`。
  */
@@ -58,7 +64,7 @@ const TAG_RULES = [
 ];
 
 const ROLE_RULES = [
-  { re: /role="dialog"/, what: 'role="dialog"', fix: "AppDialog / BaseDrawer / shadcn Dialog" },
+  { re: /role="dialog"/, what: 'role="dialog"', fix: "BaseDialog / BaseDrawer / shadcn Dialog" },
   { re: /role="switch"/, what: 'role="switch"', fix: "shadcn Switch" },
 ];
 
@@ -103,6 +109,50 @@ for (const name of components) {
   }
 }
 
+/* ---------- ④ 命名规则 ---------- */
+const NAME_RE = /^[A-Z][A-Za-z0-9]*$/;
+const seen = new Map();
+
+function walkAll(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === "__tests__" || e.name === "node_modules") continue;
+      walkAll(p, out);
+    } else if (e.name.endsWith(".vue")) out.push(p);
+  }
+  return out;
+}
+
+const allVues = walkAll(SRC);
+for (const file of allVues) {
+  const rel = path.relative(ROOT, file);
+  const name = path.basename(file, ".vue");
+  const dir = path.dirname(file);
+
+  if (!NAME_RE.test(name)) {
+    problems.push(`${rel}  组件名必须是 PascalCase`);
+  }
+
+  const inShadcn = rel.includes(path.join("components", "ui", "shadcn"));
+  if (inUi(file) && !inShadcn && !name.startsWith("Base")) {
+    problems.push(`${rel}  组件库内组件必须 Base* 前缀（当前 ${name}）`);
+  }
+  if (!inUi(file) && /^(Base|App)[A-Z]/.test(name)) {
+    problems.push(`${rel}  ui/ 之外禁止 Base* / App* 前缀（当前 ${name}，业务组件按域命名）`);
+  }
+  if (path.dirname(rel) === path.join("src", "components")) {
+    problems.push(`${rel}  components 根目录不放组件，请归入领域目录（ui/ lesson/ game/ …）`);
+  }
+
+  const key = name.toLowerCase();
+  if (seen.has(key)) {
+    problems.push(`${rel}  组件名 ${name} 与 ${path.relative(ROOT, seen.get(key))} 重名`);
+  } else {
+    seen.set(key, file);
+  }
+}
+
 /* ---------- 结果 ---------- */
 if (problems.length) {
   console.error("❌ UI 组件化守卫未通过：\n");
@@ -112,5 +162,5 @@ if (problems.length) {
 }
 
 console.log(
-  `✅ UI 组件化守卫通过：扫描 ${walk(SRC).length} 个 .vue，无裸交互元素、无手写弹层语义、${components.length} 个组件均已登记导出`
+  `✅ UI 组件化守卫通过：扫描 ${allVues.length} 个 .vue，无裸交互元素、无手写弹层语义、命名与出口合规（库内 ${components.length} 个 Base* 组件）`
 );

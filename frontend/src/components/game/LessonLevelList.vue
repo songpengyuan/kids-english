@@ -24,7 +24,7 @@ import { hapticTap } from "../../services/haptics";
 import { sfxWhoosh } from "../../services/effects";
 import { buildLessonTrail, type TrailNode } from "../../utils/lessonTrail";
 import { levelChapters, type LevelChapterKind } from "../../utils/levelChapters";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import { Check, Sparkles, Star } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
           >
             <span class="trail-slot" aria-hidden="true">
               <span class="trail-dot trail-dot--ghost">
-                <PathIcon v-if="item.node.isChest" name="chest" />
+                <BasePathIcon v-if="item.node.isChest" name="chest" />
                 <span v-else class="trail-q">?</span>
               </span>
             </span>
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
               <span class="trail-slot" aria-hidden="true">
                 <span class="trail-dot">
                   <span v-if="item.node.state === 'current'" class="trail-ping"></span>
-                  <PathIcon :name="item.node.isChest ? 'chest' : iconName(item.node.lv)" />
+                  <BasePathIcon :name="item.node.isChest ? 'chest' : iconName(item.node.lv)" />
                   <span v-if="item.node.done" class="trail-check"><Check :stroke-width="3.5" /></span>
                 </span>
               </span>

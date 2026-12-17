@@ -4,8 +4,8 @@
  *   孩子管理（云模式：多孩子切换、编辑名字/头像/生日）
  *   家长报告入口 / 声音与暗黑设置 / 应用口令门禁开关
  *
- * 设计（2026-10 统一）：骨架 PageShell、卡片用全局 .card、卡片内标题用 .card-title、
- * 报告入口用 EntryRow（原来自己写了一份 .entry，圆角和阴影都和别处不同）。
+ * 设计（2026-10 统一）：骨架 BasePageShell、卡片用全局 .card、卡片内标题用 .card-title、
+ * 报告入口用 BaseEntryRow（原来自己写了一份 .entry，圆角和阴影都和别处不同）。
  *
  * 本次顺带做的清理：
  *   - 原 HeaderBar 只 `emit('back')`、**没有默认返回行为**，而这里当时没绑 @back
@@ -21,9 +21,9 @@ import { computed, reactive, ref } from "vue";
 import { useProgressStore } from "../../stores/progress";
 import { useAuthStore } from "../../stores/auth";
 import { useRouter } from "vue-router";
-import PageShell from "../../components/ui/PageShell.vue";
-import EntryRow from "../../components/ui/EntryRow.vue";
-import IconTile from "../../components/ui/IconTile.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
+import BaseEntryRow from "../../components/ui/BaseEntryRow.vue";
+import BaseIconTile from "../../components/ui/BaseIconTile.vue";
 import BaseInput from "../../components/ui/BaseInput.vue";
 import SoundToggle from "../../components/layout/SoundToggle.vue";
 import LessonDownloadRow from "../../components/lesson/LessonDownloadRow.vue";
@@ -177,7 +177,7 @@ function pickChild(id: number) {
 </script>
 
 <template>
-  <PageShell
+  <BasePageShell
     scroll
     title="家长中心"
     icon="me"
@@ -188,11 +188,11 @@ function pickChild(id: number) {
     <!-- 2026-11-07 瘦身：孩子速览卡与每周学习时长已并入「学习报告」
          （/me/report，只读免门禁）——家长中心只留"有按钮"的管理项 -->
     <!-- 家长报告：全页唯一的实质行动 -->
-    <EntryRow title="家长报告" desc="今日/每周时长 · 掌握度趋势 · 错词" to="/me/report">
+    <BaseEntryRow title="家长报告" desc="今日/每周时长 · 掌握度趋势 · 错词" to="/me/report">
       <template #icon>
-        <IconTile tone="blue"><BarChart3 class="k-ico" /></IconTile>
+        <BaseIconTile tone="blue"><BarChart3 class="k-ico" /></BaseIconTile>
       </template>
-    </EntryRow>
+    </BaseEntryRow>
 
     <!-- 孩子管理（仅云模式：本地模式没有孩子记录，空壳只添困惑） -->
     <section v-if="loggedIn" class="card family">
@@ -297,7 +297,7 @@ function pickChild(id: number) {
     </section>
 
     <p class="foot">建议每次陪学 10~15 分钟</p>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

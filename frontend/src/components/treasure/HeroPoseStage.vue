@@ -14,7 +14,7 @@
  * 当前姿势——两份索引迟早会不同步。
  */
 import { ref, watch } from "vue";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
@@ -109,7 +109,7 @@ watch(
       aria-label="上一张"
       @click="stepPose(-1)"
     >
-      <PathIcon name="chevron-left" />
+      <BasePathIcon name="chevron-left" />
     </BaseButton>
     <BaseButton variant="plain"
       v-if="poses.length > 1"
@@ -117,7 +117,7 @@ watch(
       aria-label="下一张"
       @click="stepPose(1)"
     >
-      <PathIcon name="chevron-right" />
+      <BasePathIcon name="chevron-right" />
     </BaseButton>
 
     <BaseButton variant="plain" class="zoom-hint" aria-label="放大查看图片" @click="emit('zoom')">🔍 放大看</BaseButton>

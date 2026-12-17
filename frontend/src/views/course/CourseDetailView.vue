@@ -10,7 +10,7 @@
  */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import PageShell from "../../components/ui/PageShell.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
 import LessonLevelList from "../../components/game/LessonLevelList.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
 import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
@@ -132,7 +132,7 @@ function openActivity(key: string) {
 <template>
   <!-- 不显示星/贝壳/连击徽章（2026-10-25 用户口径）：右上角已有地图/卡片切换，
        数据徽章挤在一起抢注意力，孩子看数据去「我的」页 -->
-  <PageShell
+  <BasePageShell
     fill
     back-label="返回"
     @back="goBack"
@@ -199,7 +199,7 @@ function openActivity(key: string) {
         @open-activity="(a) => { speakZh(a.name); openActivity(a.key); }"
       />
     </div>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

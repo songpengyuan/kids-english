@@ -2,7 +2,7 @@
 /**
  * 统一子页面顶栏（全站唯一子页面顶栏组件，组件库契约：子页面一律用 HeaderBar）。
  *
- * - 返回按钮（可选）：统一圆钮 + PathIcon back，点击 emit('back')，由父组件决定去向；
+ * - 返回按钮（可选）：统一圆钮 + BasePathIcon back，点击 emit('back')，由父组件决定去向；
  * - 标题：走 #title 插槽（可带图标），占返回键与右侧之间的中列，超长省略号；
  * - 右侧：showBadges 时内置星/贝壳/连击三徽章（全局状态、点击跳转）；
  *         也可走 #right 插槽放自定义内容（日期、数量等）；
@@ -12,8 +12,8 @@ import { useRouter } from "vue-router";
 import { useProgressStore } from "../../stores/progress";
 import { useRewardsStore } from "../../stores/rewards";
 import { useStreakStore } from "../../stores/streak";
-import PathIcon from "../PathIcon.vue";
-import ShellIcon from "../ShellIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
+import ShellIcon from "../rewards/ShellIcon.vue";
 import { Star } from "@lucide/vue";
 import { speakZh } from "../../services/speech";
 import BaseButton from "../ui/BaseButton.vue";
@@ -55,8 +55,8 @@ function goStreak() {
       @click="emit('back')"
     >
       <!-- 答题页"退出"用房子图标（孩子一看就知道回菜单/主页，✕ 太抽象） -->
-      <PathIcon v-if="close" name="home" />
-      <PathIcon v-else name="back" />
+      <BasePathIcon v-if="close" name="home" />
+      <BasePathIcon v-else name="back" />
     </BaseButton>
     <div class="hdr-title"><slot name="title" /></div>
     <div class="hdr-right" :class="{ 'no-badges': !showBadges }">
@@ -80,7 +80,7 @@ function goStreak() {
           :title="streak.todayDone ? '今日目标已达成，已连击 ' + streak.streak + ' 天，点击看连击日历' : '今日目标：复习 ' + streak.reviewed + '/' + streak.reviewGoal + ' 词 + 新学 ' + streak.newLevels + '/1 关，点击看连击日历'"
           @click="goStreak"
         >
-          <PathIcon name="flame" class="k-ico flame-ico" />{{ streak.streak }}
+          <BasePathIcon name="flame" class="k-ico flame-ico" />{{ streak.streak }}
         </BaseButton>
       </template>
       <slot name="right" />

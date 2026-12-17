@@ -32,10 +32,10 @@ import {
   Repeat, Repeat1, Shuffle, BookOpen,
 } from "@lucide/vue";
 import BaseDrawer from "../../components/ui/BaseDrawer.vue";
-import SegmentedTabs from "../../components/ui/SegmentedTabs.vue";
-import EmojiTile from "../../components/ui/EmojiTile.vue";
-import EntryRow from "../../components/ui/EntryRow.vue";
-import SpeakWave from "../../components/ui/SpeakWave.vue";
+import BaseSegmentedTabs from "../../components/ui/BaseSegmentedTabs.vue";
+import BaseEmojiTile from "../../components/ui/BaseEmojiTile.vue";
+import BaseEntryRow from "../../components/ui/BaseEntryRow.vue";
+import BaseSpeakWave from "../../components/ui/BaseSpeakWave.vue";
 import VideoPlayer, { type VideoItem } from "../../components/listen/VideoPlayer.vue";
 import LessonClipPlayer from "../../components/listen/LessonClipPlayer.vue";
 import type { ListenSubTab } from "../../types";
@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
             <ChevronDown class="k-ico" />
           </BaseButton>
           <span class="lp-course">
-            <span class="lp-cover"><EmojiTile :emoji="headEmoji" :tone="headTone" /></span>
+            <span class="lp-cover"><BaseEmojiTile :emoji="headEmoji" :tone="headTone" /></span>
             <span class="lp-course-text">
               <span class="lp-title">{{ headTitle }}</span>
               <span class="lp-sub">{{ headSub }}</span>
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div v-if="modeTabs.length > 1" class="lp-tabs">
-          <SegmentedTabs
+          <BaseSegmentedTabs
             :model-value="mode"
             :items="modeTabs"
             @update:model-value="(v: string) => switchMode(v as PlayerMode)"
@@ -494,7 +494,7 @@ onBeforeUnmount(() => {
         <template v-if="mode === 'songs'">
           <div class="lp-song">
             <div class="lp-art">
-              <EmojiTile :emoji="player.currentSong?.emoji ?? headEmoji" :tone="player.currentSong?.tone ?? headTone" size="xl" />
+              <BaseEmojiTile :emoji="player.currentSong?.emoji ?? headEmoji" :tone="player.currentSong?.tone ?? headTone" size="xl" />
               <p class="lp-art-title">{{ currentTrackTitle }}</p>
               <p class="lp-art-sub">{{ currentTrackSub }}</p>
             </div>
@@ -559,7 +559,7 @@ onBeforeUnmount(() => {
             @change="onVideoChange"
           />
           <div v-else class="lp-empty">
-            <EmojiTile :emoji="headEmoji" :tone="headTone" size="xl" />
+            <BaseEmojiTile :emoji="headEmoji" :tone="headTone" size="xl" />
             <p class="lp-empty-title">还没有课程视频</p>
             <p class="lp-empty-sub">先听歌曲，或者切到词句跟读吧</p>
           </div>
@@ -584,7 +584,7 @@ onBeforeUnmount(() => {
     <template v-if="!activeLesson && !activeSong">
       <div class="today-chip">🎵 今天听了 <b>{{ Math.floor((progStore.todayStats.listenSec ?? 0) / 60) }}</b> 分钟啦</div>
       <div class="view-body body">
-        <EntryRow
+        <BaseEntryRow
           v-for="l in listenLessons"
           :key="l.id"
           class="course-row"
@@ -592,11 +592,11 @@ onBeforeUnmount(() => {
           :arrow="false"
           @click="openCourse(l)"
         >
-          <template #icon><EmojiTile :emoji="l.emoji" :tone="l.tone" size="md" /></template>
+          <template #icon><BaseEmojiTile :emoji="l.emoji" :tone="l.tone" size="md" /></template>
           <template #title>
             <span class="sr-title-row">
               <span class="sr-title">{{ l.title }}</span>
-              <SpeakWave
+              <BaseSpeakWave
                 v-if="songEntriesFor(l).some(({ song }) => player.currentSong?.id === song.id) && player.playing"
                 size="sm"
                 tone="var(--brand)"
@@ -607,12 +607,12 @@ onBeforeUnmount(() => {
             {{ l.titleZh }} · 歌曲 · 视频 · {{ l.words.length }} 词 / {{ l.phrases.length }} 句
           </template>
           <template #right><span class="course-play"><Play class="k-ico" /></span></template>
-        </EntryRow>
+        </BaseEntryRow>
 
         <!-- 纯听儿歌歌单：没有课时词表，只在磨耳朵里听（不进关卡/单词玩法） -->
         <template v-if="extraEntries.length">
           <p class="playlist-head">🎧 儿歌歌单 · 纯听 {{ extraEntries.length }} 首</p>
-          <EntryRow
+          <BaseEntryRow
             v-for="entry in extraEntries"
             :key="entry.song.id"
             class="course-row extra-row"
@@ -621,12 +621,12 @@ onBeforeUnmount(() => {
             @click="openExtraSong(entry.song, entry.index)"
           >
             <template #icon>
-              <EmojiTile :emoji="entry.song.emoji" :tone="entry.song.tone as Lesson['tone']" size="md" />
+              <BaseEmojiTile :emoji="entry.song.emoji" :tone="entry.song.tone as Lesson['tone']" size="md" />
             </template>
             <template #title>
               <span class="sr-title-row">
                 <span class="sr-title">{{ entry.song.title }}</span>
-                <SpeakWave
+                <BaseSpeakWave
                   v-if="player.currentIdx === entry.index && player.playing"
                   size="sm"
                   tone="var(--brand)"
@@ -635,7 +635,7 @@ onBeforeUnmount(() => {
             </template>
             <template #desc>{{ entry.song.titleZh }} · 儿歌 · 纯听</template>
             <template #right><span class="course-play"><Play class="k-ico" /></span></template>
-          </EntryRow>
+          </BaseEntryRow>
         </template>
       </div>
     </template>
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
             <span class="di-title">{{ entry.song.title }}</span>
             <span class="di-sub">{{ entry.song.titleZh }}</span>
           </span>
-          <SpeakWave v-if="player.currentIdx === entry.index && player.playing" size="sm" tone="var(--brand)" />
+          <BaseSpeakWave v-if="player.currentIdx === entry.index && player.playing" size="sm" tone="var(--brand)" />
         </BaseButton>
       </div>
     </BaseDrawer>
@@ -710,7 +710,7 @@ onBeforeUnmount(() => {
   transform: translateY(calc(var(--sk-depth-sm) - 1px)) scale(var(--sk-press-scale));
   box-shadow: 0 1px 0 var(--listen-key-edge), var(--sk-shadow);
 }
-/* 列表封面单独封顶：EmojiTile 的 md/lg 在桌面会被 vh/vw 推到 100px+，
+/* 列表封面单独封顶：BaseEmojiTile 的 md/lg 在桌面会被 vh/vw 推到 100px+，
  * 放进课程行会把每张卡撑成一块高墙。48–64px 足够辨认，又不挤压列表。 */
 .course-row .emoji-tile {
   width: clamp(48px, 7vh, 64px);

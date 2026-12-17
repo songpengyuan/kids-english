@@ -15,7 +15,7 @@ import { useGateStore } from "../stores/gate";
 import { useAuthStore } from "../stores/auth";
 import { useContentStore } from "../stores/content";
 import { useProgressStore } from "../stores/progress";
-import PageShell from "../components/ui/PageShell.vue";
+import BasePageShell from "../components/ui/BasePageShell.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
 import BaseInput from "../components/ui/BaseInput.vue";
 
@@ -112,7 +112,7 @@ async function submit() {
 </script>
 
 <template>
-  <PageShell bare center>
+  <BasePageShell bare center>
     <div class="gate">
       <!-- 背景单独铺一层 fixed 层：门禁页必须整屏一块深空底。
            直接画在 .gate 上会被 #app 的 max-width(1180) 和 .view 的左右 padding
@@ -207,7 +207,7 @@ async function submit() {
       >豫ICP备2026054893号</a>
       </div>
     </div>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

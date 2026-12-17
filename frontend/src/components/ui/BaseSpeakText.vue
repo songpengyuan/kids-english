@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 统一点读组件（组件库 · components/ui/SpeakText.vue）
+ * 统一点读组件（组件库 · components/ui/BaseSpeakText.vue）
  *
  * 目的：任何"可点文字"包一层即点读——统一"点到的文字都要发音"。
  * - 单词（lessonId + wordId）→ 预生成 mp3 → 3s 未开始播放 → 原生 TTS
@@ -12,7 +12,7 @@
  */
 import { ref } from "vue";
 import { speak, speakZh } from "../../services/speech";
-import SpeakWave from "./SpeakWave.vue";
+import BaseSpeakWave from "./BaseSpeakWave.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -100,7 +100,7 @@ function onSpanClick(e: MouseEvent) {
     @click="play"
   >
     <slot>{{ text }}</slot>
-    <SpeakWave v-if="active" size="md" tone="var(--blue)" />
+    <BaseSpeakWave v-if="active" size="md" tone="var(--blue)" />
   </button>
   <span
     v-else
@@ -113,7 +113,7 @@ function onSpanClick(e: MouseEvent) {
     @keydown.enter.prevent="play"
   >
     <slot>{{ text }}</slot>
-    <SpeakWave v-if="active" size="md" tone="var(--blue)" />
+    <BaseSpeakWave v-if="active" size="md" tone="var(--blue)" />
   </span>
 </template>
 

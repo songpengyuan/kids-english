@@ -3,7 +3,7 @@
  * Tabs —— shadcn-vue 原语（基于 reka-ui TabsRoot）
  *
  * reka-ui 承担：roving tabindex、方向键导航、aria-selected 等无障碍行为。
- * 视觉沿用项目 SegmentedTabs 的「胶囊 + 滑块」语言，但改为 token 映射类，
+ * 视觉沿用项目 BaseSegmentedTabs 的「胶囊 + 滑块」语言，但改为 token 映射类，
  * 并保留大热区（每个 trigger ≥ --tap-min）与品牌滑块反馈。
  */
 import { TabsRoot, TabsList, TabsTrigger } from "reka-ui";

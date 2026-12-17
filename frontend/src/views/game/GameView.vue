@@ -13,7 +13,7 @@
  * 顶栏带返回（游戏非底部主 tab，从学习页进入，返回即回学习）。
  */
 import { useRouter } from "vue-router";
-import PageShell from "../../components/ui/PageShell.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
 import GamePath from "../../components/game/GamePath.vue";
 
 defineOptions({ name: "GameView" }); // KeepAlive include 需要稳定组件名
@@ -28,7 +28,7 @@ function goBack() {
 </script>
 
 <template>
-  <PageShell
+  <BasePageShell
     fill
     title="游戏闯关"
     icon="game"
@@ -37,7 +37,7 @@ function goBack() {
     @back="goBack"
   >
     <GamePath />
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

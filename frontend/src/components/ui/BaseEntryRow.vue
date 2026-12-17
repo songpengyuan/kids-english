@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * EntryRow —— 入口行（设计系统第 ③ 层）
+ * BaseEntryRow —— 入口行（设计系统第 ③ 层）
  *
  * 迁移（2026-12-16）：布局/配色从 base.css 全局类迁到 Tailwind token 工具类；
  * 保留 `.entry-row*` 作为语义标记（pages.smoke 断言 `.entry-row--primary` 唯一，

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * MetricTile —— 指标块（设计系统第 ③ 层）
+ * BaseMetricTile —— 指标块（设计系统第 ③ 层）
  *
  * 迁移：样式从 base.css 迁到 Tailwind token 工具类，保留语义类名。
  */

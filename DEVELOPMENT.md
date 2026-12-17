@@ -89,7 +89,7 @@ kids-english/
 │   │   ├── rewards/            # 奖励反馈：ChestReward（开箱）
 │   │   ├── treasure/           # 宝藏/英雄图鉴：HeroFormCard
 │   │   ├── report/             # 家长报告图表：MasteryTrend
-│   │   └── ui/                 # ★ 跨页面通用件沉淀库：AppDialog / CuteBackdrop（门槛见 §14.4）
+│   │   └── ui/                 # ★ 跨页面通用件沉淀库：一律 Base*（BaseDialog / BasePageShell…，门槛见 §14.4）
 │   ├── composables/            # ★ 有状态逻辑（模块内管理自身生命周期）
 │   │   ├── useLessonFlow.ts    # 单课 stage 机 + 结算（深链解析/写星/今日学情）
 │   │   ├── useQuest.ts         # 闯关身份（模式/关卡序列/当前关/下一关）
@@ -1381,7 +1381,7 @@ data/         数据唯一入口（课时/英雄/关卡/歌词）
 
 见 `docs/COMPONENT-LIBRARY.md`。核心门槛：
 
-1. **≥2 个页面/域在用它**，或它承载了跨页面的交互约定（如 HeaderBar、AppDialog）；
+1. **≥2 个页面/域在用它**，或它承载了跨页面的交互约定（如 HeaderBar、BaseDialog）；
 2. 有明确 props/emits 契约（新组件必须 TS 类型标注）；
 3. 视觉/行为从 tokens 与 base.css 取，不内联魔法值；
 4. **登记**：加入 COMPONENT-LIBRARY.md 目录表；

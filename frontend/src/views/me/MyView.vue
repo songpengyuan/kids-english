@@ -18,15 +18,15 @@ import { useAuthStore } from "../../stores/auth";
 import { useRoute, useRouter } from "vue-router";
 import { lessons } from "../../data/lessons";
 import { dueWords } from "../../utils/reviewQueue";
-import PageShell from "../../components/ui/PageShell.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
 import { FORM_TOTAL } from "../../data/heroes";
-import EntryRow from "../../components/ui/EntryRow.vue";
-import IconTile from "../../components/ui/IconTile.vue";
-import SkIcon from "../../components/ui/SkIcon.vue";
-import ShellIcon from "../../components/ShellIcon.vue";
+import BaseEntryRow from "../../components/ui/BaseEntryRow.vue";
+import BaseIconTile from "../../components/ui/BaseIconTile.vue";
+import BaseSkeuoIcon from "../../components/ui/BaseSkeuoIcon.vue";
+import ShellIcon from "../../components/rewards/ShellIcon.vue";
 import ParentGate from "../../components/gate/ParentGate.vue";
 import ThemeToggle from "../../components/layout/ThemeToggle.vue";
-import AddToHomeDialog from "../../components/ui/AddToHomeDialog.vue";
+import AddToHomeDialog from "../../components/pwa/AddToHomeDialog.vue";
 import { useAddToHome } from "../../composables/useAddToHome";
 import {
   ChevronRight,
@@ -177,7 +177,7 @@ function goCollection() {
 </script>
 
 <template>
-  <PageShell bare scroll>
+  <BasePageShell bare scroll>
     <!-- ① 身份条 -->
     <header class="me-id">
       <span class="me-avatar" aria-hidden="true">{{ kidAvatar }}</span>
@@ -207,19 +207,19 @@ function goCollection() {
     <section class="kids-hub" aria-label="我的宝贝">
       <div class="hub-grid">
         <BaseButton variant="plain" type="button" class="hub-card" @click="goCollection">
-          <span class="hub-ico" aria-hidden="true"><IconTile tone="gold"><Sticker class="k-ico" /></IconTile></span>
+          <span class="hub-ico" aria-hidden="true"><BaseIconTile tone="gold"><Sticker class="k-ico" /></BaseIconTile></span>
           <span class="hub-label">我的收藏册</span>
           <span class="hub-desc">贴纸 {{ stickersUnlocked }}/{{ stickersTotal }}</span>
         </BaseButton>
         <BaseButton variant="plain" type="button" class="hub-card" @click="goTreasure">
-          <span class="hub-ico" aria-hidden="true"><SkIcon name="jar" size="lg" /></span>
+          <span class="hub-ico" aria-hidden="true"><BaseSkeuoIcon name="jar" size="lg" /></span>
           <span class="hub-label">英雄图鉴</span>
           <span class="hub-desc">宝藏罐 · {{ ownedForms }}/{{ FORM_TOTAL }}</span>
         </BaseButton>
       </div>
       <div class="hub-foot">
         <BaseButton variant="plain" type="button" class="hub-pill" @click="goCalendar">
-          <SkIcon name="calendar" size="sm" />
+          <BaseSkeuoIcon name="calendar" size="sm" />
           <span>学习日历</span>
         </BaseButton>
         <BaseButton variant="plain"
@@ -228,21 +228,21 @@ function goCollection() {
           class="hub-pill"
           @click="speakZh('复习一下'), router.push('/course/review')"
         >
-          <SkIcon name="review" size="sm" />
+          <BaseSkeuoIcon name="review" size="sm" />
           <span>复习一下 · {{ weakCount }} 个词</span>
         </BaseButton>
       </div>
     </section>
 
     <!-- ④ 主行动：一页只有一个（继续玩） -->
-    <EntryRow
+    <BaseEntryRow
       primary
       title="继续玩"
       :desc="continueLesson?.title ?? '挑一课开始吧'"
       @click="goContinue"
     >
-      <template #icon><IconTile><Play class="k-ico" /></IconTile></template>
-    </EntryRow>
+      <template #icon><BaseIconTile><Play class="k-ico" /></BaseIconTile></template>
+    </BaseEntryRow>
 
     <!-- ⑤ 家长角：默认收起，只留一枚低调入口；算术门后展开报告/家长中心/夜间模式/添加到桌面 -->
     <section class="parent-corner" aria-label="家长入口">
@@ -273,19 +273,19 @@ function goCollection() {
         </div>
 
         <!-- 添加到桌面：已安装时整行隐藏；不给自动弹窗，避免打断孩子 -->
-        <EntryRow
+        <BaseEntryRow
           v-if="installVisible"
           title="添加到桌面"
           desc="一点就开，像 App 一样"
           @click="onAddToHome"
         >
           <template #icon>
-            <IconTile tone="green"><Download class="k-ico" /></IconTile>
+            <BaseIconTile tone="green"><Download class="k-ico" /></BaseIconTile>
           </template>
-        </EntryRow>
+        </BaseEntryRow>
       </div>
     </section>
-  </PageShell>
+  </BasePageShell>
 
   <!-- 家长门禁弹层：答对算术题解锁（防孩子误入家长区） -->
   <ParentGate v-if="showGate" @pass="onGatePass" @close="onGateClose" />

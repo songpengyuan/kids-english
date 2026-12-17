@@ -27,7 +27,7 @@ import { emitItemAnswered } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
 import { actionCue } from "../../utils/actionCue";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import GameHud from "./GameHud.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
       <GameHud :done="roundIndex" :total="roundCount" label="拼一拼" @home="emit('home')" />
       <div class="pz-prompt">
       <BaseButton variant="plain" class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
-        <SpeakWave v-if="speaking" size="lg" />
+        <BaseSpeakWave v-if="speaking" size="lg" />
         <Volume2 v-else class="k-ico" />
       </BaseButton>
       <div class="pz-word">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * EmojiTile —— 内容 emoji 的圆角贴纸底座（设计系统第 ③ 层）
+ * BaseEmojiTile —— 内容 emoji 的圆角贴纸底座（设计系统第 ③ 层）
  *
  * 迁移（2026-12-16）：scoped CSS 改为 Tailwind token 工具类；保留 `.emoji-tile`
  * 根类名作为父级 :deep() 尺寸覆盖的挂点（LessonClipPlayer / ListenView）。

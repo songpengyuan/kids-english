@@ -30,7 +30,7 @@ import LessonResult from "../../components/lesson/LessonResult.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
 import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
 import LessonProgressHeader from "../../components/lesson/LessonProgressHeader.vue";
-import AppDialog from "../../components/ui/AppDialog.vue";
+import BaseDialog from "../../components/ui/BaseDialog.vue";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, wordGroupsOf, type Lesson, type Word } from "../../data/lessons";
 import { orderMenuKeys } from "../../utils/deviceRole";
@@ -596,7 +596,7 @@ const playStage = computed(() => {
     <FeedbackLayer v-if="isPlay" />
 
     <!-- 玩法中退出确认：孩子误触左上角的高频兜底 -->
-    <AppDialog v-if="showLeaveConfirm" aria-label="确认离开" @close="showLeaveConfirm = false">
+    <BaseDialog v-if="showLeaveConfirm" aria-label="确认离开" @close="showLeaveConfirm = false">
       <template #default="{ close }">
         <p class="leave-title">还没玩完哦</p>
         <p class="leave-sub">真的要离开吗？答过的题会不见的</p>
@@ -605,7 +605,7 @@ const playStage = computed(() => {
           <BaseButton variant="plain" class="leave-go" data-haptic @click="speakZh('离开'); showLeaveConfirm = false; back()">离开</BaseButton>
         </div>
       </template>
-    </AppDialog>
+    </BaseDialog>
 
   </div>
 </template>
@@ -647,7 +647,7 @@ const playStage = computed(() => {
  * 改由顶栏下方一条 52px 的彩色主题条承担"这是哪个世界"：颜色直接复用本课 tone
  * （已有 6 色），右侧贴 3 个场景装饰并裁切在条内，孩子一眼能区分。
  * 只在卡片目录出现；玩法局顶栏保持干净（局内只留本局进度）。 */
-/* 退出确认弹窗内容（AppDialog 卡内） */
+/* 退出确认弹窗内容（BaseDialog 卡内） */
 .leave-title {
   font-size: var(--fs-title);
   font-weight: var(--fw-strong);

@@ -9,7 +9,7 @@
  */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import PageShell from "../components/ui/PageShell.vue";
+import BasePageShell from "../components/ui/BasePageShell.vue";
 
 const router = useRouter();
 /** 公开页：访客多半从注册页新窗口打开，返回回 /gate；有历史则回上一页 */
@@ -150,7 +150,7 @@ const body = computed(() => BODY[kind.value]);
 </script>
 
 <template>
-  <PageShell :title="meta.title" show-back back-label="返回" @back="goBack">
+  <BasePageShell :title="meta.title" show-back back-label="返回" @back="goBack">
     <div class="doc">
       <p class="doc__updated">更新日期：{{ meta.updated }}</p>
       <section v-for="sec in body" :key="sec.h" class="doc__sec">
@@ -168,7 +168,7 @@ const body = computed(() => BODY[kind.value]);
         >豫ICP备2026054893号</a>
       </footer>
     </div>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

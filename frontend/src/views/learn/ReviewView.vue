@@ -22,9 +22,9 @@ import { dueWords as dueWordsOf } from "../../utils/reviewQueue";
 import { useViewport } from "../../composables/useViewport";
 import { Check, RotateCcw, Volume2 } from "@lucide/vue";
 import HeaderBar from "../../components/layout/HeaderBar.vue";
-import PathIcon from "../../components/PathIcon.vue";
+import BasePathIcon from "../../components/ui/BasePathIcon.vue";
 import BaseButton from "../../components/ui/BaseButton.vue";
-import EmptyState from "../../components/ui/EmptyState.vue";
+import BaseEmptyState from "../../components/ui/BaseEmptyState.vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -141,18 +141,18 @@ const emptyDesc = computed(() =>
 <template>
   <div class="review view">
     <HeaderBar show-back back-label="返回" @back="router.push('/course')">
-      <template #title><PathIcon name="learn" class="title-ico" /> 到期复习</template>
+      <template #title><BasePathIcon name="learn" class="title-ico" /> 到期复习</template>
       <template #right><span class="cnt-badge">{{ dueWords.length }} 个到期</span></template>
     </HeaderBar>
 
-    <!-- 空态：今天没有到期的词（用全局 EmptyState，和"没有卡片/没有宝藏"长得一样） -->
+    <!-- 空态：今天没有到期的词（用全局 BaseEmptyState，和"没有卡片/没有宝藏"长得一样） -->
     <div v-if="dueWords.length === 0" class="view-body view-center">
-      <EmptyState title="今天没有要复习的词" :desc="emptyDesc">
+      <BaseEmptyState title="今天没有要复习的词" :desc="emptyDesc">
         <template #icon>
-          <div class="empty-emoji anim-float"><PathIcon name="learn" /></div>
+          <div class="empty-emoji anim-float"><BasePathIcon name="learn" /></div>
         </template>
         <BaseButton variant="green" @click="router.push('/course')">回学习</BaseButton>
-      </EmptyState>
+      </BaseEmptyState>
     </div>
 
     <!-- 出题 -->

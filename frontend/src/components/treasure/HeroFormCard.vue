@@ -14,7 +14,7 @@ import { computed, ref } from "vue";
 
 /** 未解锁卡点的时候摇晃一下 */
 const shakeTick = ref(0);
-import ShellIcon from "../ShellIcon.vue";
+import ShellIcon from "../rewards/ShellIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 export interface AlbumForm {

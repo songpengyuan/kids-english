@@ -17,8 +17,8 @@
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { ChevronRight } from "@lucide/vue";
-import PageShell from "../../components/ui/PageShell.vue";
-import ShellIcon from "../../components/ShellIcon.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
+import ShellIcon from "../../components/rewards/ShellIcon.vue";
 import { useCollection, type LessonSticker } from "../../composables/useCollection";
 import { useMascot } from "../../composables/useMascot";
 import { speak, speakZh } from "../../services/speech";
@@ -50,7 +50,7 @@ function goTreasure() {
 </script>
 
 <template>
-  <PageShell
+  <BasePageShell
     scroll
     title="我的收藏册"
     icon="sticker"
@@ -100,7 +100,7 @@ function goTreasure() {
       </span>
       <ChevronRight class="heroes__chev" aria-hidden="true" />
     </BaseButton>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

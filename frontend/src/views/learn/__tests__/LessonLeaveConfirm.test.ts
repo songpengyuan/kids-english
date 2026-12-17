@@ -92,7 +92,7 @@ describe("LessonView · 玩法中途退出确认", () => {
     await backBtn(w)!.trigger("click");
     await w.vm.$nextTick();
     await dialogBtn(w, "继续玩")!.trigger("click");
-    await vi.advanceTimersByTimeAsync(200); // AppDialog 退场 180ms 后才 emit close
+    await vi.advanceTimersByTimeAsync(200); // BaseDialog 退场 180ms 后才 emit close
     await w.vm.$nextTick();
     expect(w.find('[aria-label="确认离开"]').exists()).toBe(false);
     expect(router.currentRoute.value.path).toBe("/course/l4/learn"); // 没有离开

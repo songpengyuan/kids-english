@@ -86,7 +86,7 @@ shadcn 的精髓是「**组件源码归你所有**」：我们不装一个黑盒
 
 ## 3. 组件落地约定
 
-- 基础组件放 `src/components/ui/`，命名沿用现有语义名（`BaseButton` / `AppDialog` / `SegmentedTabs`…），
+- 基础组件放 `src/components/ui/`，**一律 `Base*`**（2026-12-17 命名收口后不再有例外，见第 10 章），
   **对外 props / emits / 插槽契约不变**——页面零改动是迁移成功的前提。
 - 变体用 cva 定义（`variants` / `size` / `audience`），类名经 `cn()` 合并。
 - reka-ui 只提供行为，视觉 100% 走 Tailwind 映射类（即 var(--token)）。
@@ -267,3 +267,51 @@ node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
 - 迁移后：`BaseButton` 53 个文件 / 214 处，`BaseInput` 8 处，裸交互元素 0；
 - 单测 117 文件 / 1040 条全绿（新增 `plain` 变体、`BaseInput` 契约共 4+4 条）；
 - `type-check`、`guard-tokens`、`guard-ui`、`validate-data`、构建、白屏冒烟、PWA 全过。
+
+## 10. 第五批（2026-12-17）：组件命名收口，零例外
+
+第 9 章留了个尾巴：`AppDialog` 因为"历史名、改它不划算"被文档约定保留，`ui/` 里同时躺着
+`BaseButton`（有前缀）、`AppDialog`（另一个前缀）、`PageShell`/`IconTile`/`SpeakWave`（没前缀）
+三种风格。约定里写着"不为改而改"，结果就是**命名没有规则可执行**——新人（含 AI）看不出该起什么名，
+守卫也拦不住。这一批把约定改成硬规则。
+
+### 10.1 规则（已进 `guard-ui.mjs`，零例外）
+
+| 位置 | 规则 |
+|---|---|
+| `ui/*.vue` | 必须 `Base*`（无业务语义的视觉/交互原语） |
+| `ui/shadcn/*` | 保留上游原名 `Button`/`Dialog`/`Tabs`/`Switch`（加前缀就失去跟 shadcn 文档、CLI、上游 diff 的对照） |
+| `ui/` 之外 | 业务组件按域目录命名，**禁止 `Base*` / `App*`** |
+| 任意位置 | 组件名 PascalCase、全局唯一；`components/` 根目录不放 `.vue` |
+
+`App*` 前缀**整体取消**：它原本的语义是"带应用级行为的复合件"，但唯一的用户 `AppDialog`
+就是个通用弹层——名字在说谎，就该按真实语义改成 `BaseDialog`。
+
+### 10.2 改了什么
+
+- `ui/` 内 12 个组件补 `Base` 前缀：`EmojiTile`→`BaseEmojiTile`、`EmptyState`→`BaseEmptyState`、
+  `EntryRow`→`BaseEntryRow`、`IconTile`→`BaseIconTile`、`MetricTile`→`BaseMetricTile`、
+  `PageShell`→`BasePageShell`、`SectionTitle`→`BaseSectionTitle`、`SegmentedTabs`→`BaseSegmentedTabs`、
+  `SpeakText`→`BaseSpeakText`、`SpeakWave`→`BaseSpeakWave`、`AppDialog`→`BaseDialog`、
+  `SkIcon`→`BaseSkeuoIcon`（`Sk` 是内部缩写，文档里没人看得懂；导出类型 `SkIconName`→`SkeuoIconName`）。
+- 三个"游离在 `components/` 根目录"的组件按语义归位：`PathIcon`→`ui/BasePathIcon`、
+  `ShellIcon`→`rewards/ShellIcon`（贝壳是奖励货币，属 rewards 域）、
+  `CuteBackdrop`→`layout/CuteBackdrop`（全局背景，属框架件）。
+- `AddToHomeDialog`→`components/pwa/AddToHomeDialog`：它有安装平台判定等业务逻辑，不是原语。
+- 对应的测试随组件移动：`ui/__tests__/AddToHomeDialog.test.ts` → `pwa/__tests__/`。
+
+### 10.3 怎么改的（避免出错的做法）
+
+一次性 codemod（`/tmp/rename-ui.mjs`，未入库）：先按"旧绝对路径 → 新绝对路径"映射重写
+85 处相对 import（相对路径逐文件重新计算，不靠字符串替换），再做标识符整词改名（95 个文件），
+最后移文件。**顺序很关键**：先改 import 再移文件，这样每条 import 都能解析回它原本指向的旧位置，
+不会因为文件已经不在而猜错。移动后单独修 4 个文件自身的内部相对路径（深度变了）。
+
+历史章节（第 6~9 章、`DEVELOPMENT.md` 变更记录）保留当时的组件名，它们记录的是那时的事实；
+**看当前口径只认 `docs/COMPONENT-LIBRARY.md`**。
+
+### 10.4 结果
+
+- 组件库 16 个组件全部 `Base*`；`ui/` 外 0 个 `Base*`/`App*`；`components/` 根目录 0 个 `.vue`；
+- 单测 118 文件 / 1048 条、`type-check`、`guard-ui`、`guard-ts` 全绿；
+- 组件改名后 DOM 与样式零变化（只改标识符与文件位置，class 名一个没动）。

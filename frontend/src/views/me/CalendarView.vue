@@ -18,9 +18,9 @@ import { useProgressStore } from "../../stores/progress";
 import { useAuthStore } from "../../stores/auth";
 import { useStreakStore } from "../../stores/streak";
 import { request } from "../../services/api";
-import PageShell from "../../components/ui/PageShell.vue";
-import IconTile from "../../components/ui/IconTile.vue";
-import MetricTile from "../../components/ui/MetricTile.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
+import BaseIconTile from "../../components/ui/BaseIconTile.vue";
+import BaseMetricTile from "../../components/ui/BaseMetricTile.vue";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Flame } from "@lucide/vue";
 import { speakZh } from "../../services/speech";
 import BaseButton from "../../components/ui/BaseButton.vue";
@@ -226,17 +226,17 @@ watch([viewYear, viewMonth], fetchCalendar);
 </script>
 
 <template>
-  <PageShell title="学习日历" icon="me" scroll @back="router.push('/me')">
+  <BasePageShell title="学习日历" icon="me" scroll @back="router.push('/me')">
     <!-- 连击 / 本月打卡（合并自原「连击日历」页） -->
     <section class="card sum-row">
       <span class="sum-item">
-        <IconTile tone="orange"><Flame class="k-ico" /></IconTile>
-        <MetricTile :value="streak.streak" label="天连击" />
+        <BaseIconTile tone="orange"><Flame class="k-ico" /></BaseIconTile>
+        <BaseMetricTile :value="streak.streak" label="天连击" />
       </span>
       <span class="sum-sep" aria-hidden="true" />
       <span class="sum-item">
-        <IconTile tone="green"><Check class="k-ico" /></IconTile>
-        <MetricTile :value="monthDone" label="本月打卡" />
+        <BaseIconTile tone="green"><Check class="k-ico" /></BaseIconTile>
+        <BaseMetricTile :value="monthDone" label="本月打卡" />
       </span>
     </section>
 
@@ -306,7 +306,7 @@ watch([viewYear, viewMonth], fetchCalendar);
     </section>
 
     <p class="cal-foot">点格子看那天学了多少；只有最近 30 天有记录。</p>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

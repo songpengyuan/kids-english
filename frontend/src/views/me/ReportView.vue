@@ -11,7 +11,7 @@
  *
  * 数据全部来自本地存储，无任何网络上报。
  *
- * 设计（2026-10 统一）：骨架 PageShell、卡片用全局 .card、卡片内标题用 .card-title。
+ * 设计（2026-10 统一）：骨架 BasePageShell、卡片用全局 .card、卡片内标题用 .card-title。
  * 本页是**成人界面**，信息密度高于儿童页，因此字号统一走 --fs-small/--fs-body
  * 两档，不再各写 11/12/13/14px——在 iPad 上整表会随流体字号一起放大，家长更好读。
  */
@@ -23,13 +23,13 @@ import { FORM_TOTAL } from "../../data/heroes";
 import { useStreakStore } from "../../stores/streak";
 import { useRouter } from "vue-router";
 import { Flame, Star } from "@lucide/vue";
-import PageShell from "../../components/ui/PageShell.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
 import MasteryTrend from "../../components/report/MasteryTrend.vue";
 import WeeklyActiveCard from "../../components/report/WeeklyActiveCard.vue";
 import { dueWords } from "../../utils/reviewQueue";
 import { DIMENSION_HINTS, DIMENSION_LABELS, SKILL_DIMENSIONS } from "../../domain/learning";
-import PathIcon from "../../components/PathIcon.vue";
-import ShellIcon from "../../components/ShellIcon.vue";
+import BasePathIcon from "../../components/ui/BasePathIcon.vue";
+import ShellIcon from "../../components/rewards/ShellIcon.vue";
 
 const progress = useProgressStore();
 const rewards = useRewardsStore();
@@ -157,7 +157,7 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
 </script>
 
 <template>
-  <PageShell
+  <BasePageShell
     scroll
     title="家长报告"
     icon="chart"
@@ -290,17 +290,17 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
         </div>
         <div class="kv__item">
           <span class="kv__k">英雄图鉴</span>
-          <span class="kv__v"><PathIcon name="sticker" class="mini-ico" /> {{ heroDone }}</span>
+          <span class="kv__v"><BasePathIcon name="sticker" class="mini-ico" /> {{ heroDone }}</span>
         </div>
         <div class="kv__item">
           <span class="kv__k">开箱次数</span>
-          <span class="kv__v"><PathIcon name="gift" class="mini-ico" /> {{ rewards.chestsOpened }}</span>
+          <span class="kv__v"><BasePathIcon name="gift" class="mini-ico" /> {{ rewards.chestsOpened }}</span>
         </div>
       </div>
     </section>
 
     <p class="foot">数据只保存在这台设备上，不会上传。</p>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

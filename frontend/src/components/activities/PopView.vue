@@ -19,7 +19,7 @@ import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Word } from "../../data/lessons";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import GameHud from "./GameHud.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
       <div class="pond-row">
         <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
           <Volume2 class="k-ico" />
-          <SpeakWave v-if="speaking" size="lg" />
+          <BaseSpeakWave v-if="speaking" size="lg" />
         </BaseButton>
         <p class="tip">听一听，戳破对的泡泡</p>
       </div>

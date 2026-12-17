@@ -28,9 +28,9 @@ import { HEROES, formById, introOf, type FlatForm } from "../../data/heroes";
 import { useRewardsStore } from "../../stores/rewards";
 import { speak, speakZh, stopSpeaking } from "../../services/speech";
 import { sfxTap } from "../../services/effects";
-import PageShell from "../../components/ui/PageShell.vue";
-import PathIcon from "../../components/PathIcon.vue";
-import SpeakWave from "../../components/ui/SpeakWave.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
+import BasePathIcon from "../../components/ui/BasePathIcon.vue";
+import BaseSpeakWave from "../../components/ui/BaseSpeakWave.vue";
 import HeroPoseStage from "../../components/treasure/HeroPoseStage.vue";
 import HeroFormThumbs from "../../components/treasure/HeroFormThumbs.vue";
 import HeroInfoPanel from "../../components/treasure/HeroInfoPanel.vue";
@@ -179,7 +179,7 @@ function goBack() {
 </script>
 
 <template>
-  <PageShell v-if="hero && currentForm" fill back-label="返回宝藏库" @back="goBack">
+  <BasePageShell v-if="hero && currentForm" fill back-label="返回宝藏库" @back="goBack">
     <template #title>
       <span
         class="hero-title"
@@ -190,9 +190,9 @@ function goBack() {
         @click="sayHero"
         @keydown.enter.prevent="sayHero"
       >
-        <PathIcon name="volume" class="hero-title__vol" />
+        <BasePathIcon name="volume" class="hero-title__vol" />
         {{ hero.name }}<span class="hero-title__en">{{ hero.en }}</span>
-        <SpeakWave v-if="speaking === 'hero'" />
+        <BaseSpeakWave v-if="speaking === 'hero'" />
       </span>
     </template>
 
@@ -238,12 +238,12 @@ function goBack() {
             >
               <span class="front-name__cn">{{ hero.name }}</span>
               <span class="front-name__en">{{ hero.en }}</span>
-              <PathIcon name="volume" class="front-name__vol" />
-              <SpeakWave v-if="speaking === 'hero'" />
+              <BasePathIcon name="volume" class="front-name__vol" />
+              <BaseSpeakWave v-if="speaking === 'hero'" />
             </div>
 
             <BaseButton variant="plain" class="detail-btn" @click="toggleFlip(true)">
-              <PathIcon name="book" />查看详情
+              <BasePathIcon name="book" />查看详情
             </BaseButton>
           </div>
         </div>
@@ -252,7 +252,7 @@ function goBack() {
         <div class="flip-face back">
           <div class="back-top">
             <BaseButton variant="plain" class="back-front" @click="toggleFlip(false)">
-              <PathIcon name="back" />返回
+              <BasePathIcon name="back" />返回
             </BaseButton>
             <span class="back-title">{{ hero.name }} · 资料</span>
           </div>
@@ -284,7 +284,7 @@ function goBack() {
       @say-name="sayFormName"
       @image-error="onPoseError"
     />
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

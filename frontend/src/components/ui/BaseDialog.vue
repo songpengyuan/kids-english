@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 通用对话框（AppDialog）
+ * 通用对话框（BaseDialog）
  *
  * 迁移（2026-12-16）：遮罩/弹层行为改由 reka-ui Dialog 原语承担
  * （role=dialog、焦点陷阱、Esc 关闭、背景 aria-hidden），视觉仍是原有

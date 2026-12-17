@@ -49,7 +49,7 @@ import { useProgressStore } from "../../stores/progress";
 import { speak, speakZh } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
 import { sfxWrong } from "../../services/effects";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import { buildPathGeometry, snakeNodes, R, ROW_H, type PathGeoItem } from "../../utils/pathGeometry";
 import { marginBefore, overhangOf } from "../../utils/pathGeometry";
@@ -524,9 +524,9 @@ function unitLesson(id: string) {
               <!-- 关卡序号：左上角白色小圆底（宝箱是奖励关不编号） -->
               <span v-if="(it as GeoItem).level!.actKey !== 'chest'" class="lv-no">{{ (it as GeoItem).level!.no }}</span>
               <!-- 宝箱关永远显示箱子图标（未解锁时整体置灰），其余未学习关显示锁 -->
-              <PathIcon v-if="(it as GeoItem).level!.actKey === 'chest'" name="chest" class="lv-ico lv-ico-chest" />
-              <PathIcon v-else-if="(it as GeoItem).state === 'locked'" name="lock" class="lv-ico lv-ico-lock" />
-              <PathIcon v-else :name="(it as GeoItem).level!.actKey" class="lv-ico" />
+              <BasePathIcon v-if="(it as GeoItem).level!.actKey === 'chest'" name="chest" class="lv-ico lv-ico-chest" />
+              <BasePathIcon v-else-if="(it as GeoItem).state === 'locked'" name="lock" class="lv-ico lv-ico-lock" />
+              <BasePathIcon v-else :name="(it as GeoItem).level!.actKey" class="lv-ico" />
               <span v-if="(it as GeoItem).stars && (it as GeoItem).level!.actKey !== 'chest'" class="lv-star" aria-hidden="true">★{{ (it as GeoItem).stars }}</span>
             </BaseButton>
             <!-- 全局第一个待玩关卡：黄色"从这里开始"引导（只显示一次，上下弹跳） -->

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * SegmentedTabs —— 分段控件（设计系统第 ③ 层）
+ * BaseSegmentedTabs —— 分段控件（设计系统第 ③ 层）
  *
  * 迁移：内部实现已替换为 shadcn-vue 的 Tabs 原语（reka-ui 提供 roving tabindex、
  * 方向键导航、aria-selected 等无障碍行为），视觉走 token 映射的 Tailwind 类。

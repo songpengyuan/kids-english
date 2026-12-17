@@ -54,6 +54,14 @@ type 前缀：feat / fix / refactor / perf / docs / test / chore（+ scope，如
 | 白屏冒烟（构建产物） | `cd frontend && node scripts/smoke.mjs` |
 | push 前全套 | `bash scripts/ci-local.sh` |
 
+## 组件命名（2026-12-17 起由 guard-ui 强制，零例外）
+
+- `src/components/ui/*.vue` **一律 `Base*`**（无业务语义的视觉/交互原语）。
+- `src/components/ui/shadcn/*` 保留上游原名（`Button`/`Dialog`/`Tabs`/`Switch`），加前缀就没法跟 shadcn 文档对照。
+- `ui/` 之外按域目录命名（`lesson/` `game/` `rewards/` …），**禁止 `Base*` / `App*`**；`App*` 前缀已整体取消。
+- 组件名 PascalCase、全局唯一；`src/components/` 根目录不放 `.vue`。
+- 新增组件：进 `ui/` 就 `Base*` + 在 `ui/index.ts` 导出 + 在 `docs/COMPONENT-LIBRARY.md` 第 2 章登记。
+
 ## 强类型约束（2026-12-17 起由 CI 强制）
 
 - `tsconfig.json`：`strict` + `noImplicitOverride` / `noFallthroughCasesInSwitch` /

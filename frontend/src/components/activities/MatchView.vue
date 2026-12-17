@@ -9,7 +9,7 @@ import { useViewport } from "../../composables/useViewport";
 import { useMatchSession } from "../../composables/useMatchSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { BookOpenText, Link2, Volume2 } from "@lucide/vue";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import StageHead from "./StageHead.vue";
 import BaseButton from "../ui/BaseButton.vue";
 

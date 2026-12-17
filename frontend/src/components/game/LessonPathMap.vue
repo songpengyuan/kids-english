@@ -22,7 +22,7 @@ import { lessonLevels, type PathLevel } from "../../data/pathLevels";
 import { useProgressStore } from "../../stores/progress";
 import { speakZh } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
@@ -156,7 +156,7 @@ function offsetOf(i: number): number {
               @click="onChestRow"
               :aria-label="chestDone ? '宝箱已领取' : chestOpenable ? '打开宝箱' : '完成全部玩法解锁宝箱'"
             >
-              <span class="lp-chest__ico"><PathIcon name="chest" /></span>
+              <span class="lp-chest__ico"><BasePathIcon name="chest" /></span>
               <span class="lp-chest__label">{{ chestDone ? "已领取" : chestOpenable ? "开宝箱！" : "宝箱" }}</span>
             </BaseButton>
           </li>
@@ -177,7 +177,7 @@ function offsetOf(i: number): number {
               @click="openNode(n)"
               :aria-label="`第${n.lv.no}关，${n.lv.name}，${n.done ? '已完成' : '去玩'}`"
             >
-              <span class="lp-node__ico"><PathIcon :name="iconOf(n.lv)" /></span>
+              <span class="lp-node__ico"><BasePathIcon :name="iconOf(n.lv)" /></span>
               <span v-if="n.done && n.stars > 0" class="lp-node__stars" aria-hidden="true">★{{ n.stars }}</span>
               <span class="lp-node__no">{{ n.lv.no }}</span>
               <span v-if="n.lv.id === currentId" class="lp-node__cue" aria-hidden="true">▶</span>

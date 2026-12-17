@@ -89,7 +89,7 @@ export const ICON_PATHS: Record<string, string[]> = {
     "M12 6.528V3a1 1 0 0 1 1-1h0",
     "M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21",
   ],
-  // 找一找：放大镜（lucide Search，圆用等价的圆弧 path 画，PathIcon 只吃 path）
+  // 找一找：放大镜（lucide Search，圆用等价的圆弧 path 画，BasePathIcon 只吃 path）
   spot: [
     "m21 21-4.34-4.34",
     "M19 11a8 8 0 1 0-16 0 8 8 0 0 0 16 0",
@@ -202,7 +202,7 @@ export const APP_ICON_PATHS: Record<string, string[]> = {
   ],
 };
 
-/** 取应用级通用图标（canvas 用不到，PathIcon 组件用） */
+/** 取应用级通用图标（canvas 用不到，BasePathIcon 组件用） */
 export function appIconPaths(key: string): string[] {
   return APP_ICON_PATHS[key] || [];
 }

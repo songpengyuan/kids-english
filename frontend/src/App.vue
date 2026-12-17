@@ -2,7 +2,7 @@
 import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { MotionConfig } from "motion-v";
-import CuteBackdrop from "./components/CuteBackdrop.vue";
+import CuteBackdrop from "./components/layout/CuteBackdrop.vue";
 import BottomNav from "./components/layout/BottomNav.vue";
 import MascotToucan from "./components/mascot/MascotToucan.vue";
 import { shouldShowNav } from "./components/layout/nav-visibility";
@@ -130,7 +130,7 @@ onMounted(() => {
 <style>
 /* ===== 全局无障碍兜底（2026-11-05 a11y 走查） =====
  * 1. 键盘焦点环：鼠标点击不出现、Tab 导航才出现的 :focus-visible 轮廓。
- *    之前只有 GamePath / SpeakText 各自实现，其余可聚焦元素键盘不可辨；
+ *    之前只有 GamePath / BaseSpeakText 各自实现，其余可聚焦元素键盘不可辨；
  *    这里对所有元素兜底（组件自己的 :focus-visible 规则更具体时优先）。
  * 2. 减弱动态效果：系统开启 prefers-reduced-motion 时，把 CSS 动画/过渡
  *    压到近零——星空、波浪、摇摆等装饰性循环动效全部停摆。

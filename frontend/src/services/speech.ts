@@ -257,7 +257,7 @@ export function stopSpeaking(): void {
 
 /* ---------- 对外接口 ---------- */
 /**
- * 当前是否有朗读在进行（响应式：供统一点读组件 SpeakText 显示波浪动画）。
+ * 当前是否有朗读在进行（响应式：供统一点读组件 BaseSpeakText 显示波浪动画）。
  * 覆盖 mp3 播放 + TTS 整条链路；stopSpeaking 掐断时同步复位。
  */
 export const speaking = ref(false);

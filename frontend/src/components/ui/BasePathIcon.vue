@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { ICON_PATHS, APP_ICON_PATHS } from "../data/pathIcons";
+import { ICON_PATHS, APP_ICON_PATHS } from "../../data/pathIcons";
 
 const props = defineProps<{ name?: string; text?: string }>();
 const paths = computed(() => (props.name ? ICON_PATHS[props.name] || APP_ICON_PATHS[props.name] || [] : []));

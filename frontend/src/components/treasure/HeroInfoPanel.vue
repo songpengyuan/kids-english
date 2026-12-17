@@ -18,8 +18,8 @@
 import { computed, ref, watch } from "vue";
 import { speakZh, stopSpeaking } from "../../services/speech";
 import { sfxTap } from "../../services/effects";
-import PathIcon from "../PathIcon.vue";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import type { HeroDetail } from "../../data/heroes";
 import BaseButton from "../ui/BaseButton.vue";
 
@@ -123,12 +123,12 @@ watch(
       @keydown.enter.prevent="sayZh('bio', detail.bio)"
     >
       <h2 class="info-h2">
-        <PathIcon name="volume" />介绍
-        <SpeakWave v-if="speaking === 'bio'" />
+        <BasePathIcon name="volume" />介绍
+        <BaseSpeakWave v-if="speaking === 'bio'" />
       </h2>
       <p class="bio">{{ detail.bio }}</p>
       <span class="tap-hint">
-        <PathIcon name="volume" />{{ speaking === "bio" ? "再点一下停止" : "点一点听介绍" }}
+        <BasePathIcon name="volume" />{{ speaking === "bio" ? "再点一下停止" : "点一点听介绍" }}
       </span>
     </section>
 
@@ -143,8 +143,8 @@ watch(
       @keydown.enter.prevent="sayZh('facts', factsText())"
     >
       <h2 class="info-h2">
-        <PathIcon name="volume" />小档案
-        <SpeakWave v-if="speaking === 'facts'" />
+        <BasePathIcon name="volume" />小档案
+        <BaseSpeakWave v-if="speaking === 'facts'" />
       </h2>
       <dl class="fact-rows">
         <div v-if="detail?.origin" class="fact-row"><dt>出身地</dt><dd>{{ detail?.origin }}</dd></div>
@@ -153,7 +153,7 @@ watch(
         <div v-if="detail?.debut" class="fact-row"><dt>首次登场</dt><dd>{{ detail?.debut }}</dd></div>
       </dl>
       <span class="tap-hint">
-        <PathIcon name="volume" />{{ speaking === "facts" ? "再点一下停止" : "点一点听档案" }}
+        <BasePathIcon name="volume" />{{ speaking === "facts" ? "再点一下停止" : "点一点听档案" }}
       </span>
     </section>
 
@@ -167,7 +167,7 @@ watch(
       <h2 class="info-h2">
         招牌技能
         <span class="tap-hint">
-          <PathIcon name="volume" />{{ skillReading ? "再点一下停止" : "点这里听全部" }}
+          <BasePathIcon name="volume" />{{ skillReading ? "再点一下停止" : "点这里听全部" }}
         </span>
       </h2>
       <div class="chips">
@@ -178,8 +178,8 @@ watch(
           :class="{ speaking: speaking === `sk-${s}` || skillReading === s }"
           @click.stop="onChipClick(s)"
         >
-          <PathIcon name="sparkles" />{{ s }}
-          <SpeakWave v-if="speaking === `sk-${s}` || skillReading === s" size="sm" />
+          <BasePathIcon name="sparkles" />{{ s }}
+          <BaseSpeakWave v-if="speaking === `sk-${s}` || skillReading === s" size="sm" />
         </BaseButton>
       </div>
     </section>
@@ -196,14 +196,14 @@ watch(
           @click="sayZh(`q-${p}`, p)"
         >
           <span class="q-mark">“</span>{{ p }}<span class="q-mark">”</span>
-          <SpeakWave v-if="speaking === `q-${p}`" size="sm" />
+          <BaseSpeakWave v-if="speaking === `q-${p}`" size="sm" />
         </BaseButton>
       </div>
     </section>
 
     <!-- 翻回正面 -->
     <BaseButton variant="plain" class="back-btn" @click="emit('back')">
-      <PathIcon name="back" />翻回正面
+      <BasePathIcon name="back" />翻回正面
     </BaseButton>
   </div>
 </template>

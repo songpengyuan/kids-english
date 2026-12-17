@@ -16,7 +16,7 @@
  */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import PageShell from "../../components/ui/PageShell.vue";
+import BasePageShell from "../../components/ui/BasePageShell.vue";
 import { activityKeys, getLesson as getLocalLesson, type Lesson } from "../../data/lessons";
 import { useContentStore } from "../../stores/content";
 import { useProgressStore } from "../../stores/progress";
@@ -214,7 +214,7 @@ function goBack() {
 </script>
 
 <template>
-  <PageShell scroll back-label="返回" @back="goBack">
+  <BasePageShell scroll back-label="返回" @back="goBack">
     <template #title><span>课程详情</span></template>
 
     <div v-if="lesson" class="about">
@@ -361,7 +361,7 @@ function goBack() {
     </div>
 
     <div v-else class="about-empty">这节课的介绍还没准备好</div>
-  </PageShell>
+  </BasePageShell>
 </template>
 
 <style scoped>

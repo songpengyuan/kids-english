@@ -12,8 +12,8 @@
  */
 import { computed } from "vue";
 import { MoreHorizontal, Share, Smartphone } from "@lucide/vue";
-import AppDialog from "./AppDialog.vue";
-import BaseButton from "./BaseButton.vue";
+import BaseDialog from "../ui/BaseDialog.vue";
+import BaseButton from "../ui/BaseButton.vue";
 import type { InstallPlatform } from "../../composables/useAddToHome";
 
 const props = defineProps<{ platform: InstallPlatform }>();
@@ -59,7 +59,7 @@ const needBrowserHint = computed(
 </script>
 
 <template>
-  <AppDialog aria-label="添加到桌面" @close="emit('close')">
+  <BaseDialog aria-label="添加到桌面" @close="emit('close')">
     <template #default="{ close }">
       <div class="addhome">
         <h2 class="addhome__title">把「丞丞ABC」放到桌面</h2>
@@ -84,7 +84,7 @@ const needBrowserHint = computed(
         <BaseButton class="addhome__ok" block @click="close">知道了</BaseButton>
       </div>
     </template>
-  </AppDialog>
+  </BaseDialog>
 </template>
 
 <style scoped>

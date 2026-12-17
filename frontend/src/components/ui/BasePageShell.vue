@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * PageShell —— 页面骨架（设计系统第 ③ 层，可复用基础组件）
+ * BasePageShell —— 页面骨架（设计系统第 ③ 层，可复用基础组件）
  *
  * 消掉子页面里重复了 13 遍的样板：
  *   <div class="view"><HeaderBar …/><div class="view-body">…</div></div>
@@ -10,19 +10,19 @@
  * 于是出现了"有的页面滚得动有的滚不动""有的被 Home 条挡住"这类不一致。
  *
  * 用法（子页面）：
- *   <PageShell title="我的卡片" icon="me" @back="router.back()">…</PageShell>
+ *   <BasePageShell title="我的卡片" icon="me" @back="router.back()">…</BasePageShell>
  * 用法（首页：无顶栏，可滚动）：
- *   <PageShell bare scroll>…</PageShell>
+ *   <BasePageShell bare scroll>…</BasePageShell>
  * 用法（居中页：空状态 / 结算）：
- *   <PageShell center>…</PageShell>
+ *   <BasePageShell center>…</BasePageShell>
  */
 import HeaderBar from "../layout/HeaderBar.vue";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "./BasePathIcon.vue";
 
 withDefaults(
   defineProps<{
     title?: string;
-    /** PathIcon 名称，渲染在标题左侧 */
+    /** BasePathIcon 名称，渲染在标题左侧 */
     icon?: string;
     showBack?: boolean;
     backLabel?: string;
@@ -60,7 +60,7 @@ const emit = defineEmits<{ back: [] }>();
     >
       <template #title>
         <slot name="title">
-          <PathIcon v-if="icon" :name="icon" class="ps-ico text-brand" />
+          <BasePathIcon v-if="icon" :name="icon" class="ps-ico text-brand" />
           <span v-if="title">{{ title }}</span>
         </slot>
       </template>

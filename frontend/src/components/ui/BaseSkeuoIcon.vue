@@ -1,24 +1,24 @@
 <script setup lang="ts">
 /**
- * SkIcon —— 拟物化图标（SKEUO-SPEC 的 L1 层）
+ * BaseSkeuoIcon —— 拟物化图标（SKEUO-SPEC 的 L1 层）
  *
  * 底部 tab 那套 3D 实物图标（黏土 claymorphism 质感），推广到页面内
  * **大尺寸、语义明确**的孩子入口。原则：能让孩子一眼认出"这是什么东西"的位置用它，
  * 紧凑的信息行（数字旁的小图标）仍用 lucide 线条图标 —— 拟物图缩到 <32px 会糊。
  *
- * 与 IconTile 的分工：
- *  · IconTile → 线条图标 + 彩色方块，能随主题变色、能表达任意语义
- *  · SkIcon   → 真实小物件图片，自带颜色不可变色，只表达"实物入口"
+ * 与 BaseIconTile 的分工：
+ *  · BaseIconTile → 线条图标 + 彩色方块，能随主题变色、能表达任意语义
+ *  · BaseSkeuoIcon   → 真实小物件图片，自带颜色不可变色，只表达"实物入口"
  *
  * 素材：frontend/public/nav/*.webp（与底部 tab 同一套，同光源同圆角语言）
  */
 import { computed } from "vue";
 
-export type SkIconName = "learn" | "listen" | "me" | "review" | "jar" | "calendar";
+export type SkeuoIconName = "learn" | "listen" | "me" | "review" | "jar" | "calendar";
 
 const props = withDefaults(
   defineProps<{
-    name: SkIconName;
+    name: SkeuoIconName;
     /** sm 28px / md 40px / lg 52px —— 低于 28px 不建议用拟物图 */
     size?: "sm" | "md" | "lg";
     /** 次要/未激活态：降饱和 + 收一点，与底部 tab 未选中态同一处理 */

@@ -12,10 +12,10 @@
  */
 import { ref } from "vue";
 import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-ui";
-import PathIcon from "../PathIcon.vue";
+import BasePathIcon from "../ui/BasePathIcon.vue";
 import HeroFormThumbs from "./HeroFormThumbs.vue";
 import type { FlatForm } from "../../data/heroes";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
@@ -71,7 +71,7 @@ function stepPose(d: number) {
       <DialogTitle class="sr-only">{{ heroName }}{{ formName }}大图</DialogTitle>
       <DialogDescription class="sr-only">放大查看英雄形态图片，可切换姿势与形态</DialogDescription>
       <BaseButton variant="plain" class="zoom-close" aria-label="关闭大图" @click="requestClose">
-        <PathIcon name="close" />
+        <BasePathIcon name="close" />
       </BaseButton>
 
       <div class="zoom-stage" :style="{ '--tone': tone }">
@@ -92,7 +92,7 @@ function stepPose(d: number) {
           aria-label="上一张"
           @click="stepPose(-1)"
         >
-          <PathIcon name="chevron-left" />
+          <BasePathIcon name="chevron-left" />
         </BaseButton>
         <BaseButton variant="plain"
           v-if="poses.length > 1"
@@ -100,7 +100,7 @@ function stepPose(d: number) {
           aria-label="下一张"
           @click="stepPose(1)"
         >
-          <PathIcon name="chevron-right" />
+          <BasePathIcon name="chevron-right" />
         </BaseButton>
       </div>
 
@@ -112,8 +112,8 @@ function stepPose(d: number) {
         @click="emit('sayName')"
         @keydown.enter.prevent="emit('sayName')"
       >
-        {{ heroName }} · {{ formName }} <PathIcon name="volume" />
-        <SpeakWave v-if="speaking" />
+        {{ heroName }} · {{ formName }} <BasePathIcon name="volume" />
+        <BaseSpeakWave v-if="speaking" />
       </p>
 
       <HeroFormThumbs

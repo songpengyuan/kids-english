@@ -19,7 +19,7 @@ import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
-import SpeakWave from "../ui/SpeakWave.vue";
+import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import GameHud from "./GameHud.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
         <div class="prompt">
           <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
             <Volume2 class="k-ico" />
-            <SpeakWave v-if="speaking" size="lg" />
+            <BaseSpeakWave v-if="speaking" size="lg" />
           </BaseButton>
           <p class="tip">听一听，接住落下来的小伙伴</p>
           <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>

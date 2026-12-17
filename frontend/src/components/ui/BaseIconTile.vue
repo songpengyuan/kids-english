@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * IconTile —— 图标砖（设计系统第 ③ 层）
+ * BaseIconTile —— 图标砖（设计系统第 ③ 层）
  *
  * 迁移（2026-12-16）：布局/尺寸改走 Tailwind token 工具类，配色仍复用
  * 全局 .tone-* 色调板（全站唯一允许的彩色来源）。
