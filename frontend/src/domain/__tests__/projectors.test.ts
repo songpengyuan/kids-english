@@ -33,7 +33,7 @@ function setup() {
 }
 
 describe("mastery projector", () => {
-  it("item_answered：答对记 correct:1，答错记 wrong:1", () => {
+  it("item_answered：答对记 correct:1，答错记 wrong:1（都带 answered 分母）", () => {
     const { bus, progress } = setup();
     bus.emit("item_answered", {
       lessonId: "l4",
@@ -43,7 +43,12 @@ describe("mastery projector", () => {
       activity: "quiz",
       source: "lesson",
     });
-    expect(progress.recordWord).toHaveBeenCalledWith("l4", "boat", { correct: 1 });
+    // 首答就对 → 分子分母都 +1（家长报告算首答率的唯一来源）
+    expect(progress.recordWord).toHaveBeenCalledWith("l4", "boat", {
+      correct: 1,
+      answered: 1,
+      firstTryRight: 1,
+    });
 
     bus.emit("item_answered", {
       lessonId: "l4",
@@ -53,7 +58,8 @@ describe("mastery projector", () => {
       activity: "quiz",
       source: "lesson",
     });
-    expect(progress.recordWord).toHaveBeenCalledWith("l4", "sea", { wrong: 1 });
+    // 答错：只进分母，不动分子
+    expect(progress.recordWord).toHaveBeenCalledWith("l4", "sea", { wrong: 1, answered: 1 });
     expect(progress.recordWord).toHaveBeenCalledTimes(2);
   });
 

@@ -28,6 +28,17 @@ export interface WordStat {
   correct?: number;
   /** 答错次数（选错/连错/跟读 retry） */
   wrong?: number;
+  /**
+   * 作答次数（= correct + wrong，单独存是为了老数据也能算"首答率"分母）。
+   * 由 domain 的 mastery 投影器按 item_answered 累加，不单独维护。
+   */
+  answered?: number;
+  /**
+   * 首答就对的次数（item_answered 里 firstTry=true 的那些）。
+   * 家长报告的核心指标：首答率 = firstTryRight / answered，
+   * 「会了但第一下总选错」= 认读不牢，正是最该被看见的一类弱项。
+   */
+  firstTryRight?: number;
   /** 最近一次活动的毫秒时间戳（家长报告按"今天"过滤用） */
   lastAt?: number;
   /** 间隔重复：记忆阶段（0..4，4 = 已掌握）；老数据在 load() 时折算 */
@@ -96,6 +107,10 @@ export interface ReviewItem {
   correct: number;
   wrong: number;
   seen: number;
+  /** 作答次数（首答率分母；老数据/未上报时缺省 → 报告按"没数据"处理，不硬算 0） */
+  answered?: number;
+  /** 首答就对的次数（首答率分子） */
+  firstTryRight?: number;
 }
 
 /**
@@ -207,5 +222,11 @@ export function srsOf(w: WordStat, now: number): SrsState {
 }
 
 export function countsOf(w: WordStat) {
-  return { correct: w.correct || 0, wrong: w.wrong || 0, seen: w.seen || 0 };
+  return {
+    correct: w.correct || 0,
+    wrong: w.wrong || 0,
+    seen: w.seen || 0,
+    answered: w.answered || 0,
+    firstTryRight: w.firstTryRight || 0,
+  };
 }

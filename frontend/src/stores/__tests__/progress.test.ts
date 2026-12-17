@@ -58,6 +58,19 @@ describe("progress store · 单词 SRS", () => {
     expect(p.progress.l4.words!.boat.stage).toBe(0);
   });
 
+  it("首答计数：answered 累计作答，firstTryRight 只数第一下就对", () => {
+    const p = useProgressStore();
+    p.recordWord("l4", "boat", { correct: 1, answered: 1, firstTryRight: 1 });
+    p.recordWord("l4", "boat", { wrong: 1, answered: 1 });
+    p.recordWord("l4", "boat", { correct: 1, answered: 1 });
+    const w = p.progress.l4.words!.boat;
+    expect(w.answered).toBe(3);
+    expect(w.firstTryRight).toBe(1);
+    // 弱词条目要带出这两个数（家长报告"首答 1/3"直接用它）
+    const item = p.getUnmasteredWords().find((x) => x.wordId === "boat")!;
+    expect([item.answered, item.firstTryRight]).toEqual([3, 1]);
+  });
+
   it("只在看图学词点读过（seen）不改 SRS 阶段", () => {
     const p = useProgressStore();
     p.recordWord("l4", "boat", { seen: 1 });

@@ -122,6 +122,8 @@ const weakByLesson = computed(() => {
       emoji: meta?.emoji || "🔤",
       correct: w.correct,
       wrong: w.wrong,
+      answered: w.answered,
+      firstTryRight: w.firstTryRight,
       stage: w.stage,
       dueText: dueText(w.dueAt),
     });
@@ -145,6 +147,30 @@ const dimRows = computed(() => {
     hint: DIMENSION_HINTS[dim],
     ...s[dim],
   }));
+});
+
+/**
+ * 首答正确率（家长报告核心指标之一）：
+ * 分子 = 第一下就答对的次数，分母 = 作答次数。
+ * 为什么单列：正确率会被"错了再改"抬高，看不出"会但不熟"；首答率才直接反映
+ * 反应速度与稳定度——换算下来最该被家长注意的一类弱项就是"对得多、首答率低"。
+ * 老数据没有 answered 字段 → 该词不参与统计（不硬算成 0，避免误伤）。
+ */
+const firstTry = computed(() => {
+  let right = 0;
+  let total = 0;
+  for (const id of Object.keys(progress.progress)) {
+    if (id.startsWith("_")) continue;
+    const words = progress.progress[id]?.words;
+    if (!words) continue;
+    for (const wid of Object.keys(words)) {
+      const w = words[wid];
+      if (!w.answered) continue;
+      total += w.answered;
+      right += Math.min(w.firstTryRight || 0, w.answered);
+    }
+  }
+  return { right, total, pct: total ? Math.round((right / total) * 100) : null };
 });
 
 /** 今天到期数按"能在词库中出题"的口径算，和复习页显示的数字保持一致 */
@@ -231,7 +257,16 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
           <span class="kv__k">今天到期</span>
           <span class="kv__v" :class="{ 'kv__v--bad': dueCount > 0 }">{{ dueCount }} 个</span>
         </div>
+        <div class="kv__item">
+          <span class="kv__k">首答正确率</span>
+          <span class="kv__v" :class="{ 'kv__v--ok': firstTry.pct !== null && firstTry.pct >= 80 }">
+            {{ firstTry.pct === null ? "还没数据" : firstTry.pct + "%" }}
+          </span>
+        </div>
       </div>
+      <p v-if="firstTry.pct !== null" class="sub-line">
+        首答正确率：第一下就答对的 {{ firstTry.right }} / {{ firstTry.total }} 次（比"改对后的正确率"更能看出是不是真熟了）
+      </p>
       <div class="kv dims">
         <div v-for="row in dimRows" :key="row.dim" class="kv__item">
           <span class="kv__k">{{ row.label }}<i class="dim-hint">{{ row.hint }}</i></span>
@@ -272,6 +307,7 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
               {{ w.emoji }} {{ w.en }} <i>{{ w.zh }}</i>
               <b class="chip__wrong">错 {{ w.wrong }}</b>
               <b class="chip__right">对 {{ w.correct }}</b>
+              <b v-if="w.answered" class="chip__first">首答 {{ w.firstTryRight }}/{{ w.answered }}</b>
               <b class="chip__due">{{ w.dueText }}</b>
             </span>
           </div>
@@ -451,6 +487,11 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
   color: var(--ok-dark);
   font-size: var(--fs-small);
   font-weight: var(--fw-strong);
+}
+.chip__first {
+  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
 }
 .chip__due {
   color: var(--ink-faint);

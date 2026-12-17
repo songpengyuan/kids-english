@@ -41,7 +41,13 @@ export interface WordMasteryDomain {
   recordWord: (
     lessonId: string,
     wordId: string,
-    delta: { seen?: number; correct?: number; wrong?: number }
+    delta: {
+      seen?: number;
+      correct?: number;
+      wrong?: number;
+      answered?: number;
+      firstTryRight?: number;
+    }
   ) => void;
   /**
    * 维度化记忆更新（阶段 2 · FSRS-lite）：按评分推进某维度记忆状态。
@@ -77,7 +83,13 @@ export function createWordMastery(opts: {
   function recordWord(
     lessonId: string,
     wordId: string,
-    delta: { seen?: number; correct?: number; wrong?: number }
+    delta: {
+      seen?: number;
+      correct?: number;
+      wrong?: number;
+      answered?: number;
+      firstTryRight?: number;
+    }
   ) {
     const l = (progress[lessonId] || { words: {} }) as ProgressMap[string];
     l.words = l.words || {};
@@ -92,6 +104,9 @@ export function createWordMastery(opts: {
     if (delta.seen) w.seen = (w.seen || 0) + delta.seen;
     if (delta.correct) w.correct = (w.correct || 0) + delta.correct;
     if (delta.wrong) w.wrong = (w.wrong || 0) + delta.wrong;
+    // 首答率口径：分母 = 作答次数，分子 = 第一下就对的次数（家长报告用）
+    if (delta.answered) w.answered = (w.answered || 0) + delta.answered;
+    if (delta.firstTryRight) w.firstTryRight = (w.firstTryRight || 0) + delta.firstTryRight;
     // 间隔重复：答错打回 stage 0，答对进一级（1/3/7/14 天 → 掌握）
     const prevSrs: SrsState =
       typeof w.stage === "number" && typeof w.dueAt === "number"

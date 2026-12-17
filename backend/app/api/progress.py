@@ -32,10 +32,14 @@ def _child_belongs(conn, child_id: int, family_id: int) -> bool:
 
 
 def _merge_word(existing: dict, incoming: dict) -> dict:
-    """逐词合并：seen/correct/wrong 取 max；lastAt 取较新，SRS 状态跟随较新活动；
-    dims（维度化记忆）逐维度按 lastAt 取较新。"""
+    """逐词合并：seen/correct/wrong/answered/firstTryRight 取 max；lastAt 取较新，
+    SRS 状态跟随较新活动；dims（维度化记忆）逐维度按 lastAt 取较新。
+
+    answered/firstTryRight 是家长报告"首答正确率"的分子/分母（2026-12-17）：
+    必须和 correct/wrong 一样按 max 合并，否则两台设备各玩一半时后上报的一侧
+    会把另一侧的首答次数覆盖掉，报告里的比率就偏了。"""
     merged = {**existing, **incoming}
-    for k in ("seen", "correct", "wrong"):
+    for k in ("seen", "correct", "wrong", "answered", "firstTryRight"):
         a, b = existing.get(k, 0) or 0, incoming.get(k, 0) or 0
         if a or b:
             merged[k] = max(a, b)

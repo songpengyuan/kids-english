@@ -13,7 +13,12 @@ export function registerMasteryProjector(
   deps: Pick<ProjectorDependencies, "progress">
 ): Unregister {
   const offAnswered = bus.on("item_answered", ({ payload }) => {
-    const delta = payload.correct ? { correct: 1 } : { wrong: 1 };
+    // answered 是"作答次数"分母（老数据没有它，补上后首答率才可算）；
+    // firstTryRight 只在"第一下就选对/说对"时累加 —— 这是家长报告里
+    // "会但第一下总错"这类弱项的唯一证据来源。
+    const delta = payload.correct
+      ? { correct: 1, answered: 1, ...(payload.firstTry ? { firstTryRight: 1 } : {}) }
+      : { wrong: 1, answered: 1 };
     deps.progress().recordWord(payload.lessonId, payload.wordId, delta);
   });
 

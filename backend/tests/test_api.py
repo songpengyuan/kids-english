@@ -608,6 +608,22 @@ class TestConcurrency:
         assert words["sea"]["wrong"] == 1         # 另一端未动保留
         assert words["sea"]["lastAt"] == 900      # 较新的 lastAt 保留
 
+    def test_words_merge_first_try_counters(self):
+        """首答率分子/分母也要按 max 合并：不然两台设备各玩一半会互相覆盖。"""
+        token = _auth()
+        cid = self._child(token)
+        self._put(token, cid, {"l4": {"words": {"sea": {"answered": 4, "firstTryRight": 3, "lastAt": 800}}}})
+        # 另一端：作答更多，但首答次数更少（不会更差的数据也不能被压回去）
+        self._put(token, cid, {"l4": {"words": {"sea": {"answered": 6, "firstTryRight": 4, "lastAt": 900}}}})
+        w = self._get(token, cid)["data"]["l4"]["words"]["sea"]
+        assert w["answered"] == 6
+        assert w["firstTryRight"] == 4
+        # 反向：旧数据上报不得把更大的计数改小
+        self._put(token, cid, {"l4": {"words": {"sea": {"answered": 2, "firstTryRight": 1, "lastAt": 700}}}})
+        w = self._get(token, cid)["data"]["l4"]["words"]["sea"]
+        assert w["answered"] == 6
+        assert w["firstTryRight"] == 4
+
     def test_word_dims_merge_per_dimension(self):
         """阶段 2 维度化记忆：listen/read/speak 各维度独立按 lastAt 取较新，另一端已有维度不丢。"""
         token = _auth()
