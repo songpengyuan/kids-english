@@ -13,7 +13,7 @@
  * 闯关身份（questMode/关卡序号/下一关）在 useQuest 中，本模块通过
  * quest 对象协作：quest.finish() 在结算时被调用，驱动关卡完成大画面。
  */
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, onUnmounted, ref, watch, type ComputedRef, type Ref } from "vue";
 import type { Router, RouteLocationNormalizedLoadedGeneric } from "vue-router";
 import { splitActKey, type Lesson } from "../data/lessons";
 import { lessonLevels } from "../data/pathLevels";
@@ -23,6 +23,7 @@ import { bigCelebrate, celebrate } from "../services/effects";
 import { speak } from "../services/speech";
 import { hapticTap } from "../services/haptics";
 import { track } from "../services/telemetry";
+import { traceStepAbandon, traceStepDone, traceStepStart } from "../services/stepTrace";
 import { emitSessionCompleted } from "../domain";
 import { useMascot } from "./useMascot";
 
@@ -113,6 +114,54 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
    *  所以不能就地读 stage —— 那样埋点里的 activity 会全变成 "result"。 */
   let actKey = "";
 
+  /* ---------- 每步退出率（step trace，见 services/stepTrace.ts） ----------
+   * 只回答"点进玩法后有多少次没玩完就走"。三处打点：
+   *   openStep  —— open()/boot() 真正切到某个玩法时（同局重入幂等，boot 会被
+   *                路由 watch 重复调用，不幂等就会把进入次数记成两倍）；
+   *   closeStep(true)  —— finishSession（已经走到结算）；
+   *   closeStep(false) —— 从玩法离开到 menu/result、页面卸载、pagehide。 */
+  let stepOpen = false;
+  let stepLessonId = "";
+  let stepActivity = "";
+  /** menu / result 是"壳"，其余都算正在玩 */
+  const isPlayable = (s: LessonStage) => s !== "menu" && s !== "result";
+
+  function closeStep(done: boolean) {
+    if (!stepOpen) return;
+    stepOpen = false;
+    if (done) traceStepDone(stepLessonId, stepActivity);
+    else traceStepAbandon(stepLessonId, stepActivity);
+  }
+
+  function openStep(lessonId: string, activity: string) {
+    // 同一局被重复调用（boot 的幂等重入）：不重记进入，也不误判上一次是退出
+    if (stepOpen && stepLessonId === lessonId && stepActivity === activity) return;
+    // 直接从一个玩法切到另一个（中途换玩法）：上一局算退出
+    closeStep(false);
+    stepOpen = true;
+    stepLessonId = lessonId;
+    stepActivity = activity;
+    traceStepStart(lessonId, activity);
+  }
+
+  // 从玩法离开到壳（回菜单 / 返回 / 结算）→ 没结算的那次就是退出。
+  // 结算路径会先 closeStep(true)，这里的 closeStep(false) 因 stepOpen=false 自动空转。
+  watch(stage, (next, prev) => {
+    if (prev === undefined || !isPlayable(prev)) return;
+    if (isPlayable(next)) return; // 玩法之间互切由 openStep 负责，别在这里重复记
+    closeStep(false);
+  });
+
+  // 关页面 / 关标签 / PWA 被划掉：iOS 上不一定有 beforeunload，pagehide 最可靠
+  if (typeof window !== "undefined") {
+    const onPageHide = () => closeStep(false);
+    window.addEventListener("pagehide", onPageHide);
+    onUnmounted(() => {
+      window.removeEventListener("pagehide", onPageHide);
+      closeStep(false);
+    });
+  }
+
   /* ---------- 引导（路由解析） ---------- */
   function boot() {
     if (lesson.value) progress.setLastLesson(lesson.value.id);
@@ -132,6 +181,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
         stage.value = (a.game === "song" ? "song" : splitActKey(a.key).act) as LessonStage;
         actStart = Date.now();
         actKey = a.key;
+        openStep(lesson.value?.id ?? "", a.key);
       } else {
         stage.value = "menu";
       }
@@ -141,6 +191,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
       stage.value = s as LessonStage;
       actStart = Date.now();
       actKey = a.key;
+      openStep(lesson.value?.id ?? "", a.key);
     } else {
       // 无直达 stage（含 URL 从玩法回退到 /course/:id）：回菜单，
       // 并报出主题歌名（英文），给孩子"这一课唱什么"的预期
@@ -163,6 +214,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     stage.value = key;
     const lid = lesson.value?.id;
     if (!lid) return;
+    openStep(lid, a.key);
     router.replace(
       quest.questMode.value
         ? `/course/${lid}/game/quest?step=${a.key}`
@@ -231,6 +283,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     const durationSec = actStart ? (Date.now() - actStart) / 1000 : 0;
     actStart = 0;
     actKey = "";
+    closeStep(true);
     emitSessionCompleted({ ...info, durationSec });
   }
 

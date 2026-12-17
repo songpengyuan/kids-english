@@ -16,7 +16,7 @@
  * 两档，不再各写 11/12/13/14px——在 iPad 上整表会随流体字号一起放大，家长更好读。
  */
 import { computed } from "vue";
-import { lessons } from "../../data/lessons";
+import { ACT_NAMES, lessons, splitActKey } from "../../data/lessons";
 import { isLessonKey, useProgressStore } from "../../stores/progress";
 import { useRewardsStore } from "../../stores/rewards";
 import { FORM_TOTAL } from "../../data/heroes";
@@ -27,6 +27,7 @@ import BasePageShell from "../../components/ui/BasePageShell.vue";
 import MasteryTrend from "../../components/report/MasteryTrend.vue";
 import WeeklyActiveCard from "../../components/report/WeeklyActiveCard.vue";
 import { dueWords } from "../../utils/reviewQueue";
+import { stepSummary } from "../../services/stepTrace";
 import { DIMENSION_HINTS, DIMENSION_LABELS, SKILL_DIMENSIONS } from "../../domain/learning";
 import BasePathIcon from "../../components/ui/BasePathIcon.vue";
 import ShellIcon from "../../components/rewards/ShellIcon.vue";
@@ -38,6 +39,28 @@ const router = useRouter();
 
 /** 全词库（词 id → 词面信息） */
 const allWords = lessons.flatMap((l) => l.words);
+
+/**
+ * 每步退出率（近 7 天，仅本设备）——见 services/stepTrace.ts 的口径说明。
+ * 只列进入次数最多的 6 个玩法：家长扫一眼就能看出"哪个玩法被中途放弃得最多"，
+ * 全列出来反而看不出重点。
+ */
+const stepReport = computed(() => {
+  const { rows, totals } = stepSummary(7);
+  const list = rows.slice(0, 6).map((r) => {
+    const { act } = splitActKey(r.activity);
+    return {
+      key: `${r.lessonId}:${r.activity}`,
+      label: `${r.lessonId.toUpperCase()} · ${ACT_NAMES[act] ?? act}`,
+      started: r.started,
+      done: r.done,
+      /** 中途退出率：分母用"进入"，因为还有可能正玩着的局没结算 */
+      quitPct: r.started ? Math.round((r.abandoned / r.started) * 100) : 0
+    };
+  });
+  const quitPct = totals.started ? Math.round((totals.abandoned / totals.started) * 100) : 0;
+  return { list, totals, quitPct };
+});
 
 function fmtDuration(sec: number) {
   const s = Math.max(0, Math.round(sec));
@@ -277,6 +300,28 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
       <MasteryTrend :days="trendDays" />
     </section>
 
+    <!-- 每步退出率：点进玩法但没玩完就走了多少次（玩法手感/难度的信号） -->
+    <section v-if="stepReport.list.length" class="card">
+      <h3 class="card-title">玩法完成情况（近 7 天）</h3>
+      <p class="sub-line">
+        进入 {{ stepReport.totals.started }} 次、玩到结算 {{ stepReport.totals.done }} 次，中途退出
+        <b :class="{ 'kv__v--bad': stepReport.quitPct >= 30 }">{{ stepReport.quitPct }}%</b>
+      </p>
+      <div class="step-table">
+        <div v-for="row in stepReport.list" :key="row.key" class="step-row">
+          <span class="step-row__name">{{ row.label }}</span>
+          <span class="step-row__num">进入 {{ row.started }}</span>
+          <span class="step-row__num">玩完 {{ row.done }}</span>
+          <span class="step-row__num" :class="{ 'step-row__num--bad': row.quitPct >= 30 }">退出 {{ row.quitPct }}%</span>
+        </div>
+      </div>
+      <p class="sub-line">
+        退出 = 进了这个玩法但没玩到结算就走（回菜单、换玩法、关页面）。<b>退出 ≠ 不会</b>：孩子常是玩一半想换个花样，
+        真正要看的是差异——同一个玩法反复被退，多半是这个玩法的节奏或难度有问题。
+      </p>
+      <p class="sub-line">统计只覆盖这台设备（诊断数据，不上云、不参与星级）。</p>
+    </section>
+
     <!-- 今日单词明细 -->
     <section class="card">
       <h3 class="card-title">今天学了哪些词（{{ todayWords.length }}）</h3>
@@ -441,6 +486,43 @@ const weakTotal = computed(() => weakByLesson.value.reduce((s, g) => s + g.list.
   font-weight: var(--fw-strong);
 }
 .row__bad {
+  color: var(--red);
+  font-weight: var(--fw-strong);
+}
+
+/* ---------- 玩法完成情况（每步退出率） ---------- */
+.step-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--gap-s) 0;
+  /* iPad 横屏卡片有 1400+px 宽：不限宽的话"进入 9"和玩法名之间空出一大片，
+     眼睛要横跳着读。限在 640px 内，四列自然凑成一团 */
+  max-width: 640px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 1.7fr 0.8fr 0.8fr 0.9fr;
+  align-items: center;
+  gap: var(--gap-xs);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-mid);
+  color: var(--ink);
+  padding: 5px var(--gap-s);
+  border-radius: var(--radius-s);
+}
+.step-row:nth-child(2n) {
+  background: var(--bg);
+}
+.step-row__name {
+  font-weight: var(--fw-strong);
+}
+.step-row__num {
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.step-row__num--bad {
   color: var(--red);
   font-weight: var(--fw-strong);
 }

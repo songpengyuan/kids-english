@@ -10,7 +10,7 @@
  *    庆祝档位（3 星双彩带 / 低星小彩带）、闯关模式触发 quest.finish。
  */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { computed, defineComponent, ref, type ComputedRef } from "vue";
+import { computed, defineComponent, nextTick, ref, type ComputedRef } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { createMemoryHistory, createRouter, useRoute, type Router } from "vue-router";
@@ -21,6 +21,7 @@ import { useStreakStore } from "../../stores/streak";
 import { useQuest, type QuestAct } from "../useQuest";
 import { useLessonFlow, type UseLessonFlow } from "../useLessonFlow";
 import { useMascot } from "../useMascot";
+import { stepSummary } from "../../services/stepTrace";
 
 vi.mock("../../services/effects", () => ({ bigCelebrate: vi.fn(), celebrate: vi.fn() }));
 vi.mock("../../services/speech", () => ({ speak: vi.fn(), speakZh: vi.fn() }));
@@ -399,5 +400,80 @@ describe("useLessonFlow 埋点（ADR-004）", () => {
     vi.advanceTimersByTime(2000);
     flow.afterGame(3);
     expect(payloadsOf("level_pass")).toHaveLength(0);
+  });
+});
+
+/**
+ * 每步退出率（2026-12-17）：口径见 services/stepTrace.ts。
+ * 这里守的是**流程层不会记错**：结算算完成、离开算退出、换玩法不重复算进入、
+ * boot 幂等重入（路由 watch 会重复调）不能把进入数翻倍。
+ */
+describe("useLessonFlow 每步退出率", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  /** 取某个玩法的统计（无记录时返回 undefined） */
+  const rowOf = (activity: string) => stepSummary(7).rows.find((r) => r.activity === activity);
+
+  it("open 进入 → afterGame 结算：记 1 次进入 + 1 次玩完，不算退出", async () => {
+    const { flow } = await bootHost("/course/l4");
+    flow.boot();
+    flow.open(acts[0]);
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 0, abandoned: 0 });
+    flow.afterGame(2);
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 1, abandoned: 0 });
+  });
+
+  it("进入后回菜单：算 1 次中途退出，不算玩完", async () => {
+    const { flow } = await bootHost("/course/l4");
+    flow.boot();
+    flow.open(acts[0]);
+    await nextTick();
+    flow.toMenu();
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 0, abandoned: 1 });
+  });
+
+  it("玩法之间直接互切：上一局算退出，新的一局重新记进入（不叠同一条）", async () => {
+    const { flow } = await bootHost("/course/l4");
+    flow.boot();
+    flow.open(acts[0]);
+    await nextTick();
+    flow.open(acts[1]);
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 0, abandoned: 1 });
+    expect(rowOf("quiz")).toMatchObject({ started: 1, done: 0, abandoned: 0 });
+  });
+
+  it("结算后再离开不会把已完成的一局记成退出", async () => {
+    const { flow } = await bootHost("/course/l4");
+    flow.boot();
+    flow.open(acts[0]);
+    flow.afterGame(3);
+    await nextTick();
+    flow.toMenu();
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 1, abandoned: 0 });
+  });
+
+  it("boot 幂等：同一玩法被重复引导只记一次进入", async () => {
+    const { flow } = await bootHost("/course/l4/learn");
+    flow.boot();
+    flow.boot();
+    await nextTick();
+    expect(rowOf("learn")).toMatchObject({ started: 1 });
+  });
+
+  it("组件卸载（关页面）时还没结算的那局记退出", async () => {
+    const { wrapper, flow } = await bootHost("/course/l4");
+    flow.boot();
+    flow.open(acts[0]);
+    await nextTick();
+    wrapper.unmount();
+    expect(rowOf("learn")).toMatchObject({ started: 1, done: 0, abandoned: 1 });
   });
 });
