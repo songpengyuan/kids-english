@@ -427,7 +427,6 @@ onBeforeUnmount(() => {
             wob: wobId === opt.id,
             right: hitId === opt.id,
             aimed: Math.abs(angleOfSlot(i) - aimDeg) <= HIT_TOLERANCE && !hitId,
-            'teach-ring': taught === opt.id,
           },
         ]"
         :style="slotOf(i)"
@@ -440,7 +439,7 @@ onBeforeUnmount(() => {
         @keydown.enter.prevent="onBalloonTap(i)"
         @keydown.space.prevent="onBalloonTap(i)"
       >
-        <span class="balloon-body">
+        <span class="balloon-body" :class="{ 'teach-ring': taught === opt.id }">
           <span class="pic">
             <span v-if="opt.color" class="dot" :style="{ background: opt.color }"></span>
             <img

@@ -128,8 +128,8 @@ const waves = computed<number[][]>(() => {
 .ghud-seeds {
   display: flex;
   align-items: center;
-  /* 浪间距比浪内间距大 2 倍，缝才看得出来 */
-  gap: clamp(7px, 1.5vmin, 12px);
+  /* 浪间距 ≈ 浪内间距的 3 倍，缝才看得出来（390 宽实测 3px vs 11px） */
+  gap: clamp(10px, 2.8vmin, 16px);
   padding: 4px clamp(8px, 1.4vw, 12px);
   border-radius: 999px;
   background: var(--adv-panel-edge);

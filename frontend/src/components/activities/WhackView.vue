@@ -245,8 +245,8 @@ onBeforeUnmount(() => {
         :class="{
           filled: Boolean(wordAt(n - 1)),
           bonked: wordAt(n - 1) && bonked === wordAt(n - 1)!.id,
-          dipped: wordAt(n - 1) && dipped === wordAt(n - 1)!.id,
-          'teach-ring': wordAt(n - 1) && taught === wordAt(n - 1)!.id        }"
+          dipped: wordAt(n - 1) && dipped === wordAt(n - 1)!.id
+        }"
       >
         <!-- pit：洞口正方形，边长 = min(格子宽, 格子高)。
              桌面宽屏格子是「宽而矮」，只按宽度算土堆就会撑破行、压到下一行；
@@ -257,6 +257,7 @@ onBeforeUnmount(() => {
           <BaseButton variant="plain"
             v-if="wordAt(n - 1)"
             class="mole"
+            :class="{ 'teach-ring': taught === wordAt(n - 1)!.id }"
             data-haptic
             :aria-label="wordAt(n - 1)!.en"
             @click="onHole(n - 1)"

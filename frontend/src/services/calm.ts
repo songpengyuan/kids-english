@@ -35,8 +35,11 @@ function apply(on: boolean) {
   else delete document.documentElement.dataset.calm;
 }
 
-/** 模块加载时应用一次（main.ts 里紧跟 initTheme 调用），避免首屏闪一下飘浮 */
+/** 模块加载时应用一次（main.ts 里紧跟 initTheme 调用），避免首屏闪一下飘浮。
+ *  每次调用都重读 localStorage：同设备多标签页、或上一会话改过开关时，
+ *  内存里的 ref 可能落后于磁盘上的偏好。 */
 export function initCalm(): boolean {
+  calmOn.value = read();
   apply(calmOn.value);
   return calmOn.value;
 }
