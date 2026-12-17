@@ -11,11 +11,12 @@
  *
  * 语义与旧顶栏一致：回家 = 退出（仍弹确认）；指示灯 = done/total。
  */
+import { computed } from "vue";
 import BasePathIcon from "../ui/BasePathIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import Progress from "../ui/shadcn/Progress.vue";
 
-defineProps<{
+const props = defineProps<{
   /** 已完成步数 */
   done: number;
   /** 本局总步数（0 = 不计步的玩法，只显示玩法名） */
@@ -25,6 +26,27 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ home: [] }>();
+
+/**
+ * 进度点分浪（P1）：24 个点连成一串，5 岁数不清"还剩几个"，也看不出节奏。
+ * 按每浪 ≤8 步切成几段（24 → 3×8，12 → 2×6），浪与浪之间留一道明显的缝：
+ * 孩子看到的是"三小排"，一眼能说"我做到第二排了"，而不是"一串点还剩好多"。
+ * 分组只影响视觉，aria 语义仍由 Progress 的 value/max 提供。
+ */
+const WAVE_MAX = 8;
+const waves = computed<number[][]>(() => {
+  const n = props.total;
+  if (n <= 0) return [];
+  const count = Math.max(1, Math.ceil(n / WAVE_MAX));
+  const size = Math.ceil(n / count);
+  const out: number[][] = [];
+  for (let start = 1; start <= n; start += size) {
+    const wave: number[] = [];
+    for (let i = start; i < start + size && i <= n; i++) wave.push(i);
+    out.push(wave);
+  }
+  return out;
+});
 </script>
 
 <template>
@@ -43,7 +65,9 @@ const emit = defineEmits<{ home: [] }>();
     >
       <template #indicator>
         <span class="ghud-seeds">
-          <i v-for="n in total" :key="n" :class="{ on: n <= done }"></i>
+          <span v-for="(wave, wi) in waves" :key="wi" class="ghud-wave">
+            <i v-for="n in wave" :key="n" :class="{ on: n <= done }"></i>
+          </span>
         </span>
       </template>
     </Progress>
@@ -104,11 +128,17 @@ const emit = defineEmits<{ home: [] }>();
 .ghud-seeds {
   display: flex;
   align-items: center;
-  gap: clamp(3px, 0.7vmin, 6px);
+  /* 浪间距比浪内间距大 2 倍，缝才看得出来 */
+  gap: clamp(7px, 1.5vmin, 12px);
   padding: 4px clamp(8px, 1.4vw, 12px);
   border-radius: 999px;
   background: var(--adv-panel-edge);
   box-shadow: inset 0 2px 4px var(--sk-base);
+}
+.ghud-wave {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.7vmin, 6px);
 }
 .ghud-trail i {
   flex: none;

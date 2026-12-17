@@ -20,6 +20,7 @@ import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
+import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
@@ -39,6 +40,8 @@ const FIELD_SLOTS = [0, 2, 6, 8, 1, 3, 5, 7, 4];
 
 const bonked = ref<string | null>(null);
 const dipped = ref<string | null>(null);
+/** 答错教学的"正确答案"：金圈标出 + 读一遍（见 onWrong） */
+const taught = ref<string | null>(null);
 const speaking = ref(false);
 const imgFail = ref<Record<string, boolean>>({});
 /** 连中次数：拍对 +1，拍错清零；≥2 才露徽章 */
@@ -70,7 +73,8 @@ const session = useQuizSession<Word>(() => props.words, {
     sfxPop(combo.value);
     hapticSuccess();
     bonked.value = w.id;
-    if (combo.value >= 2) celebrate();
+    // 礼花是"全屏级"事件：连中 5 才配放（2 连太常见，放多了就不稀奇了）
+    if (combo.value >= 5) celebrate();
     emitItemAnswered({
       lessonId: w.lessonId,
       wordId: w.id,
@@ -86,7 +90,8 @@ const session = useQuizSession<Word>(() => props.words, {
     } else {
       const shownAt = Date.now();
       void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
-        later(advance, Math.max(0, 780 - (Date.now() - shownAt)));
+        // 读完等一小会儿就走，但这段时间里孩子一点就立刻翻页（useAdvanceSoon）
+        soon.start(Math.max(0, 780 - (Date.now() - shownAt)));
       });
     }
   },
@@ -106,8 +111,13 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       if (dipped.value === picked.id) dipped.value = null;
     }, 620);
-    // 不念被拍错的动物：再听一遍题目（后半局仍是 Find the …）。
-    void playTarget();
+    // 答错教学（P0）：不再只"红一下就算了"——把正确答案用金圈标出来并读一遍。
+    // 孩子要自己再拍一次正确的，才会翻页（这就是"点一下才继续"）。
+    const target = q.value?.target;
+    if (target) {
+      taught.value = target.id;
+      void speak(target.en, { lessonId: target.lessonId, wordId: target.id });
+    }
   },
   onExplore: (w) => {
     sfxTap();
@@ -124,12 +134,17 @@ watch(total, () => emit("total", total.value), { immediate: true });
 function advance() {
   // 回声落定与兜底计时器可能都到点：只有"这一题还没翻页"才推进
   if (!bonked.value) return;
+  soon.cancel();
   echo.cancel();
+  taught.value = null;
   bonked.value = null;
   dipped.value = null;
   const r = session.next();
   if (r.done) emit("done", r.stars);
 }
+
+/** 答对之后"读完再走"，但这段时间孩子一点就立刻翻页 */
+const soon = useAdvanceSoon(advance);
 
 async function playTarget() {
   const t = q.value?.target;
@@ -230,8 +245,8 @@ onBeforeUnmount(() => {
         :class="{
           filled: Boolean(wordAt(n - 1)),
           bonked: wordAt(n - 1) && bonked === wordAt(n - 1)!.id,
-          dipped: wordAt(n - 1) && dipped === wordAt(n - 1)!.id
-        }"
+          dipped: wordAt(n - 1) && dipped === wordAt(n - 1)!.id,
+          'teach-ring': wordAt(n - 1) && taught === wordAt(n - 1)!.id        }"
       >
         <!-- pit：洞口正方形，边长 = min(格子宽, 格子高)。
              桌面宽屏格子是「宽而矮」，只按宽度算土堆就会撑破行、压到下一行；

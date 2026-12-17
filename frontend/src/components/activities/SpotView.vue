@@ -18,6 +18,7 @@ import { emitItemAnswered, emitSpeakAttempted } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useEchoSay } from "../../composables/useEchoSay";
+import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
@@ -39,6 +40,8 @@ const TILT = [-5, 3, -2, 4, -6, 2, 5, -3, 1];
 
 const found = ref<string | null>(null);
 const shaken = ref<string | null>(null);
+/** 答错教学：金圈标出要找的那一个，并读一遍（见 onWrong） */
+const taught = ref<string | null>(null);
 const speaking = ref(false);
 const imgFail = ref<Record<string, boolean>>({});
 const combo = ref(0);
@@ -69,7 +72,8 @@ const session = useQuizSession<Word>(() => props.words, {
     sfxMatch(combo.value);
     hapticSuccess();
     found.value = w.id;
-    if (combo.value >= 2) celebrate();
+    // 全屏礼花只给 5 连（2 连太常见）
+    if (combo.value >= 5) celebrate();
     emitItemAnswered({
       lessonId: w.lessonId,
       wordId: w.id,
@@ -85,7 +89,8 @@ const session = useQuizSession<Word>(() => props.words, {
     } else {
       const shownAt = Date.now();
       void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
-        later(advance, Math.max(0, 900 - (Date.now() - shownAt)));
+        // 读完就走，但孩子一点就立刻翻页
+        soon.start(Math.max(0, 900 - (Date.now() - shownAt)));
       });
     }
   },
@@ -105,8 +110,12 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       if (shaken.value === picked.id) shaken.value = null;
     }, 560);
-    // 不念找错的那张：再听一遍要找的词
-    void playTarget();
+    // 答错教学（P0）：金圈标出要找的那张并读一遍；孩子要自己点对才翻页
+    const target = q.value?.target;
+    if (target) {
+      taught.value = target.id;
+      void speak(target.en, { lessonId: target.lessonId, wordId: target.id });
+    }
   },
   onExplore: (w) => {
     sfxTap();
@@ -121,6 +130,8 @@ const cue = computed(() => (foundWord.value ? actionCue(props.phrases, foundWord
 watch(total, () => emit("total", total.value), { immediate: true });
 
 function advance() {
+  soon.cancel();
+  taught.value = null;
   // 回声落定与兜底计时器可能都到点：只有"这一题还没翻页"才推进
   if (!found.value) return;
   echo.cancel();
@@ -131,6 +142,8 @@ function advance() {
 }
 
 const progressText = computed(() => `${Math.min(idx.value + 1, total.value)} / ${total.value}`);
+
+const soon = useAdvanceSoon(advance);
 
 async function playTarget() {
   const t = q.value?.target;
@@ -232,7 +245,7 @@ onBeforeUnmount(() => {
         :key="`${w.id}-${idx}`"
         class="card"
         data-haptic
-        :class="{ found: found === w.id, shake: shaken === w.id }"
+        :class="{ found: found === w.id, sink: shaken === w.id, 'teach-ring': taught === w.id }"
         :style="{ '--tilt': `${TILT[i % TILT.length]}deg` }"
         :aria-label="w.en"
         @click="onCard(w)"
@@ -505,26 +518,11 @@ onBeforeUnmount(() => {
 }
 
 /* 点错：晃一下就继续找（不消失、不揭示答案） */
-.card.shake {
-  animation: card-shake 0.5s ease;
+/* 答错：下沉 2px + 褪到 60%（不振不抖）。抖动是"撞坏了"的惩罚语汇。 */
+.card.sink {
+  animation: sink-fade 0.16s var(--ease-out) both;
   filter: saturate(0.4) brightness(0.96);
 }
-@keyframes card-shake {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  20% {
-    translate: -5px 0;
-  }
-  50% {
-    translate: 5px 0;
-  }
-  80% {
-    translate: -3px 0;
-  }
-}
-
 /* 矮屏横屏：3 列铺在 844 宽里每列 270px，卡片被迫拉成薄片还把第三行顶出画面；
    改成 5 列 2 行，卡片按格子高度定尺 */
 @media (max-height: 480px) {
@@ -549,7 +547,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .card.found,
-  .card.shake,
+  .card.sink,
   .card.found .ring {
     animation: none;
   }

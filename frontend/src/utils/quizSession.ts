@@ -34,6 +34,65 @@ export interface QuizBuildOptions {
   preserveOrder?: boolean;
 }
 
+/** 只留字母：标点/空格/大小写不参与"像不像"的判断（"ice cream" 与 "icecream" 同词） */
+function normalizeEn(s: string): string {
+  return s.toLowerCase().replace(/[^a-z]/g, "");
+}
+
+/** 编辑距离（Levenshtein，词都很短，两重循环足够） */
+export function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(
+        prev[j] + 1, // 删
+        cur[j - 1] + 1, // 增
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1) // 换
+      );
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** 听起来容易混的辅音组（c/k、b/p、d/t 这类，孩子是靠"嘴型+首音"分辨的） */
+const SOUND_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ["c", "k"],
+  ["b", "p"],
+  ["d", "t"],
+  ["g", "k"],
+  ["f", "v"],
+  ["s", "z"],
+  ["m", "n"],
+  ["l", "r"],
+];
+
+function sameSoundGroup(x: string, y: string): boolean {
+  if (!x || !y) return false;
+  return SOUND_PAIRS.some(([a, b]) => (x === a && y === b) || (x === b && y === a));
+}
+
+/**
+ * "像不像"打分（越小越像）：同首音 > 同韵尾 > 长度相同 > 拼写距离近。
+ * 用于挑**最小对立**干扰项——孩子答错时才真的在分辨 /b/ 与 /p/，
+ * 而不是在四个毫不相干的词里排除三个。
+ */
+export function confusability(a: string, b: string): number {
+  const x = normalizeEn(a);
+  const y = normalizeEn(b);
+  if (!x || !y) return 999;
+  let score = editDistance(x, y) * 10;
+  if (x[0] === y[0]) score -= 6;
+  else if (sameSoundGroup(x[0], y[0])) score -= 4;
+  if (x[x.length - 1] === y[y.length - 1]) score -= 4; // 同韵尾（cat / hat）
+  if (x.length === y.length) score -= 1;
+  return score;
+}
+
 /**
  * 出题：每个单词一题，选项 = 正确项 + 干扰项。
  *
@@ -51,10 +110,32 @@ export function buildQuizQuestions<T extends QuizWord>(
 ): QuizQuestion<T>[] {
   const ordered = options.preserveOrder ? [...words] : shuffleWith(words, rng);
   return ordered.map((target) => {
-    const distractors = shuffleWith(
+    const need = QUIZ_OPTIONS - 1;
+    // 先洗一次：既是随机基准，也当"同等像"时的随机次序用（避免每题干扰项完全固定）
+    const cands = shuffleWith(
       pool.filter((w) => keyOf(w) !== keyOf(target)),
       rng
-    ).slice(0, QUIZ_OPTIONS - 1);
+    );
+    const distractors: T[] = [];
+    // 1) 至少一个"最小对立"：在最像的候选里挑一个（拼写/首音/韵尾足够接近才算）
+    let best: T | null = null;
+    let bestScore = Infinity;
+    for (const c of cands) {
+      const sc = confusability(target.en, c.en);
+      if (sc < bestScore) {
+        bestScore = sc;
+        best = c;
+      }
+    }
+    // 30 ≈ 编辑距离 3 且无共同首音/韵尾；更小的分数才是真正"容易混"
+    if (best && bestScore < 30) {
+      distractors.push(best);
+    }
+    // 2) 其余名额从洗过的候选里补：保证每题的干扰项组合不完全一样
+    for (const c of cands) {
+      if (distractors.length >= need) break;
+      if (!distractors.includes(c)) distractors.push(c);
+    }
     return { target, options: shuffleWith([target, ...distractors], rng) };
   });
 }

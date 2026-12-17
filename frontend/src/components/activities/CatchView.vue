@@ -17,6 +17,7 @@ import { hapticSuccess } from "../../services/haptics";
 import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
+import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
@@ -41,6 +42,8 @@ const LANES = [
 
 const caught = ref<string | null>(null);
 const bumped = ref<string | null>(null);
+/** 答错教学：金圈标出该接的那一颗，并读一遍（见 onWrong） */
+const taught = ref<string | null>(null);
 const speaking = ref(false);
 const imgFail = ref<Record<string, boolean>>({});
 const combo = ref(0);
@@ -64,7 +67,8 @@ const session = useQuizSession<Word>(() => props.words, {
     sfxCollect();
     hapticSuccess();
     caught.value = w.id;
-    if (combo.value >= 2) celebrate();
+    // 全屏礼花只给 5 连（2 连太常见）
+    if (combo.value >= 5) celebrate();
     emitItemAnswered({
       lessonId: w.lessonId,
       wordId: w.id,
@@ -75,7 +79,8 @@ const session = useQuizSession<Word>(() => props.words, {
     });
     const shownAt = Date.now();
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
-      later(advance, Math.max(0, 980 - (Date.now() - shownAt)));
+      // 读完就走，但孩子一点就立刻翻页
+      soon.start(Math.max(0, 980 - (Date.now() - shownAt)));
     });
   },
   onWrong: (picked) => {
@@ -94,8 +99,12 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       if (bumped.value === picked.id) bumped.value = null;
     }, 560);
-    // 不念接错的那颗：再听一遍要接的词
-    void playTarget();
+    // 答错教学（P0）：金圈标出该接的那一颗并读一遍；翻页仍要孩子自己接对
+    const target = q.value?.target;
+    if (target) {
+      taught.value = target.id;
+      void speak(target.en, { lessonId: target.lessonId, wordId: target.id });
+    }
   },
   onExplore: (w) => {
     sfxTap();
@@ -110,6 +119,8 @@ const cue = computed(() => (caughtWord.value ? actionCue(props.phrases, caughtWo
 watch(total, () => emit("total", total.value), { immediate: true });
 
 function advance() {
+  soon.cancel();
+  taught.value = null;
   caught.value = null;
   bumped.value = null;
   const r = session.next();
@@ -117,6 +128,8 @@ function advance() {
 }
 
 const progressText = computed(() => `${Math.min(idx.value + 1, total.value)} / ${total.value}`);
+
+const soon = useAdvanceSoon(advance);
 
 async function playTarget() {
   const t = q.value?.target;
@@ -193,7 +206,7 @@ onBeforeUnmount(() => {
           :key="`${opt.id}-${idx}`"
           class="fruit"
           data-haptic
-          :class="{ caught: caught === opt.id, bump: bumped === opt.id }"
+          :class="{ caught: caught === opt.id, bump: bumped === opt.id, 'teach-ring': taught === opt.id }"
           :style="{
             left: `${laneOf(i).x}%`,
             '--dur': `${laneOf(i).dur}s`,

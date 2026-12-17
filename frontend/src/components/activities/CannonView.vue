@@ -12,6 +12,7 @@ import { celebrate, sfxAim, sfxFire, sfxPop, sfxTap, sfxWrong } from "../../serv
 import { hapticSuccess } from "../../services/haptics";
 import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
+import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
@@ -63,6 +64,8 @@ const speaking = ref(false);
 const combo = ref(0);
 const imgFail = ref<Record<string, boolean>>({});
 const reveal = ref<Word | null>(null);
+/** 答错教学：金圈标出该打的那一颗（见 onWrong） */
+const taught = ref<string | null>(null);
 /** 0 = 竖直向上；负左正右（度） */
 const aimDeg = ref(0);
 const cue = computed(() => (reveal.value ? actionCue(props.phrases, reveal.value.en) : null));
@@ -87,6 +90,14 @@ const aimBeamStyle = computed(() => {
   };
 });
 
+/** 命中光晕跟着被打中的那颗气球（hitId → 扇形坐标） */
+const haloStyle = computed(() => {
+  const i = q.value?.options.findIndex((o) => o.id === hitId.value) ?? -1;
+  if (i < 0) return {};
+  const p = fanXY(angleOfSlot(i));
+  return { left: `${p.x}%`, top: `${p.y}%` };
+});
+
 const timers = new Set<number>();
 function later(fn: () => void, ms: number) {
   const t = window.setTimeout(() => {
@@ -108,7 +119,8 @@ const session = useQuizSession<Word>(() => props.words, {
     firing.value = true;
     hitId.value = w.id;
     reveal.value = w;
-    if (combo.value >= 2) celebrate();
+    // 全屏礼花只给 5 连（2 连太常见）
+    if (combo.value >= 5) celebrate();
     emitItemAnswered({
       lessonId: w.lessonId,
       wordId: w.id,
@@ -119,7 +131,8 @@ const session = useQuizSession<Word>(() => props.words, {
     });
     const shownAt = Date.now();
     void speak(w.en, { lessonId: w.lessonId, wordId: w.id }).finally(() => {
-      later(advance, Math.max(0, 1100 - (Date.now() - shownAt)));
+      // 读完就走，但孩子一点就立刻翻页
+      soon.start(Math.max(0, 1100 - (Date.now() - shownAt)));
     });
     later(() => {
       firing.value = false;
@@ -146,6 +159,9 @@ const session = useQuizSession<Word>(() => props.words, {
     later(() => {
       if (wobId.value === picked.id) wobId.value = null;
     }, 620);
+    // 答错教学（P0）：金圈标出该打的那一颗，并把正确的词读一遍（playTarget 就是读它）
+    const target = q.value?.target;
+    if (target) taught.value = target.id;
     void playTarget();
   },
   onExplore: (w) => {
@@ -271,6 +287,8 @@ function onAimPointerUp() {
 }
 
 function advance() {
+  soon.cancel();
+  taught.value = null;
   hitId.value = null;
   wobId.value = null;
   reveal.value = null;
@@ -279,6 +297,8 @@ function advance() {
   const r = session.next();
   if (r.done) emit("done", r.stars);
 }
+
+const soon = useAdvanceSoon(advance);
 
 async function playTarget() {
   const t = q.value?.target;
@@ -326,6 +346,18 @@ function fire() {
     }
     session.pick(aimed);
   }, SHELL_MS);
+}
+
+/**
+ * 直接点气球就开炮（P0 手势兜底）。
+ * 原来唯一的路是"转炮管 → 发射"，容差 12°、吸附 7°：不会瞄准的孩子会得到
+ * "我明明点对了却没打中"——这是假失败，不是他答错。手指落在哪颗气球上，
+ * 就把炮口掰到那颗再发射，容差问题对孩子消失。
+ */
+function onBalloonTap(i: number) {
+  if (locked.value || hitId.value || shellFlying.value || !q.value) return;
+  aimDeg.value = angleOfSlot(i);
+  fire();
 }
 
 function slotOf(i: number) {
@@ -377,7 +409,7 @@ onBeforeUnmount(() => {
         <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
       </div>
     </div>
-    <span v-if="hitFlash" class="hit-flash" aria-hidden="true" />
+    <span v-if="hitFlash && hitId" class="hit-halo" :style="haloStyle" aria-hidden="true" />
 
     <div v-if="q" class="sky view-body">
       <span class="clouds" aria-hidden="true">
@@ -395,12 +427,18 @@ onBeforeUnmount(() => {
             wob: wobId === opt.id,
             right: hitId === opt.id,
             aimed: Math.abs(angleOfSlot(i) - aimDeg) <= HIT_TOLERANCE && !hitId,
+            'teach-ring': taught === opt.id,
           },
         ]"
         :style="slotOf(i)"
         :aria-label="opt.en"
         :data-aim="angleOfSlot(i).toFixed(1)"
-        role="img"
+        role="button"
+        tabindex="0"
+        data-haptic
+        @click="onBalloonTap(i)"
+        @keydown.enter.prevent="onBalloonTap(i)"
+        @keydown.space.prevent="onBalloonTap(i)"
       >
         <span class="balloon-body">
           <span class="pic">
@@ -610,17 +648,24 @@ onBeforeUnmount(() => {
   background: var(--cannon-warn-bg);
   color: var(--cannon-warn-ink);
 }
-.hit-flash {
+/* 命中光晕（P1：原来是一次全屏白闪 —— 整块屏亮 0.45s，对光敏感的孩子很刺，
+ * 而且"闪全屏"传达的是"整个场景发生了大事"，其实只是这一颗气球破了。
+ * 改成落在被打中那颗气球上的局部光晕：半径 ~110px、峰值不透明度 0.22、180ms 收场。 */
+.hit-halo {
   position: absolute;
-  inset: 0;
   z-index: 6;
+  width: 230px;
+  height: 230px;
+  margin: -115px 0 0 -115px;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 250, 200, 0.55), transparent 58%);
-  animation: hit-flash 0.45s ease-out;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 200, 0.34) 0%, rgba(255, 250, 200, 0.12) 42%, transparent 70%);
+  animation: hit-halo 0.18s ease-out both;
 }
-@keyframes hit-flash {
-  from { opacity: 0.9; }
-  to { opacity: 0; }
+@keyframes hit-halo {
+  from { opacity: 0; transform: scale(0.55); }
+  55% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.15); }
 }
 .cannon.is-hit .sky {
   filter: saturate(1.12);
