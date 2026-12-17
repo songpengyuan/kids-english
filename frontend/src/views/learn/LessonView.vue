@@ -234,6 +234,22 @@ function claimChest() {
   if (lessonId.value) progress.markChest(lessonId.value);
 }
 
+/**
+ * 广度宝箱（2026-12-17）：本课**每个玩法都达到"算通关"的星数**才解锁。
+ * 口径直接复用 progress.isCompleted（song/talk ≥1、其余玩法 ≥2）——
+ * 与"课程是否算学会"同一处判定，不另立一套阈值，避免两处阈值漂移。
+ * 与主宝箱并存：主箱 = 每个玩法都玩过（≥1★），广度箱 = 每个都练到位。
+ */
+const breadthReady = computed(() => {
+  if (!questMode.value || !questDone.value) return false;
+  const l = lesson.value;
+  if (!l || progress.hasBreadthChest(l.id)) return false;
+  return progress.isCompleted(l.id, activities.value.map((a) => a.key));
+});
+function claimBreadthChest() {
+  if (lessonId.value) progress.markBreadthChest(lessonId.value);
+}
+
 /** 短冒险：编排在 adventurePack / useAdventure，本页只接线 */
 const inAdventure = computed(() => String(route.query.adventure || "") === "1");
 const adventureAct = computed(() =>
@@ -578,6 +594,7 @@ const playStage = computed(() => {
       :next-level="questMode && questDone ? (nextLevel || null) : null"
       :next-lesson="nextLesson || null"
       :chest-ready="chestReady"
+      :breadth-ready="breadthReady"
       :lesson-complete="lessonComplete"
       :max-stars="lastActKey === 'song' ? 1 : 3"
       :adventure-next="!questMode ? adventureNext : null"
@@ -588,6 +605,7 @@ const playStage = computed(() => {
       @to-menu="toMenu"
       @go-next-lesson="router.push('/course/' + (nextLesson?.id ?? ''))"
       @open-chest="claimChest"
+      @open-breadth-chest="claimBreadthChest"
       @go-adventure-next="goAdventureNext"
       @replay-adventure="replayAdventure"
     />

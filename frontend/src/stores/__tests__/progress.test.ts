@@ -167,6 +167,18 @@ describe("progress store · 写入口径（星级/玩法标记）", () => {
     p.markChest("l11");
     expect((p.progress.l11.completed ?? []).filter((x) => x === "chest")).toHaveLength(1);
   });
+
+  it("广度宝箱：伪键记录一次性领取，且不污染玩法通关判定", () => {
+    const p = useProgressStore();
+    expect(p.hasBreadthChest("l11")).toBe(false);
+    p.markBreadthChest("l11");
+    p.markBreadthChest("l11");
+    // 只记一次（伪键 chest:breadth，不是新字段 → 云同步的 completed 并集自动兜住）
+    expect((p.progress.l11.completed ?? []).filter((x) => x === "chest:breadth")).toHaveLength(1);
+    expect(p.hasBreadthChest("l11")).toBe(true);
+    // isCompleted 只看传入的玩法 key，伪键不会让它变成"已通关"
+    expect(p.isCompleted("l11", ["song"])).toBe(false);
+  });
 });
 
 describe("progress store · 掌握度与每日快照", () => {

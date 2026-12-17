@@ -5,11 +5,22 @@
 import { computed, type ComputedRef } from "vue";
 import { isLessonKey, sumStars, type LessonProgress, type ProgressMap } from "./shared";
 
+/**
+ * 广度宝箱在 `completed` 里的伪键（一次性领取标记）。
+ * 用伪键而不是新增顶层字段：云同步 / 后端合并已把 `completed` 当并集处理，
+ * 老数据、undefined、双设备都自动正确，不需要迁移。
+ */
+export const BREADTH_CHEST_KEY = "chest:breadth";
+
 export interface CourseProgressDomain {
   totalStars: ComputedRef<number>;
   lessonStars: (id: string) => number;
   setGameStars: (id: string, game: string, stars: number) => void;
   markChest: (id: string) => void;
+  /** 广度宝箱领取记录（全玩法都达标后额外那一箱，一次性） */
+  markBreadthChest: (id: string) => void;
+  /** 广度宝箱是否已领 */
+  hasBreadthChest: (id: string) => boolean;
   markSong: (id: string) => void;
   isCompleted: (id: string, keys: string[]) => boolean;
   isPlayed: (id: string) => boolean;
@@ -52,6 +63,26 @@ export function createCourseProgress(opts: {
     if (!prev.completed.includes("chest")) prev.completed.push("chest");
     progress[id] = prev;
     save();
+  }
+
+  /**
+   * 广度宝箱领取记录（2026-12-17）：本课**每个玩法都达到"算通关"的星数**
+   * （song/talk ≥1，其余 ≥2，口径与 isCompleted 同一处）时，额外给一箱。
+   *
+   * 为什么和主宝箱并存而不是替换：主宝箱奖励"玩完"（每个玩法 ≥1 星），
+   * 广度宝箱奖励"练到位"（每个都到及格线）。前者是进度，后者是质量——
+   * 两档都给，孩子才有"再刷一遍把它练绿"的动机，而不是只把每关点一遍。
+   */
+  function markBreadthChest(id: string) {
+    const prev = progress[id] || {};
+    prev.completed = prev.completed || [];
+    if (!prev.completed.includes(BREADTH_CHEST_KEY)) prev.completed.push(BREADTH_CHEST_KEY);
+    progress[id] = prev;
+    save();
+  }
+
+  function hasBreadthChest(id: string): boolean {
+    return ((progress[id]?.completed as string[] | undefined) || []).includes(BREADTH_CHEST_KEY);
   }
 
   /** 童谣完成：只记 1 分，同时计入"玩过的玩法" */
@@ -100,5 +131,16 @@ export function createCourseProgress(opts: {
     return isPlayed(lessonIds[idx - 1]);
   }
 
-  return { totalStars, lessonStars, setGameStars, markChest, markSong, isCompleted, isPlayed, isUnlocked };
+  return {
+    totalStars,
+    lessonStars,
+    setGameStars,
+    markChest,
+    markBreadthChest,
+    hasBreadthChest,
+    markSong,
+    isCompleted,
+    isPlayed,
+    isUnlocked,
+  };
 }

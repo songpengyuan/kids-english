@@ -32,6 +32,9 @@ const props = defineProps<{
   nextLesson?: { id: string; title: string } | null;
   /** 闯关结算：本课玩法全部通关 → 宝箱关已解锁，给"开宝箱"出口（没有它最后一关没有任何下一步） */
   chestReady?: boolean;
+  /** 广度宝箱可领：本课每个玩法都达到"算通关"的星数（song/talk ≥1，其余 ≥2）且没领过。
+   *  与 chestReady 不是一档：主箱奖励"玩完了"，此箱奖励"练到位了"。 */
+  breadthReady?: boolean;
   /** 本课全部玩法都已通关（"本课全部完成→下一课"接力必须以它为前提：
    *  曾经只判"没有下一关"就放行——重玩最后一关但全课没通关也误报"全部完成"） */
   lessonComplete?: boolean;
@@ -53,6 +56,8 @@ const emit = defineEmits<{
   goNextLesson: [];
   /** 开宝箱（闯关结算页直接领地图宝箱关的奖励；领取动作由父组件 markChest） */
   openChest: [];
+  /** 领广度宝箱（父组件 markBreadthChest） */
+  openBreadthChest: [];
   /** 短冒险：进下一关 */
   goAdventureNext: [];
   /** 短冒险收尾：再玩一轮（换阵容重开拼图） */
@@ -72,6 +77,21 @@ function onQuestChestDone() {
   if (!questChestClaimed.value) {
     questChestClaimed.value = true;
     emit("openChest");
+  }
+}
+
+/**
+ * 广度宝箱（2026-12-17）：本课每个玩法都练到"算通关"的星数后额外给一箱。
+ * 独立于主宝箱：重玩某一关把最后一个玩法刷到 2★ 时，下一关按钮也在场，
+ * 所以它不能塞进上面那条 v-if/v-else 链里，否则会被"下一关"挤掉。
+ */
+const breadthChestOpen = ref(false);
+const breadthChestClaimed = ref(false);
+function onBreadthChestDone() {
+  breadthChestOpen.value = false;
+  if (!breadthChestClaimed.value) {
+    breadthChestClaimed.value = true;
+    emit("openBreadthChest");
   }
 }
 
@@ -164,6 +184,13 @@ function nav(fn: () => void) {
         <BaseButton variant="green" :disabled="navClicked" @click="say('下一课'); nav(() => emit('goNextLesson'))">
           本课全部完成 🎉 下一课：{{ nextLesson.title }} →
         </BaseButton>
+      </div>
+      <!-- 广度宝箱：与上面任何出口并列显示（重玩刷星时"下一关"也在场） -->
+      <div v-if="breadthReady && !breadthChestClaimed" class="btn-row btn-row--breadth">
+        <BaseButton variant="orange" @click="say('广度宝箱'); breadthChestOpen = true">
+          🌟 每个玩法都练到 2 星！开广度宝箱
+        </BaseButton>
+        <ChestReward v-if="breadthChestOpen" :stars="3" flavor="breadth" @done="onBreadthChestDone" />
       </div>
     </template>
 
@@ -488,6 +515,9 @@ function nav(fn: () => void) {
   padding: 10px 22px;
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-hard);
+}
+.btn-row--breadth {
+  margin-top: 6px;
 }
 .quest-total-stars {
   margin: 0;

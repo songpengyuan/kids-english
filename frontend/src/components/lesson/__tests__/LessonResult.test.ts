@@ -172,3 +172,51 @@ describe("LessonResult 自由结算单按钮", () => {
     expect(w.findAll("button")[0].text()).toContain("继续学");
   });
 });
+
+/**
+ * 广度宝箱（2026-12-17）：本课每个玩法都达标后额外一箱。
+ * 关键约束：它与"下一关"按钮**并列**（重玩刷星时下一关也在场），不许被挤掉。
+ */
+describe("LessonResult 广度宝箱出口", () => {
+  const mountWithBreadth = (props: Record<string, unknown>) =>
+    mount(LessonResult, {
+      props: {
+        mode: "quest",
+        stars: 3,
+        streakJustHit: false,
+        streakDays: 0,
+        actName: "听音选图",
+        questLevel: 3,
+        ...props,
+      },
+      global: { stubs: { BaseButton: { template: "<button class=\"stub-btn\"><slot /></button>" }, ChestReward: true } },
+    });
+
+  it("breadthReady 时出现广度宝箱按钮，且与「下一关」并存", () => {
+    const w = mountWithBreadth({
+      nextLevel: { actKey: "match", name: "连一连" },
+      breadthReady: true,
+    });
+    const texts = w.findAll(".stub-btn").map((b) => b.text());
+    expect(texts.some((t) => t.includes("下一关"))).toBe(true);
+    expect(texts.some((t) => t.includes("广度宝箱"))).toBe(true);
+  });
+
+  it("未达标（breadthReady=false）不出现广度宝箱按钮", () => {
+    const w = mountWithBreadth({ nextLevel: { actKey: "match", name: "连一连" }, breadthReady: false });
+    expect(w.findAll(".stub-btn").map((b) => b.text()).some((t) => t.includes("广度宝箱"))).toBe(false);
+  });
+
+  it("领取完（ChestReward done）只发一次 openBreadthChest，并收起按钮", async () => {
+    const w = mountWithBreadth({ breadthReady: true });
+    const btn = w.findAll(".stub-btn").find((b) => b.text().includes("广度宝箱"))!;
+    await btn.trigger("click");
+    // ChestReward 被 stub 掉，用组件实例上的 done 事件模拟"收取完成 / 点关闭"
+    const chest = w.findComponent({ name: "ChestReward" });
+    chest.vm.$emit("done");
+    chest.vm.$emit("done");
+    expect(w.emitted("openBreadthChest")).toHaveLength(1);
+    await w.vm.$nextTick();
+    expect(w.findAll(".stub-btn").map((b) => b.text()).some((t) => t.includes("广度宝箱"))).toBe(false);
+  });
+});

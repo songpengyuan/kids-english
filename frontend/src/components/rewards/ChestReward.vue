@@ -40,7 +40,11 @@ const mascot = useMascot();
  * 关卡星级（1..3）：给了就按星加减 1 枚基础贝壳并展示一行说明；
  * 不给（地图宝箱关）则与原口径一致。见 stores/rewards.ts 的 starBonusOf。
  */
-const props = defineProps<{ stars?: number }>();
+const props = defineProps<{
+  stars?: number;
+  /** 宝箱来源：quest = 通关宝箱（默认）；breadth = 全玩法都达标后的广度宝箱（换第一句引导语） */
+  flavor?: "quest" | "breadth";
+}>();
 
 const emit = defineEmits<{ done: [] }>();
 
@@ -186,7 +190,9 @@ function rowOffset(ri: number) {
 }
 const cap = computed(() => {
   if (phase.value === "collected") return "";
-  if (taps.value === 0) return "完成啦！点三下开宝箱";
+  if (taps.value === 0) {
+    return props.flavor === "breadth" ? "全玩法都练到 2 星，额外奖励！点三下开箱" : "完成啦！点三下开宝箱";
+  }
   if (taps.value < 3) return `再点 ${3 - taps.value} 下，宝箱就开啦！`;
   if (phase.value === "flying") return "宝石飞向宝藏罐……";
   return "哇——";
