@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import Button from "../Button.vue";
+import Progress from "../Progress.vue";
 import Tabs from "../Tabs.vue";
 import { buttonVariants } from "../button-variants";
 
@@ -60,3 +61,16 @@ describe("shadcn Tabs", () => {
   });
 });
 
+describe("shadcn Progress", () => {
+  it("reka Progress 给出 progressbar 语义，填充按百分比给宽度（夹到 0~100）", () => {
+    const w = mount(Progress, { props: { value: 25, max: 50, label: "音量" } });
+    expect(w.attributes("role")).toBe("progressbar");
+    expect(w.attributes("aria-label")).toBe("音量");
+    const fill = w.element.lastElementChild as HTMLElement;
+    expect(fill.dataset.state).toBe("loading");
+    expect(fill.style.width).toBe("50%");
+
+    const over = mount(Progress, { props: { value: 999, max: 10 } });
+    expect((over.element.lastElementChild as HTMLElement).style.width).toBe("100%");
+  });
+});

@@ -13,6 +13,7 @@
  */
 import BasePathIcon from "../ui/BasePathIcon.vue";
 import BaseButton from "../ui/BaseButton.vue";
+import Progress from "../ui/shadcn/Progress.vue";
 
 defineProps<{
   /** 已完成步数 */
@@ -32,19 +33,20 @@ const emit = defineEmits<{ home: [] }>();
       <BasePathIcon name="home" />
     </BaseButton>
 
-    <div
+    <!-- 进度点的语义（role/aria）由 shadcn Progress 给，指示灯这身"机身凹槽"的样子留在本组件 -->
+    <Progress
       v-if="total > 0"
       class="ghud-trail"
-      role="progressbar"
-      aria-label="本局进度"
-      :aria-valuenow="done"
-      :aria-valuemin="0"
-      :aria-valuemax="total"
+      :value="done"
+      :max="total"
+      label="本局进度"
     >
-      <span class="ghud-seeds">
-        <i v-for="n in total" :key="n" :class="{ on: n <= done }"></i>
-      </span>
-    </div>
+      <template #indicator>
+        <span class="ghud-seeds">
+          <i v-for="n in total" :key="n" :class="{ on: n <= done }"></i>
+        </span>
+      </template>
+    </Progress>
 
     <span v-if="label" class="ghud-name">{{ label }}</span>
   </div>

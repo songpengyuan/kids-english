@@ -369,3 +369,45 @@ scoped 属性不再挂在卡片元素上，`.app-dialog-card` / `.drawer` / `.ga
 - 单测 118 文件 / 1048 条、`type-check`、`guard-ui`、`guard-ts`、构建、白屏冒烟、PWA 14/14 全过；
 - 编译后选择器逐条核对（`[data-v-*] .app-dialog-card`、`.drawer-mask[data-v-*]`、
   `.gate-mask[data-v-*]`、`.zoom-mask.leaving[data-v-*] .zoom-card`），弹层视觉与动画未变。
+
+## 12. 第七批（2026-12-17）：连"觉得没必要改"的都改掉
+
+上一批结束时我留了三条"看过但没动"的理由：播放器浮层不好迁、进度条只一处、
+`Switch`/`Toast` 之类的空目录没人用。用户一句话推翻：**"没改的也要改，之前不用的就直接删掉"**。
+
+### 12.1 做了什么
+
+1. **新增 `shadcn/Popover`**：把 `VideoPlayer` 里两个手写浮层（`.vp-pop--menu` 设置、
+   `.vp-pop--vol` 音量）收进原语。行为全交出去：开合、点外部收起、Esc、焦点归还、
+   trigger 的 `aria-haspopup/expanded`；本组件里那份 `document.pointerdown` capture 监听
+   连同 `.vp-pop, .vp-tool--pop` 的"算不算内部"判定一起删了。
+2. **新增 `shadcn/Progress` + `BaseProgress`**：`ReviewView` 的复习进度条迁过去。
+   `guard-ui` 顺势加规则 `role="progressbar"` 只能出现在 `ui/` 内——**立刻抓到第二处**
+   我在上一批漏掉的：`GameHud` 的一排指示灯（12 个玩法关卡一直在用的 HUD）。
+   它不适合换成连续条（那排点是"软胶玩具机"的一部分），所以 `Progress` 支持 `#indicator`
+   插槽换形态，语义仍由原语给，视觉留在 GameHud。
+3. **删 `game/LessonPathMap.vue`**：全仓零引用（只有文档目录表提到它），已从目录表移除。
+4. **滑块不迁**：`range` 仍走 `BaseInput`（seek / 音量 / 磨耳朵进度三处）。理由是会重写
+   `--p`/`--b` 双色的拖拽手感与 iOS 上的 seek，收益与风险不成比例；它是"一个组件"，
+   不是"手写一份"。
+
+### 12.2 踩坑：Popover 的定位与 scoped 属性
+
+- **不能挂 portal**：播放器浮层在**全屏容器内部**，全屏时只有全屏元素子树会渲染，
+  teleport 到 body 会直接看不见。所以 `Popover` 不包 `PopoverPortal`。
+- **定位让给 floating-ui**：原来靠 `.vp-pop{position:absolute;right:0;bottom:100%+gap}`，
+  迁过来改成 `side="top" align="end" :side-offset="8"`，原绝对定位三行删掉。
+  好处是贴边会自动翻转（以前在小屏上会被裁）。
+- **scoped 属性又一次不落在"不是本文件模板"的元素上**：`contentClass` 传给
+  `PopoverContent` 时，那个根 div 是 `shadcn/Popover` 造的，`VideoPlayer` 的 `data-v`
+  不挂上去，`.vp-pop` 的皮肤（背景/圆角/阴影）会全丢。修法比上一批的 `:deep()` 更省：
+  **把皮肤 div 放回调用方模板里，作为 content 的子节点**，让它拿到 scoped 属性。
+- **`PopoverContent` 的 Modal/NonModal 是 `defineAsyncComponent`**：浮层要等一个微任务
+  才落 DOM。真机上无感，但单测里 `await trigger("click")` 之后拿不到节点，
+  必须 `await flushPromises()`（测试里已按此改）。
+
+### 12.3 结果
+
+- `shadcn` 原语 3 → 5（`Button`/`Dialog`/`Popover`/`Progress`/`Tabs`），全部有真实使用方；
+- `ui/` 原语 16 → 17（新增 `BaseProgress`）；手写 `role=progressbar` 归零；
+- 单测 119 文件 / 1051 条、`type-check`、`guard-ui`、`guard-ts`、构建、白屏冒烟、PWA 14/14 全过。

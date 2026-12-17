@@ -52,6 +52,7 @@ import { useProgressStore } from "../../stores/progress";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import BaseButton from "../ui/BaseButton.vue";
 import BaseInput from "../ui/BaseInput.vue";
+import Popover from "../ui/shadcn/Popover.vue";
 
 export interface VideoItem {
   id: string;
@@ -232,22 +233,24 @@ function revealPopover() {
   controlsShown.value = true;
   clearHide(); // 浮层开着时控制条不收（浮层是控制条子元素，收了一起消失）
 }
-function toggleVolPopover() {
-  volOpen.value = !volOpen.value;
-  if (volOpen.value) menuOpen.value = false;
-  revealPopover();
+/** 两个浮层互斥：开一个就关另一个，且浮层开着时控制条不收 */
+function onMenuOpen(open: boolean) {
+  menuOpen.value = open;
+  if (open) {
+    volOpen.value = false;
+    revealPopover();
+  } else {
+    scheduleHide();
+  }
 }
-function toggleMenu() {
-  menuOpen.value = !menuOpen.value;
-  if (menuOpen.value) volOpen.value = false;
-  revealPopover();
-}
-/** 点浮层以外收起（capture 阶段，先于按钮自己的 click） */
-function onDocPointerDown(e: PointerEvent) {
-  if (!volOpen.value && !menuOpen.value) return;
-  const t = e.target as Element | null;
-  if (t?.closest?.(".vp-pop, .vp-tool--pop")) return;
-  closePopovers();
+function onVolOpen(open: boolean) {
+  volOpen.value = open;
+  if (open) {
+    menuOpen.value = false;
+    revealPopover();
+  } else {
+    scheduleHide();
+  }
 }
 
 const curSec = ref(0);
@@ -649,7 +652,6 @@ onMounted(() => {
   document.addEventListener("fullscreenchange", syncFs);
   // 旧 Safari（16.4 前）：事件名带 webkit 前缀，两个都听
   document.addEventListener("webkitfullscreenchange", syncFs as EventListener);
-  document.addEventListener("pointerdown", onDocPointerDown, true);
   document.addEventListener("enterpictureinpicture", syncPip);
   document.addEventListener("leavepictureinpicture", syncPip);
   window.addEventListener("keydown", onKeydown);
@@ -659,7 +661,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("fullscreenchange", syncFs);
   document.removeEventListener("webkitfullscreenchange", syncFs as EventListener);
-  document.removeEventListener("pointerdown", onDocPointerDown, true);
   document.removeEventListener("enterpictureinpicture", syncPip);
   document.removeEventListener("leavepictureinpicture", syncPip);
   window.removeEventListener("keydown", onKeydown);
@@ -779,17 +780,20 @@ onBeforeUnmount(() => {
           <div class="vp-tools">
             <!-- 设置浮层：播放速度 / 循环模式 / 画中画（小屏只放得下三枚工具键，它们收在浮层里） -->
             <div class="vp-pop-wrap">
-              <BaseButton variant="plain"
-                class="vp-tool vp-tool--pop round"
-                :class="{ on: menuOpen }"
-                aria-label="播放设置：速度与循环"
-                aria-haspopup="true"
-                :aria-expanded="menuOpen"
-                @click="toggleMenu"
+              <Popover
+                :open="menuOpen"
+                side="top"
+                align="end"
+                :side-offset="8"
+                content-label="播放设置"
+                @update:open="onMenuOpen"
               >
-                <SlidersHorizontal class="k-ico" />
-              </BaseButton>
-              <div v-if="menuOpen" class="vp-pop vp-pop--menu" role="group" aria-label="播放设置" @click.stop>
+                <template #trigger>
+                  <BaseButton variant="plain" class="vp-tool vp-tool--pop round" :class="{ on: menuOpen }" aria-label="播放设置：速度与循环">
+                    <SlidersHorizontal class="k-ico" />
+                  </BaseButton>
+                </template>
+                <div class="vp-pop vp-pop--menu" @click.stop>
                 <p class="vp-pop__title">播放速度</p>
                 <div class="vp-opts" role="group" aria-label="播放速度">
                   <BaseButton variant="plain"
@@ -818,22 +822,26 @@ onBeforeUnmount(() => {
                   <PictureInPicture2 class="k-ico" />
                   <span>{{ inPip ? "退出画中画" : "画中画播放" }}</span>
                 </BaseButton>
-              </div>
+                </div>
+              </Popover>
             </div>
 
             <!-- 音量浮层：静音 + 0~100 滑块（拖到 0 呈现静音，再拖自动解除） -->
             <div class="vp-pop-wrap">
-              <BaseButton variant="plain"
-                class="vp-tool vp-tool--pop round"
-                :class="{ on: volOpen }"
-                :aria-label="effectiveMuted ? '音量（已静音）' : `音量 ${volPct}%`"
-                aria-haspopup="true"
-                :aria-expanded="volOpen"
-                @click="toggleVolPopover"
+              <Popover
+                :open="volOpen"
+                side="top"
+                align="end"
+                :side-offset="8"
+                content-label="音量调节"
+                @update:open="onVolOpen"
               >
-                <component :is="volIcon" class="k-ico" />
-              </BaseButton>
-              <div v-if="volOpen" class="vp-pop vp-pop--vol" role="group" aria-label="音量调节" @click.stop>
+                <template #trigger>
+                  <BaseButton variant="plain" class="vp-tool vp-tool--pop round" :class="{ on: volOpen }" :aria-label="effectiveMuted ? '音量（已静音）' : `音量 ${volPct}%`">
+                    <component :is="volIcon" class="k-ico" />
+                  </BaseButton>
+                </template>
+                <div class="vp-pop vp-pop--vol" @click.stop>
                 <BaseButton variant="plain" class="vp-mute round" :aria-label="effectiveMuted ? '取消静音' : '静音'" @click="toggleMute">
                   <VolumeX v-if="effectiveMuted" class="k-ico" />
                   <Volume2 v-else class="k-ico" />
@@ -850,7 +858,8 @@ onBeforeUnmount(() => {
                   @input="onVolInput"
                 />
                 <span class="vp-vol-num">{{ effectiveMuted ? 0 : volPct }}</span>
-              </div>
+                </div>
+              </Popover>
             </div>
 
             <BaseButton variant="plain" class="vp-tool round" :aria-label="isFs ? '退出全屏' : '全屏'" @click="toggleFullscreen">
@@ -1335,10 +1344,6 @@ onBeforeUnmount(() => {
   color: var(--mask-ink);
 }
 .vp-pop {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--gap-s));
-  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--gap-xs);

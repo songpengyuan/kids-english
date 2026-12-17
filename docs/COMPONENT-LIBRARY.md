@@ -13,11 +13,11 @@
 
 | 目录 | 放什么 | 现有 |
 |---|---|---|
-| `src/components/ui/` | **通用原语**，一律 `Base*` 前缀，只从 `ui/index.ts` 出口 import | 16 个（见第 2 章） |
-| `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉），保留上游原名 | `Button`、`Dialog`、`Tabs`、`Switch` |
+| `src/components/ui/` | **通用原语**，一律 `Base*` 前缀，只从 `ui/index.ts` 出口 import | 17 个（见第 2 章） |
+| `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉），保留上游原名 | `Button`、`Dialog`、`Popover`、`Progress`、`Tabs` |
 | `src/components/layout/` | 全局框架件：顶栏、底栏、开关、背景 | `HeaderBar`、`BottomNav`、`SafeBottom`、`SoundToggle`、`ThemeToggle`、`CuteBackdrop` |
 | `src/components/activities/` | 一课内的玩法与环节件 | `LearnStage`、`QuizView`、`MemoryView`、`SpotView`、`CatchView`、`OrderView`、`PopView`、`PuzzleView`、`CannonView`、`WhackView`、`SpinnerView`、`SpeakView`、`TalkView`、`MatchView`、`SongView`、`WordCard`、`Pager`、`LessonFooter`、`GameHud`、`GameScene`、`StageHead`、`FeedbackLayer`、`EchoBubble`、`QuizFeedBird` |
-| `src/components/game/` | 闯关地图 | `GamePath`、`LessonLevelList`、`LessonPathMap` |
+| `src/components/game/` | 闯关地图 | `GamePath`、`LessonLevelList` |
 | `src/components/lesson/` | 课内流程件 | `LessonMenu`、`LessonResult`、`LessonProgressHeader`、`LessonThemeBanner`、`LessonDownloadRow` |
 | `src/components/home/` | 首页入口件 | `AdventureDoor`、`LessonIsland` |
 | `src/components/listen/` | 磨耳朵 | `LessonClipPlayer`、`VideoPlayer` |
@@ -52,6 +52,7 @@
 | `BaseEmojiTile` | emoji 色块 | `emoji`/`tone`/`size` |
 | `BaseSkeuoIcon` | 拟物 3D 实物图标（`/nav/*.webp`） | `name`（learn/listen/me/review/jar/calendar）/`size`/`dim`；<28px 会糊，别缩小 |
 | `BasePathIcon` | 路径图标集（内联 SVG） | `name`（back/home/…）/`text`；`currentColor` 跟随主题 |
+| `BaseProgress` | **全站唯一的进度条** | `value`/`max`/`label`（无障碍名）；基于 shadcn `Progress`，皮肤沿用全局 `.progress`/`.fill` |
 | `BaseSpeakText` | **统一点读** | `text`（必填）/`zh`/`lessonId`+`wordId`（走预生成 mp3）/`ttsOnly`/`rate`/`lang`/`timeoutMs`/`bypassMute`/`as`(`span`\|`button`)。朗读时显示波浪，`aria-pressed` 齐备 |
 | `BaseSpeakWave` | 朗读波浪动画 | `size`=`sm`\|`md`\|`lg`；纯展示，音频状态由调用方给 |
 
@@ -67,8 +68,10 @@
 | `Button` | 按钮行为 + cva 变体（`k-surface` 视觉） | `BaseButton`；`SoundToggle`/`ThemeToggle` 的 `card` 变体 |
 | `Tabs` | reka Tabs（roving tabindex + 滑动指示条） | `BaseSegmentedTabs` |
 | `Dialog` | **只做行为**：role=dialog、焦点陷阱、Esc、滚动锁定、背景 aria-hidden、点外部事件；视觉由调用方给 | `BaseDialog`、`BaseDrawer`、`ParentGate`、`HeroZoomViewer` |
+| `Popover` | **只做行为**：开合状态、点外部/Esc 关闭、焦点归还、trigger 的 `aria-haspopup/expanded`；定位交给 floating-ui（`side`/`align`/`sideOffset`），**不挂 portal**（全屏容器里 teleport 到 body 会看不见）；视觉由调用方给 | `VideoPlayer` 的「设置」「音量」两个浮层 |
+| `Progress` | reka Progress：`role=progressbar` + `aria-valuenow/max`；填充用 `width` 百分比（不用 transform，`.fill::after` 高光要靠宽度）；`#indicator` 插槽可整体换形态（连续条 / 一排指示灯） | `BaseProgress`（复习进度条）、`GameHud`（关卡 HUD 指示灯） |
 
-> **`reka-ui` 只允许在这四个文件里 import**（`guard-ui` 强制）。业务组件直接引 headless 库，
+> **`reka-ui` 只允许在 `ui/shadcn/` 这几个文件里 import**（`guard-ui` 强制）。业务组件直接引 headless 库，
 > 等于焦点/Esc/aria 的实现存了第二份，改一处漏三处。
 >
 > `Dialog` 不提供视觉，是因为四个使用方的外观差得很远（居中卡片 / 底部抽屉 / 门禁 /
@@ -83,14 +86,14 @@
 
 - 顶栏：**全站只有一个顶栏组件 `HeaderBar`**。主 tab 页与子页面都用它，差别在 props（子页面传 `showBack`、主 tab 页传 `showBadges`），没有第二个 topbar 实现。
 - 底栏：`BottomNav`（三 tab），子页面隐藏（`App.vue` 的 `no-bottom-nav`）。
-- `VideoPlayer`（`listen/`）：待播态封面、进度条（含缓冲）、音量/静音持久化、0.75×~1.5× 速度、循环、全屏、画中画、键盘快捷键；设置/循环/速度收在「设置」浮层。
+- `VideoPlayer`（`listen/`）：待播态封面、进度条（含缓冲）、音量/静音持久化、0.75×~1.5× 速度、循环、全屏、画中画、键盘快捷键；设置/循环/速度收在「设置」浮层，音量收在「音量」浮层——两个浮层都是 shadcn `Popover`（`side="top" align="end"`），点外部/Esc 收起由原语负责，不再手写 `document.pointerdown`。
 - 玩法件统一 emit 契约：`done(stars)` / `progress(percent)` / `total(count)` / `home()`，类型见 `types/index.ts` 的 `ActivityEmits`。
 
 ## 3. 沉淀规则（新组件进库的门槛）
 
 > **硬规则（`frontend/scripts/guard-ui.mjs` 强制，CI 失败即拦）**：
 > ① `src/components/ui/` 之外**不允许**裸 `<button>` / `<input>` / `<select>` / `<textarea>`；
-> ② 不允许手写 `role="dialog"` / `role="switch"`（用 `BaseDialog`/`BaseDrawer`/`Switch`）；
+> ② 不允许手写 `role="dialog"` / `role="switch"` / `role="progressbar"` / 自制浮层（用 `BaseDialog`/`BaseDrawer`/`BaseProgress`/`Popover`）；
 > ③ `ui/*.vue` 每个组件必须在 `ui/index.ts` 导出；
 > ④ 命名：`ui/*.vue` 必须 `Base*`；`ui/` 外禁止 `Base*`/`App*`；组件名全局唯一；`components/` 根目录不放 `.vue`；
 > ⑤ 原语层不得绕过：`reka-ui` 只能在 `ui/shadcn/` 内 import；`shadcn/*.vue` 必须至少被一处使用；
@@ -111,7 +114,7 @@
 | 位置 | 规则 | 例子 |
 |---|---|---|
 | `ui/*.vue` | **必须 `Base*`**，语义 = 无业务语义的视觉/交互原语 | `BaseButton`、`BaseDialog`、`BaseSpeakText` |
-| `ui/shadcn/*` | 保留上游原名 | `Button`、`Dialog`、`Tabs`、`Switch` |
+| `ui/shadcn/*` | 保留上游原名 | `Button`、`Dialog`、`Tabs`、`Popover`、`Progress` |
 | `ui/` 之外 | 按所属域命名，**禁止 `Base*` / `App*`** | `HeaderBar`、`ChestReward`、`ShellIcon`、`AddToHomeDialog` |
 
 - `App*` 前缀已**取消**：唯一历史用户 `AppDialog` 已更名 `BaseDialog`（它没有应用级行为，就是个通用弹层，"App"这个名字本身在说谎）。改名时把 180ms 退场、`#close` 插槽等契约原样留在组件里，调用方零改动。

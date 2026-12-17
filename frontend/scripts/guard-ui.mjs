@@ -10,7 +10,8 @@
  *     `BaseButton`（自定义外观走 `variant="plain"`）与 `BaseInput`。
  *     所以这里设成**零容忍**：新代码写裸元素会直接失败。
  *
- *  ② **手写弹层/开关语义**：`role="dialog"` / `role="switch"` 只允许在 ui/ 内出现
+ *  ② **手写弹层/开关/进度语义**：`role="dialog"` / `role="switch"` / `role="progressbar"`
+ *     只允许在 ui/ 内出现
  *     （`BaseDialog` / `BaseDrawer` / `shadcn/Switch` 已覆盖焦点陷阱、Esc、状态机）。
  *     `role="tab"` 不查：它常挂在普通按钮上表达"页签式选项"，属于合法 ARIA 用法。
  *
@@ -72,6 +73,7 @@ const TAG_RULES = [
 const ROLE_RULES = [
   { re: /role="dialog"/, what: 'role="dialog"', fix: "BaseDialog / BaseDrawer / shadcn Dialog" },
   { re: /role="switch"/, what: 'role="switch"', fix: "shadcn Switch" },
+  { re: /role="progressbar"/, what: 'role="progressbar"', fix: "BaseProgress / shadcn Progress" },
 ];
 
 const inUi = (file) => file === UI_DIR || file.startsWith(UI_DIR + path.sep);

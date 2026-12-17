@@ -25,6 +25,7 @@ import HeaderBar from "../../components/layout/HeaderBar.vue";
 import BasePathIcon from "../../components/ui/BasePathIcon.vue";
 import BaseButton from "../../components/ui/BaseButton.vue";
 import BaseEmptyState from "../../components/ui/BaseEmptyState.vue";
+import BaseProgress from "../../components/ui/BaseProgress.vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -158,9 +159,7 @@ const emptyDesc = computed(() =>
     <!-- 出题 -->
     <div v-else-if="!finished" class="quiz view-body">
       <div class="quiz-head">
-        <div class="progress" aria-label="复习进度">
-          <div class="fill" :style="{ width: ((idx + 1) / total) * 100 + '%' }"></div>
-        </div>
+        <BaseProgress label="复习进度" :value="idx + 1" :max="total" />
         <span>第 {{ idx + 1 }}/{{ total }} 题</span>
       </div>
 

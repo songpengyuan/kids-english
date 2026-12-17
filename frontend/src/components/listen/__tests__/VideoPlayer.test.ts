@@ -14,7 +14,7 @@
  * jsdom 的 <video> 不真播放：事件用 dispatchEvent 模拟，play/pause 用 spy 观察。
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { mount, flushPromises } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import VideoPlayer from "../VideoPlayer.vue";
 import { useProgressStore } from "../../../stores/progress";
@@ -55,6 +55,9 @@ function settingsBtnOf(w: ReturnType<typeof mountPlayer>) {
 }
 async function openSettings(w: ReturnType<typeof mountPlayer>) {
   await settingsBtnOf(w).trigger("click");
+  // reka PopoverContent 的 Modal/NonModal 是 defineAsyncComponent：浮层要等一个微任务才落 DOM
+  await flushPromises();
+  await w.vm.$nextTick();
 }
 /** 浮层里的选项胶囊（按文案找） */
 function optOf(w: ReturnType<typeof mountPlayer>, label: string) {
@@ -501,6 +504,8 @@ describe("VideoPlayer", () => {
     await w.vm.$nextTick();
 
     await w.find('button[aria-label^="音量"]').trigger("click");
+    await flushPromises();
+    await w.vm.$nextTick();
     expect(w.find(".vp-pop--vol").exists()).toBe(true);
     await w.find(".vp-range--vol").setValue("40");
     const v = videoOf(w);
@@ -526,6 +531,8 @@ describe("VideoPlayer", () => {
     fakePlaying(videoOf(w));
     await w.vm.$nextTick();
     await w.find('button[aria-label^="音量"]').trigger("click");
+    await flushPromises();
+    await w.vm.$nextTick();
     await w.find(".vp-range--vol").setValue("0");
     expect(w.find(".vp-vol-num").text()).toBe("0");
     expect(w.find('button[aria-label^="音量"]').attributes("aria-label")).toBe("音量（已静音）");
@@ -619,6 +626,7 @@ describe("VideoPlayer", () => {
     await w.find('button[aria-label^="音量"]').trigger("click");
     expect(w.find(".vp-pop--vol").exists()).toBe(true);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flushPromises();
     await w.vm.$nextTick();
     expect(w.find(".vp-pop--vol").exists()).toBe(false);
     w.unmount();

@@ -8,7 +8,7 @@
  *
  * 命名硬规则：
  * - `ui/*.vue`    —— 项目自有通用件，**一律 `Base*`**（Base = 无业务语义的视觉/交互原语）
- * - `ui/shadcn/*` —— shadcn-vue 原语，保留上游原名（Button / Dialog / Tabs / Switch），
+ * - `ui/shadcn/*` —— shadcn-vue 原语，保留上游原名（Button / Dialog / Tabs / Popover / Progress），
  *                   加前缀会破坏与 shadcn 文档、CLI、上游 diff 的对照
  * - `ui` 之外     —— 业务组件，按域目录命名（lesson/ game/ rewards/ …），
  *                   禁止 `Base*` / `App*` 前缀，禁止与库内组件重名
@@ -26,6 +26,7 @@ export { default as BaseInput } from "./BaseInput.vue";
 export { default as BaseMetricTile } from "./BaseMetricTile.vue";
 export { default as BasePageShell } from "./BasePageShell.vue";
 export { default as BasePathIcon } from "./BasePathIcon.vue";
+export { default as BaseProgress } from "./BaseProgress.vue";
 export { default as BaseSectionTitle } from "./BaseSectionTitle.vue";
 export { default as BaseSegmentedTabs } from "./BaseSegmentedTabs.vue";
 export { default as BaseSkeuoIcon } from "./BaseSkeuoIcon.vue";

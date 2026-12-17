@@ -6,6 +6,8 @@
  */
 export { default as Button } from "./Button.vue";
 export { default as Dialog } from "./Dialog.vue";
+export { default as Popover } from "./Popover.vue";
+export { default as Progress } from "./Progress.vue";
 export { default as Tabs } from "./Tabs.vue";
 export { buttonVariants } from "./button-variants";
 export type { ButtonVariantsProps } from "./button-variants";
