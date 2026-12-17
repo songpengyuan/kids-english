@@ -21,7 +21,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Puzzle, Volume2 } from "@lucide/vue";
 import type { Lesson, Word } from "../../data/lessons";
 import { speak, speakText } from "../../services/speech";
-import { celebrate, sfxMatch, sfxWrong } from "../../services/effects";
+import { sfxMatch, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
 import { emitItemAnswered } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
@@ -85,7 +85,7 @@ const session = usePuzzleSession(() => props.words, {
     else void speak(w.en, { lessonId: w.lessonId, wordId: w.id });
   },
   onComplete: () => {
-    celebrate();
+    // 彩带交给流程层按星级说（本组件只做触感/单只表扬）
     emit("done", session.stars.value);
   },
 });

@@ -62,9 +62,19 @@
   代码：`stores/rewards.ts` 的 `starBonusOf` / `rollChest(rng, { stars })`、
   `composables/useChestMachine.ts` 的 `ChestMachineOptions.stars`、`ChestReward` 的 `stars` prop、
   `LessonResult.vue` 透传本关星数。
-- 元层"本课全玩法各 2★ → 广度宝箱"**仍不做**：它不是"改个数字"，而是要新增第二种宝箱类型
-  （入账、领取状态、地图展示位、与现有 `markChest` 的关系），得单独一轮；先让星级有价格，
-  再谈"广度激励"，否则两个变量一起动，测不出哪个在起作用。
+- **广度宝箱 ✅（2026-12-17）**：本课**每个玩法都练到"算通关"星数**（song/talk ≥1、其余 ≥2）
+  → 结算页在「下一关 / 开宝箱」之外多一个「🌟 每个玩法都练到 2 星！开广度宝箱」。
+  两箱分工：主箱奖励"都玩过了"（进度），广度箱奖励"都练到位了"（质量），所以两箱并存、互不替换。
+  实现要点：
+  - 阈值不复制：直接复用 `stores/progress/course.ts` 的 `isCompleted(id, keys)`——
+    同一处口径，避免"通关判定"和"广度箱判定"将来各漂一版。
+  - 领取态用伪键 `chest:breadth` 塞进 `completed` 数组（`markBreadthChest` / `hasBreadthChest`），
+    复用既有云同步与后端 `completed` 并集，**零迁移**；且 `isCompleted` 只按玩法 key 判，
+    伪键不会污染通关结果（单测兜住）。
+  - `ChestReward` 新增 `flavor` prop，广度箱开箱前的引导语换成"全玩法都练到 2 星，额外奖励！"，
+    不再复用主箱那句"都玩过了"。
+  - 入口只在结算页（不占地图位）：孩子达标的那一刻就在结算页，不需要他再去地图找；
+    避免地图上并排两个宝箱造成"哪个更值"的比较。
 - **家长报告首答正确率 ✅（2026-12-17）**：`WordStat` 新增 `answered` / `firstTryRight`，
   由 mastery 投影器按 `item_answered` 写入（答对答错都进分母，只有 `firstTry` 对才进分子），
   后端 `_merge_word` 一并按 max 合并（否则两台设备各玩一半会互相覆盖）。
@@ -135,7 +145,15 @@
   Android 上每次点击嗡两下；现在触感只由 `effects.ts` 的 `sfxXxx()` 负责，`useFeedback` 只挑事件。
   单测：`services/__tests__/haptics.test.ts`（pattern 两两不同 / 每档原样下发 / 强度秩序
   tap<match≤success<celebrate）、`useFeedback.test.ts`（本层 0 次直调 haptic）。
-- 合成克制：四个玩法的连击礼花门槛 `combo >= 5` ✅；其余"随手放礼花"位置仍未逐一清点。
+- **合成克制 ✅（连击门槛 + 礼花清点，2026-12-17）**：四个玩法的连击礼花门槛 `combo >= 5`；
+  本轮把全部 18 处 `celebrate/bigCelebrate` 调点逐个看过，收敛成一条口径：
+  **"整关完成"的彩带只由流程层说一次，玩法组件内不撒**。
+  - 修 `useLessonFlow.finishQuestStep()`：原来闯关模式**每关无条件 `bigCelebrate()`**，
+    1★ 和 3★ 都是满屏大彩带（庆祝不再携带信息）→ 改成和自由练习同一处口径：满分大彩带、其余小彩带。
+  - 删 `LearnStage.finish()` 的 `bigCelebrate()+celebrate()` 同帧两连（一关放两轮花），
+    删 `SpinnerView` / `PuzzleView` 在 `emit("done")` 前的前置 `celebrate()`（结算会再撒一次）。
+  - 保留的：`LearnStage` 对话全通过（会话内里程碑，不经过结算）、四个玩法的 5 连、
+    `ChestReward` 开箱、`ReviewView` 整轮复习完成、`LessonResult` 短冒险谢幕。
 - **`blur` / `backdrop-filter` 收敛 ✅（先修最贵的两处）**：`GateView .gb-nebula` 的
   `filter: blur(48px)` 挂在 34s 无限漂移层上（62vmax 面积每帧重模糊，登录页永远在屏）→ 删除，
   径向渐变边缘本来就软；`SongStage .subtitle` 的 `backdrop-filter: blur(2px)` 在
@@ -157,8 +175,7 @@
 
 ## 五、还没做的（按建议顺序）
 
-1. **广度宝箱**（本课全玩法各 2★ → 额外一个宝箱）：要新增第二种宝箱（入账/领取态/地图位），
-   建议单独一轮；前置条件"星级有价格"已于本轮完成。
+1. ~~广度宝箱~~ ✅ 2026-12-17（见第二节）。
 2. **每步退出率**：需新增步骤级 enter/exit 埋点（现有 `item_answered` 只覆盖答题）。
 3. `SongStage` 的 7 个无限动画本身（本轮只收敛了它上面那层模糊；动画是否该减，要配截图＋真机帧率验）。
-4. 其余"随手放礼花"位置的清点（属主观克制，需逐个看）。
+4. ~~其余"随手放礼花"位置的清点~~ ✅ 2026-12-17（见第三节"合成克制"）。

@@ -259,6 +259,18 @@ describe("useLessonFlow 结算", () => {
     expect(useMascot().bubble.value).toBe("关卡完成，太棒了");
   });
 
+  it("闯关模式低星（1★）：小彩带，别把每关都放成满星大庆祝", async () => {
+    const { flow } = await bootHost("/course/l4/game/quest?step=0");
+    flow.boot();
+    vi.clearAllMocks();
+    flow.open(acts[0]);
+    flow.afterGame(1);
+    expect(flow.stage.value).toBe("result");
+    // 庆祝口径与自由练习同一处：满分才双彩带，1~2★ 只给小彩带
+    expect(bigCelebrate).not.toHaveBeenCalled();
+    expect(celebrate).toHaveBeenCalledTimes(1);
+  });
+
   it("收藏册贴纸：本课最后一块拼图完成 → 吉祥物气泡报新贴纸（2026-11-15）", async () => {
     const { flow } = await bootHost("/course/l4");
     flow.boot();

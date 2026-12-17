@@ -215,13 +215,15 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.find(".pz-done").exists()).toBe(false);
   });
 
-  it("六只动物拼完 → emit done（3 星）并撒花", async () => {
+  it("六只动物拼完 → emit done（3 星），彩带交给流程层（组件内不撒）", async () => {
     const w = mountPuzzle();
     for (let i = 0; i < PUZZLE_WORD_COUNT; i++) await finishRound(w);
 
     const done = w.emitted("done");
     expect(done).toBeTruthy();
     expect(done![0][0]).toBe(3);
-    expect(celebrate).toHaveBeenCalled();
+    // 2026-12-17 庆祝收敛：整关完成的彩带由 useLessonFlow 按星级说一次，
+    // 组件再撒就是一次通关两轮花（这里守"不撒"）。
+    expect(celebrate).not.toHaveBeenCalled();
   });
 });

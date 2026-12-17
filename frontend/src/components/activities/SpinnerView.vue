@@ -17,7 +17,6 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { speak, speakText } from "../../services/speech";
 import { sfxCorrect, sfxTap } from "../../services/effects";
-import { celebrate } from "../../services/effects";
 import { emitSpeakAttempted, emitWordSeen } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
@@ -191,7 +190,7 @@ function advance() {
   micPhase.value = "idle";
   if (doneCount.value >= queue.value.length) {
     settleTimer = setTimeout(() => {
-      celebrate();
+      // 彩带交给流程层按星级说（本组件只做音效/触感，避免一次完成两轮花）
       emit("done", 3);
     }, 900);
   }

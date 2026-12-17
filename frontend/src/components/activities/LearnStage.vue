@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted } from "vue";
 import WordCard from "./WordCard.vue";
 import Pager from "./Pager.vue";
-import { celebrate, bigCelebrate, sfxCorrect, sfxWrong } from "../../services/effects";
+import { bigCelebrate, sfxCorrect, sfxWrong } from "../../services/effects";
 import { useLearnSession } from "../../composables/useLearnSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useSpeechSession } from "../../composables/useSpeechSession";
@@ -70,8 +70,8 @@ function finish() {
   feedback.correct("全部学会啦！", "All done!");
   sfxCorrect();
   mascot.cheerEn(); // 全部点完：乐鸟英文夸一句（结算报星紧随其后，语音不冲突——报星走 speakZh，speak 打断语义保证先后）
-  bigCelebrate();
-  celebrate();
+  // 不再在本组件撒彩带：emit("done") 之后流程层会按星级说一次（满分大彩带 / 其余小彩带）。
+  // 这里原来是 bigCelebrate() + celebrate() 同一帧两次，等于一关放了两轮花。
   // 星级：dialog = 首次通过率；cards = 点读覆盖率，交给 useLessonFlow 记录
   emit("done", props.dialog ? dlgStars.value : stars.value);
 }

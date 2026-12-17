@@ -195,11 +195,17 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     }
   }
 
-  /** 单关完成：直接进关卡完成大画面（多邻国：一课一节，完成即点亮 + 开宝箱） */
-  function finishQuestStep() {
+  /**
+   * 单关完成：直接进关卡完成大画面（多邻国：一课一节，完成即点亮 + 开宝箱）。
+   * 彩带口径与自由练习同一处：**满分才大彩带，其余小彩带**。
+   * 曾经这里无条件 bigCelebrate —— 闯关模式每关都是满屏大彩带，
+   * 满星和 1 星"看起来一样厉害"，庆祝也就不再是信息。
+   */
+  function finishQuestStep(stars: number) {
     quest.finish();
     markLevelPass();
-    bigCelebrate();
+    if (stars >= 3) bigCelebrate();
+    else celebrate();
     stage.value = "result";
   }
 
@@ -259,7 +265,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
     }
     streakJustHit.value = !wasGoalDone && streak.todayDone;
     if (quest.questMode.value) {
-      finishQuestStep();
+      finishQuestStep(s);
     } else {
       // 庆祝收敛：满分才双彩带大庆祝，其余用小彩带
       if (s >= 3) bigCelebrate();
@@ -283,7 +289,7 @@ export function useLessonFlow(options: UseLessonFlowOptions): UseLessonFlow {
       firstTime: true,
     });
     streakJustHit.value = !wasGoalDone && streak.todayDone;
-    if (quest.questMode.value) finishQuestStep();
+    if (quest.questMode.value) finishQuestStep(1);
     settleCheer(false, 1, quest.questMode.value);
   }
 
