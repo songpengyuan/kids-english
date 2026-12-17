@@ -190,9 +190,9 @@ const cap = computed(() => {
 <template>
   <div class="chest-wrap" @click="onWrapClick">
     <!-- 关闭：固定右上角，任何阶段都能点（开箱动画/奖励面板都不拦路） -->
-    <button class="chest-close" aria-label="关闭" title="关闭" @click="closeOverlay">
+    <BaseButton variant="plain" class="chest-close" aria-label="关闭" title="关闭" @click="closeOverlay">
       <PathIcon name="close" class="close-ico" />
-    </button>
+    </BaseButton>
 
     <!-- 顶部贝壳徽标：收取动画的目标（fixed 右上，接收时脉冲 + 数字递增） -->
     <div ref="badgeEl" class="shell-badge" :class="{ pulsing: phase === 'flying' }">
@@ -213,9 +213,9 @@ const cap = computed(() => {
     ></span>
 
     <!-- 跳过动画（整个敲击阶段都可见，敲到一半也能跳）：奖励照常入账 -->
-    <button v-if="phase === 'closed'" class="skip-btn" @click="skip">
+    <BaseButton variant="plain" v-if="phase === 'closed'" class="skip-btn" @click="skip">
       跳过
-    </button>
+    </BaseButton>
 
     <!-- 开盖瞬间：全屏金光一闪 -->
     <div v-if="phase === 'open' || phase === 'reward' || phase === 'flying'" class="flash"></div>
@@ -244,7 +244,7 @@ const cap = computed(() => {
 
     <!-- 三个向上箭头（未开箱阶段就显示）：点一下屏幕高亮一个，点满 3 次开箱；开盖后进入收取页不再显示 -->
     <div v-if="phase === 'closed' || phase === 'open'" class="tap-hints">
-      <button
+      <BaseButton variant="plain"
         v-for="i in 3"
         :key="i"
         class="arrow"
@@ -258,7 +258,7 @@ const cap = computed(() => {
           <path d="M12 19V5" />
           <path d="M5 12l7-7 7 7" />
         </svg>
-      </button>
+      </BaseButton>
     </div>
 
     <p v-if="cap && phase !== 'reward' && phase !== 'flying'" class="cap">{{ cap }}</p>

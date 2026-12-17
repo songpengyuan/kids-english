@@ -20,6 +20,7 @@ import { phraseCoverUrl } from "../../utils/phraseCover";
 import { useViewport } from "../../composables/useViewport";
 import EmojiTile from "../ui/EmojiTile.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 interface Clip {
   id: string;
@@ -299,9 +300,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="clip-player" :class="{ 'clip-player--embedded': embedded }">
     <div v-if="!embedded" class="cp-bar">
-      <button class="cp-chip round" aria-label="收起词句播放" @click="close">
+      <BaseButton variant="plain" class="cp-chip round" aria-label="收起词句播放" @click="close">
         <ChevronDown class="k-ico" />
-      </button>
+      </BaseButton>
       <div class="cp-song">
         <span class="cp-cover"><EmojiTile :emoji="curLesson.emoji" :tone="curLesson.tone" size="md" /></span>
         <div class="cp-song-text">
@@ -331,22 +332,22 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="cp-transport">
-      <button class="cp-side round" aria-label="上一句" @click="prev">
+      <BaseButton variant="plain" class="cp-side round" aria-label="上一句" @click="prev">
         <SkipBack class="k-ico" />
-      </button>
-      <button class="cp-main round" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
+      </BaseButton>
+      <BaseButton variant="plain" class="cp-main round" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
         <Pause v-if="playing" class="k-ico" /><Play v-else class="k-ico" />
-      </button>
-      <button class="cp-side round" aria-label="下一句" @click="next">
+      </BaseButton>
+      <BaseButton variant="plain" class="cp-side round" aria-label="下一句" @click="next">
         <SkipForward class="k-ico" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="cp-foot">
-      <button class="cp-mode" :aria-label="`切换循环方式，当前${modeMeta.label}`" @click="cycleMode">
+      <BaseButton variant="plain" class="cp-mode" :aria-label="`切换循环方式，当前${modeMeta.label}`" @click="cycleMode">
         <component :is="modeMeta.icon" class="k-ico" />
         <span>{{ modeMeta.label }}</span>
-      </button>
+      </BaseButton>
       <p class="cp-hint">{{ hintText }}</p>
     </div>
   </div>

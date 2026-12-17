@@ -23,9 +23,11 @@ import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -201,10 +203,10 @@ onBeforeUnmount(() => {
       <div class="board-hud">
         <GameHud :done="idx" :total="total" label="找一找" @home="emit('home')" />
         <div class="prompt">
-          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
-          </button>
+          </BaseButton>
           <p class="tip">听一听，在运动场里把它找出来</p>
           <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
         </div>
@@ -225,7 +227,7 @@ onBeforeUnmount(() => {
       </Transition>
 
       <div class="board-grid">
-      <button
+      <BaseButton variant="plain"
         v-for="(w, i) in sceneWords"
         :key="`${w.id}-${idx}`"
         class="card"
@@ -249,7 +251,7 @@ onBeforeUnmount(() => {
         </span>
         <span class="en">{{ w.en }}</span>
         <span class="ring" aria-hidden="true"></span>
-      </button>
+      </BaseButton>
       </div>
     </div>
   </div>

@@ -16,6 +16,8 @@ import { useAuthStore } from "../stores/auth";
 import { useContentStore } from "../stores/content";
 import { useProgressStore } from "../stores/progress";
 import PageShell from "../components/ui/PageShell.vue";
+import BaseButton from "../components/ui/BaseButton.vue";
+import BaseInput from "../components/ui/BaseInput.vue";
 
 /**
  * 背景星场：用黄金比例散点，均匀又不规则（等距网格会被一眼看出「一排排」）。
@@ -61,14 +63,14 @@ const busy = ref(false);
  * 只是显示态，不影响真正提交的值。
  */
 const showPass = ref(false);
-const passInput = ref<HTMLInputElement | null>(null);
+const passInput = ref<InstanceType<typeof BaseInput> | null>(null);
 
 function toggleShow() {
   showPass.value = !showPass.value;
   // 切换 type 后部分浏览器会把焦点/光标重置，这里等 DOM 更新完再还原，
   // 免得家长"看一眼"之后还要重新点一次输入框才能接着输
   nextTick(() => {
-    const el = passInput.value;
+    const el = passInput.value?.el;
     if (!el) return;
     el.focus();
     const len = el.value.length;
@@ -163,7 +165,7 @@ async function submit() {
       <!-- 激活（老路径） -->
       <form class="gate__form" @submit.prevent="submit">
         <div class="gate__field">
-          <input
+          <BaseInput
             ref="passInput"
             v-model="pass"
             class="gate__input"
@@ -176,7 +178,7 @@ async function submit() {
             spellcheck="false"
           />
           <!-- 小眼睛：切换明文，只改显示不改提交值 -->
-          <button
+          <BaseButton variant="plain"
             type="button"
             class="gate__eye"
             :aria-label="showPass ? '隐藏口令' : '显示口令'"
@@ -186,11 +188,11 @@ async function submit() {
           >
             <EyeOff v-if="showPass" class="k-ico" aria-hidden="true" />
             <Eye v-else class="k-ico" aria-hidden="true" />
-          </button>
+          </BaseButton>
         </div>
-        <button class="gate__btn" type="submit" :disabled="busy">
+        <BaseButton variant="plain" class="gate__btn" type="submit" :disabled="busy">
           {{ busy ? "进入中…" : "进入" }}
-        </button>
+        </BaseButton>
         <p v-if="error" class="gate__error">{{ error }}</p>
       </form>
 

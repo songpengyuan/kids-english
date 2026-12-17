@@ -24,6 +24,7 @@ import { useRouter } from "vue-router";
 import PageShell from "../../components/ui/PageShell.vue";
 import EntryRow from "../../components/ui/EntryRow.vue";
 import IconTile from "../../components/ui/IconTile.vue";
+import BaseInput from "../../components/ui/BaseInput.vue";
 import SoundToggle from "../../components/layout/SoundToggle.vue";
 import LessonDownloadRow from "../../components/lesson/LessonDownloadRow.vue";
 import { lessons } from "../../data/lessons";
@@ -39,6 +40,7 @@ import {
 import { speakZh } from "../../services/speech";
 import type { Child } from "../../types";
 import { useGateStore } from "../../stores/gate";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const progress = useProgressStore();
 const auth = useAuthStore();
@@ -203,46 +205,46 @@ function pickChild(id: number) {
       <!-- 孩子列表 + 切换 -->
       <div class="kids">
         <div v-for="c in auth.children" :key="c.id" class="kid-wrap">
-          <button
+          <BaseButton variant="plain"
             class="kid"
             :class="{ 'kid--on': c.id === auth.currentChildId }"
             @click="pickChild(c.id)"
           >
             <span class="kid__avatar">{{ c.avatar || "👶" }}</span>
             <span>{{ c.name }}</span>
-          </button>
-          <button class="kid-edit" title="编辑名字" aria-label="编辑名字" @click="startEditChild(c)">
+          </BaseButton>
+          <BaseButton variant="plain" class="kid-edit" title="编辑名字" aria-label="编辑名字" @click="startEditChild(c)">
             <Pencil class="k-ico" />
-          </button>
+          </BaseButton>
         </div>
       </div>
 
       <!-- 孩子编辑表单（名字/头像/生日） -->
       <div v-if="editingChildId !== null" class="kid-edit-form">
-        <input v-model="childForm.name" class="field" placeholder="名字" maxlength="20" />
-        <input
+        <BaseInput v-model="childForm.name" class="field" placeholder="名字" maxlength="20" />
+        <BaseInput
           v-model="childForm.avatar"
           class="field"
           placeholder="头像 emoji（如 🦁）"
           maxlength="8"
         />
-        <input v-model="childForm.birthDate" class="field" type="date" placeholder="出生日期" />
+        <BaseInput v-model="childForm.birthDate" class="field" type="date" placeholder="出生日期" />
         <div class="actions">
-          <button class="btn-primary" :disabled="busy" @click="saveChild">保存</button>
-          <button class="btn-ghost" @click="editingChildId = null">取消</button>
+          <BaseButton variant="plain" class="btn-primary" :disabled="busy" @click="saveChild">保存</BaseButton>
+          <BaseButton variant="plain" class="btn-ghost" @click="editingChildId = null">取消</BaseButton>
         </div>
       </div>
       <div v-else class="kid-add">
-        <input
+        <BaseInput
           v-model="newChildName"
           class="field"
           placeholder="添加孩子（输入名字）"
           maxlength="20"
           @keyup.enter="addChild"
         />
-        <button class="btn-primary" :disabled="busy" @click="addChild">
+        <BaseButton variant="plain" class="btn-primary" :disabled="busy" @click="addChild">
           <Plus class="k-ico" /> 添加
-        </button>
+        </BaseButton>
       </div>
 
       <p v-if="error" class="form-error">{{ error }}</p>
@@ -259,9 +261,9 @@ function pickChild(id: number) {
       <!-- 应用入口口令门禁（备案合规；口令固定，家长只可开/关） -->
       <div class="set-row">
         <span class="set-label"><KeyRound class="k-ico" /> 应用口令门禁</span>
-        <button class="gate" :class="{ 'gate--on': gate.enabled }" @click="toggleGate">
+        <BaseButton variant="plain" class="gate" :class="{ 'gate--on': gate.enabled }" @click="toggleGate">
           {{ gate.enabled ? "开启中" : "已关闭" }}
-        </button>
+        </BaseButton>
       </div>
       <p v-if="gateMsg" class="gate-msg">{{ gateMsg }}</p>
       <p class="gate-desc">进入应用前必须输入家长口令。本设备解锁后 7 天内免输。</p>
@@ -288,9 +290,9 @@ function pickChild(id: number) {
         />
       </div>
 
-      <button class="cache-clear" :disabled="clearing" @click="clearMediaCache">
+      <BaseButton variant="plain" class="cache-clear" :disabled="clearing" @click="clearMediaCache">
         {{ clearing ? "清理中…" : "清理离线缓存" }}
-      </button>
+      </BaseButton>
       <p v-if="cacheMsg" class="gate-msg">{{ cacheMsg }}</p>
     </section>
 

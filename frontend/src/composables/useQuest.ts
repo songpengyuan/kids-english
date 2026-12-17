@@ -1,3 +1,4 @@
+import type { Component } from "vue";
 /**
  * 闯关（Quest）状态（阶段 2-3：从 LessonView 抽取）。
  *
@@ -23,8 +24,8 @@ export interface QuestAct {
   game: string;
   tone: string;
   desc: string;
-  /** 菜单卡片图标（lucide 组件） */
-  icon: unknown;
+  /** 菜单卡片图标（lucide 组件；`<component :is>` 直接用，别再退化成 any/unknown） */
+  icon: Component;
 }
 
 export interface UseQuestOptions {

@@ -7,9 +7,10 @@
  * activities 里已是完整入口序列（song → 学单词·颜色 → 学单词·动物 →
  * 听音选图·颜色 → …），直接全量渲染，顺序由 activityKeys 决定。
  */
-import { computed } from "vue";
+import { computed, type Component } from "vue";
 import { Star } from "@lucide/vue";
 import type { QuestAct } from "../../composables/useQuest";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   activities: (QuestAct & { stars?: number })[];
@@ -28,7 +29,8 @@ interface MenuCard {
   tail: string;
   desc?: string;
   tone: string;
-  icon: any;
+  /** lucide 图标组件（渲染成 <component :is>，别名大小写与菜单键一一对应） */
+  icon: Component;
   stars?: number;
 }
 
@@ -62,7 +64,7 @@ function onClick(c: MenuCard) {
     <div class="bar"><div class="bar-fill" :style="{ width: progress + '%' }"></div></div>
 
     <div class="grid">
-      <button
+      <BaseButton variant="plain"
         v-for="(c, i) in cards"
         :key="c.key"
         class="tile anim-fade-up"
@@ -74,7 +76,7 @@ function onClick(c: MenuCard) {
         <span class="tile-name"><span class="tile-name__head">{{ c.head }}</span><span v-if="c.tail" class="tile-name__tail">{{ c.tail }}</span></span>
         <span v-if="c.desc" class="tile-desc">{{ c.desc }}</span>
         <span v-if="c.stars" class="tile-badge"><Star class="k-ico star-fill" />{{ c.stars }}</span>
-      </button>
+      </BaseButton>
     </div>
   </div>
 </template>

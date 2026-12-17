@@ -15,6 +15,7 @@
  */
 import { ref, watch } from "vue";
 import PathIcon from "../PathIcon.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   /** 当前形态的所有姿势图（已过滤加载失败的） */
@@ -102,24 +103,24 @@ watch(
       </div>
     </div>
 
-    <button
+    <BaseButton variant="plain"
       v-if="poses.length > 1"
       class="pose-arrow prev"
       aria-label="上一张"
       @click="stepPose(-1)"
     >
       <PathIcon name="chevron-left" />
-    </button>
-    <button
+    </BaseButton>
+    <BaseButton variant="plain"
       v-if="poses.length > 1"
       class="pose-arrow next"
       aria-label="下一张"
       @click="stepPose(1)"
     >
       <PathIcon name="chevron-right" />
-    </button>
+    </BaseButton>
 
-    <button class="zoom-hint" aria-label="放大查看图片" @click="emit('zoom')">🔍 放大看</button>
+    <BaseButton variant="plain" class="zoom-hint" aria-label="放大查看图片" @click="emit('zoom')">🔍 放大看</BaseButton>
 
     <span class="form-tag">{{ formName }}</span>
 
@@ -129,7 +130,7 @@ watch(
       role="tablist"
       :aria-label="`${heroName}${formName}的姿势`"
     >
-      <button
+      <BaseButton variant="plain"
         v-for="(src, i) in poses"
         :key="'d' + i"
         class="pose-dot"

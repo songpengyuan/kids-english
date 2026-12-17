@@ -19,6 +19,7 @@
  */
 import type { Component } from "vue";
 import PathIcon from "../PathIcon.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 withDefaults(
   defineProps<{
@@ -41,7 +42,7 @@ const emit = defineEmits<{ home: [] }>();
 
 <template>
   <div class="stage-head">
-    <button
+    <BaseButton variant="plain"
       v-if="home"
       class="stage-home"
       data-haptic
@@ -51,7 +52,7 @@ const emit = defineEmits<{ home: [] }>();
       @click="emit('home')"
     >
       <PathIcon name="home" />
-    </button>
+    </BaseButton>
     <span v-if="$slots.tip" class="tip">
       <slot name="tip" />
     </span>

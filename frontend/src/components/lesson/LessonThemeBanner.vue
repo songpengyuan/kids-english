@@ -13,6 +13,7 @@ import { computed, onBeforeUnmount, ref } from "vue";
 import { lessonThemeOf } from "../../data/lessonTheme";
 import type { Lesson } from "../../data/lessons";
 import { speakWord } from "../../services/speech";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ lesson: Lesson }>();
 const theme = computed(() => lessonThemeOf(props.lesson));
@@ -40,14 +41,14 @@ onBeforeUnmount(() => {
     <span class="lesson-banner__name">{{ theme.name }}</span>
     <span class="lesson-banner__decor">
       <template v-for="(d, i) in shown" :key="i">
-        <button
+        <BaseButton variant="plain"
           v-if="d.word"
           type="button"
           class="lesson-banner__word"
           :class="{ 'is-pop': popped === i }"
           :aria-label="`朗读 ${d.word}`"
           @click.stop="onTapWord(d.word, i)"
-        >{{ d.emoji }}</button>
+        >{{ d.emoji }}</BaseButton>
         <span v-else class="lesson-banner__deco" aria-hidden="true">{{ d.emoji }}</span>
       </template>
     </span>

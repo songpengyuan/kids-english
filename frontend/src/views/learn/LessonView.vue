@@ -51,6 +51,7 @@ import { useQuest, type QuestAct } from "../../composables/useQuest";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useLessonFlow, type LessonStage } from "../../composables/useLessonFlow";
 import { Apple, BookOpen, Hammer, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw, Search, Sparkles, Puzzle, Target } from "@lucide/vue";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -482,7 +483,7 @@ const playStage = computed(() => {
           :play-total="playTotal"
           :label="stageLabel"
         />
-        <button
+        <BaseButton variant="plain"
           v-else
           class="hdr-title-tap"
           role="button"
@@ -504,25 +505,25 @@ const playStage = computed(() => {
             <template v-else>{{ lesson.emoji }}</template>
             {{ lesson.title || "课程" }}
           </span>
-        </button>
+        </BaseButton>
       </template>
       <!-- 卡片目录模式：右上角切到闯关地图（孩子主入口） -->
       <template v-if="stage === 'menu' && !questMode" #right>
-        <button class="mode-fab" aria-label="闯关地图" title="闯关地图" @click="openGame">
+        <BaseButton variant="plain" class="mode-fab" aria-label="闯关地图" title="闯关地图" @click="openGame">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>
-        </button>
+        </BaseButton>
       </template>
       <!-- 页内词群切换（仅 song 保留：两首歌按词群分轨；其余玩法已入口化拆分，
            learn/quiz/memory/speak/talk 由 URL 锁群，不再显示切换器） -->
       <template v-if="showGroupSwitch" #right>
         <div class="group-switch">
-          <button
+          <BaseButton variant="plain"
             v-for="g in groupTabs"
             :key="g.value"
             class="group-switch__btn"
             :class="{ on: activeGroup === g.value }"
             @click="activeGroup = g.value"
-          >{{ g.label }}</button>
+          >{{ g.label }}</BaseButton>
         </div>
       </template>
 
@@ -531,7 +532,7 @@ const playStage = computed(() => {
 
     <!-- 沉浸童谣：顶栏藏了，词群切歌条浮在场景上（软胶键） -->
     <div v-if="immersivePlay && showGroupSwitch" class="group-switch group-switch--float" role="tablist" aria-label="切歌">
-      <button
+      <BaseButton variant="plain"
         v-for="g in groupTabs"
         :key="g.value"
         type="button"
@@ -539,7 +540,7 @@ const playStage = computed(() => {
         :class="{ on: activeGroup === g.value }"
         data-haptic
         @click="activeGroup = g.value"
-      >{{ g.label }}</button>
+      >{{ g.label }}</BaseButton>
     </div>
 
     <!-- 课时菜单：玩法瓷片（家长陪练视角；闯关地图是默认落地页，这里不再放闯关入口） -->
@@ -600,8 +601,8 @@ const playStage = computed(() => {
         <p class="leave-title">还没玩完哦</p>
         <p class="leave-sub">真的要离开吗？答过的题会不见的</p>
         <div class="leave-actions">
-          <button class="leave-stay" data-haptic @click="speakZh('继续玩'); close()">继续玩</button>
-          <button class="leave-go" data-haptic @click="speakZh('离开'); showLeaveConfirm = false; back()">离开</button>
+          <BaseButton variant="plain" class="leave-stay" data-haptic @click="speakZh('继续玩'); close()">继续玩</BaseButton>
+          <BaseButton variant="plain" class="leave-go" data-haptic @click="speakZh('离开'); showLeaveConfirm = false; back()">离开</BaseButton>
         </div>
       </template>
     </AppDialog>

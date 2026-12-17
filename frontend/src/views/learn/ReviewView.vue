@@ -166,13 +166,13 @@ const emptyDesc = computed(() =>
 
       <div class="prompt anim-pop">
         <p>听一听，选出对的图片</p>
-        <button class="replay tone-gold round" :aria-label="'再听一遍' + (target?.en ?? '')" @click="replay">
+        <BaseButton variant="plain" class="replay tone-gold round" :aria-label="'再听一遍' + (target?.en ?? '')" @click="replay">
           <Volume2 class="k-ico" />
-        </button>
+        </BaseButton>
       </div>
 
       <div class="opts" :class="{ narrow: isNarrow }">
-        <button
+        <BaseButton variant="plain"
           v-for="opt in q?.options ?? []"
           :key="opt.lessonId + ':' + opt.id"
           class="opt anim-pop"
@@ -188,7 +188,7 @@ const emptyDesc = computed(() =>
           <span v-else class="ph">{{ opt.emoji }}</span>
           <span v-if="picked === opt.lessonId + ':' + opt.id" class="mark hit-mark round-sm"><Check class="k-ico" /></span>
           <span v-if="wrongPicks.has(opt.lessonId + ':' + opt.id)" class="mark miss-mark round-sm">✗</span>
-        </button>
+        </BaseButton>
       </div>
     </div>
 

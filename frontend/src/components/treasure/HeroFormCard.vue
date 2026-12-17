@@ -15,6 +15,7 @@ import { computed, ref } from "vue";
 /** 未解锁卡点的时候摇晃一下 */
 const shakeTick = ref(0);
 import ShellIcon from "../ShellIcon.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 export interface AlbumForm {
   id: string;
@@ -55,7 +56,7 @@ function onTap() {
     :class="[form.rarity, { owned: form.owned, locked: !form.owned, compact }]"
     :style="{ '--tone': form.color }"
   >
-    <button
+    <BaseButton variant="plain"
       class="form-tap"
       :class="{ shaking: !form.owned }"
       :key="'shake-' + shakeTick"
@@ -75,11 +76,11 @@ function onTap() {
       <span v-if="form.owned" class="form-stars" :aria-label="`${form.stars} 星`">
         <span v-for="s in maxStars" :key="s" :class="{ on: form.stars >= s }">★</span>
       </span>
-    </button>
+    </BaseButton>
     <p class="form-name">{{ compact ? heroName : form.name }}</p>
     <p class="rarity">{{ form.rarityLabel }}</p>
 
-    <button
+    <BaseButton variant="plain"
       v-if="!form.owned"
       class="buy"
       :disabled="!form.afford"
@@ -88,8 +89,8 @@ function onTap() {
     >
       <template v-if="form.afford">兑换 <ShellIcon />{{ form.price }}</template>
       <template v-else>再攒 {{ form.short }}</template>
-    </button>
-    <button
+    </BaseButton>
+    <BaseButton variant="plain"
       v-else-if="form.stars < maxStars"
       class="buy up"
       :disabled="!form.afford"
@@ -98,7 +99,7 @@ function onTap() {
     >
       <template v-if="form.afford">升级 <ShellIcon />{{ form.price }}</template>
       <template v-else>再攒 {{ form.short }}</template>
-    </button>
+    </BaseButton>
     <span v-else class="maxed">已满级 ★★★</span>
   </div>
 </template>

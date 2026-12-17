@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import { ChevronLeft, ChevronRight } from "@lucide/vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 /**
  * 通用翻页控件。
@@ -42,18 +43,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 
 <template>
   <div v-if="total > 1" class="pager">
-    <button
+    <BaseButton variant="plain"
       class="arrow"
       :disabled="!canPrev"
       aria-label="上一页"
       @click="emit('prev')"
     >
       <ChevronLeft class="k-ico" />
-    </button>
+    </BaseButton>
 
     <div class="mid">
       <div v-if="showDots" class="dots">
-        <button
+        <BaseButton variant="plain"
           v-for="n in total"
           :key="n"
           class="dot"
@@ -65,14 +66,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
       <span class="counter">{{ page + 1 }} / {{ total }}</span>
     </div>
 
-    <button
+    <BaseButton variant="plain"
       class="arrow"
       :disabled="!canNext"
       aria-label="下一页"
       @click="emit('next')"
     >
       <ChevronRight class="k-ico" />
-    </button>
+    </BaseButton>
   </div>
 </template>
 

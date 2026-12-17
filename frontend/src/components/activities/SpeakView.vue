@@ -11,9 +11,10 @@ import { ChevronRight, Mic, RotateCcw, Square, ThumbsUp, Volume2 } from "@lucide
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import StageHead from "./StageHead.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const mascot = useMascot();
 const feedback = useGameFeedback();
@@ -163,7 +164,7 @@ function next() {
         </div>
       </div>
       <div class="word-text">
-        <button class="word" @click="hearExample">{{ cur.en }}</button>
+        <BaseButton variant="plain" class="word" @click="hearExample">{{ cur.en }}</BaseButton>
         <p class="tip" v-if="mode === 'asr'">点图听一遍，再点麦克风跟读给小耳朵听</p>
         <p class="tip" v-else>
           {{
@@ -181,7 +182,7 @@ function next() {
 
     <!-- 麦克风按钮：点一下开始，再点一下结束 -->
     <SafeBottom class="mic-zone" :gap="28" v-else-if="status !== 'feedback' || mode === 'asr'">
-      <button
+      <BaseButton variant="plain"
         class="mic"
         :class="{ live: status === 'listening' }"
         :aria-label="status === 'listening' ? '结束录音' : '开始说话'"
@@ -189,7 +190,7 @@ function next() {
       >
         <Square v-if="status === 'listening'" class="k-ico" />
         <Mic v-else class="k-ico" />
-      </button>
+      </BaseButton>
       <div v-if="status === 'listening'" class="waves"><i></i><i></i><i></i></div>
       <p class="mic-label">
         {{
@@ -207,14 +208,14 @@ function next() {
       <!-- 本机录音回放（ASR / record 通用；无原生控件，仅承载播放，不显示进度条） -->
       <audio v-if="recUrl" ref="recAudio" :src="recUrl" class="replay"></audio>
       <!-- 非 record 待判定态：轻量手动重放；record 待判定态用下方醒目大圆喇叭，避免重复入口 -->
-      <button
+      <BaseButton variant="plain"
         v-if="recUrl && !unheard && !(mode === 'record' && grade === '')"
         class="replay-chip"
         @click="replayRec"
         aria-label="再听一遍自己的发音"
       >
         <Volume2 class="k-ico" />再听一遍
-      </button>
+      </BaseButton>
       <template v-if="mode === 'record' && grade === ''">
         <!-- 云端评分中：先给等待反馈。否则孩子录完立刻看到「读得准不准？」，
              而分数其实还在路上 —— 那是个 5 岁孩子答不上来的问题 -->
@@ -225,10 +226,10 @@ function next() {
         <template v-else>
           <!-- 停止录音已自动回放一次；这里只保留一个醒目的二次回放入口 -->
           <!-- 大圆喇叭：想再听一次自己的发音就点它 -->
-          <button class="replay-btn anim-pop" @click="replayRec" aria-label="再听一遍">
+          <BaseButton variant="plain" class="replay-btn anim-pop" @click="replayRec" aria-label="再听一遍">
             <Volume2 class="k-ico" />
             <span class="replay-label">再听一遍</span>
-          </button>
+          </BaseButton>
           <p class="judge-q">读得准不准？</p>
           <div class="btn-row">
             <BaseButton variant="green" @click="parentJudge(true)">

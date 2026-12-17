@@ -24,6 +24,7 @@ import { speakZh } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
 import PathIcon from "../PathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ lesson: Lesson }>();
 const router = useRouter();
@@ -148,7 +149,7 @@ function offsetOf(i: number): number {
 
           <!-- 终点宝箱：路径顶端 -->
           <li class="lp-chest" role="listitem">
-            <button
+            <BaseButton variant="plain"
               type="button"
               class="lp-chest__btn"
               :class="{ 'is-openable': chestOpenable, 'is-done': chestDone }"
@@ -157,7 +158,7 @@ function offsetOf(i: number): number {
             >
               <span class="lp-chest__ico"><PathIcon name="chest" /></span>
               <span class="lp-chest__label">{{ chestDone ? "已领取" : chestOpenable ? "开宝箱！" : "宝箱" }}</span>
-            </button>
+            </BaseButton>
           </li>
 
           <li
@@ -169,7 +170,7 @@ function offsetOf(i: number): number {
             :class="{ 'is-done': n.done, 'is-current': n.lv.id === currentId }"
             :style="{ transform: `translateX(${offsetOf(i)}px)` }"
           >
-            <button
+            <BaseButton variant="plain"
               type="button"
               class="lp-node__btn"
               :class="[`tone-${toneOf(n.lv)}`, { 'is-todo': !(n.done || n.lv.id === currentId) }]"
@@ -180,7 +181,7 @@ function offsetOf(i: number): number {
               <span v-if="n.done && n.stars > 0" class="lp-node__stars" aria-hidden="true">★{{ n.stars }}</span>
               <span class="lp-node__no">{{ n.lv.no }}</span>
               <span v-if="n.lv.id === currentId" class="lp-node__cue" aria-hidden="true">▶</span>
-            </button>
+            </BaseButton>
             <span class="lp-node__name">{{ n.lv.name }}</span>
           </li>
         </ul>
@@ -192,9 +193,9 @@ function offsetOf(i: number): number {
     </div>
 
     <!-- 路很长：右下角一个「回到当前」的小把手 -->
-    <button class="lp-anchor" type="button" aria-label="回到当前关卡" @click="scrollToCurrent(true)">
+    <BaseButton variant="plain" class="lp-anchor" type="button" aria-label="回到当前关卡" @click="scrollToCurrent(true)">
       <span aria-hidden="true">◎</span>
-    </button>
+    </BaseButton>
 
     <p v-if="chestHint" class="lp-toast">{{ chestHint }}</p>
 

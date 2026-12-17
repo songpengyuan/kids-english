@@ -53,6 +53,7 @@ import PathIcon from "../PathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import { buildPathGeometry, snakeNodes, R, ROW_H, type PathGeoItem } from "../../utils/pathGeometry";
 import { marginBefore, overhangOf } from "../../utils/pathGeometry";
+import BaseButton from "../ui/BaseButton.vue";
 
 const router = useRouter();
 const progress = useProgressStore();
@@ -512,7 +513,7 @@ function unitLesson(id: string) {
               :style="{ transform: 'rotate(' + ((seg - 1) * 60 - 90) + 'deg)' }"
             />
           </svg>
-            <button
+            <BaseButton variant="plain"
               class="gp-level"
               :aria-label="levelLabel((it as GeoItem).level!)"
               @click="enterLevel((it as GeoItem).level!)"
@@ -527,7 +528,7 @@ function unitLesson(id: string) {
               <PathIcon v-else-if="(it as GeoItem).state === 'locked'" name="lock" class="lv-ico lv-ico-lock" />
               <PathIcon v-else :name="(it as GeoItem).level!.actKey" class="lv-ico" />
               <span v-if="(it as GeoItem).stars && (it as GeoItem).level!.actKey !== 'chest'" class="lv-star" aria-hidden="true">★{{ (it as GeoItem).stars }}</span>
-            </button>
+            </BaseButton>
             <!-- 全局第一个待玩关卡：黄色"从这里开始"引导（只显示一次，上下弹跳） -->
             <span v-if="(it as GeoItem).level!.id === activeId" class="lv-guide" aria-hidden="true">
               <svg viewBox="0 0 24 24" class="guide-chev"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>

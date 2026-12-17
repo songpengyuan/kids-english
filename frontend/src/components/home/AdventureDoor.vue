@@ -10,6 +10,7 @@ import { computed } from "vue";
 import { Play, Sparkles } from "@lucide/vue";
 import type { Lesson } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   lesson: Lesson;
@@ -23,7 +24,7 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
 </script>
 
 <template>
-  <button
+  <BaseButton variant="plain"
     type="button"
     class="adv-door"
     :aria-label="`${label}：${lesson.title}`"
@@ -46,7 +47,7 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
     <span class="adv-door__go" aria-hidden="true">
       <Play class="adv-door__play" />
     </span>
-  </button>
+  </BaseButton>
 </template>
 
 <style scoped>

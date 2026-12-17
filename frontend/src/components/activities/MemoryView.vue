@@ -18,9 +18,10 @@ import { SPRING } from "../../lib/motion";
 import { shuffleWith } from "../../utils/quizSession";
 import type { Word } from "../../data/lessons";
 import GameScene from "./GameScene.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 

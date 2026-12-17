@@ -7,11 +7,13 @@ import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import type { Lesson, Word } from "../../data/lessons";
 import { orderSentences } from "../../utils/orderSentences";
 import GameScene from "./GameScene.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ lesson: Lesson }>();
 const mascot = useMascot();
 const feedback = useGameFeedback();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 /**
  * 题目 = 看图填空（2026-11-05，参考孩子的 The Wheels on the Bus 安静书）：
@@ -273,7 +275,7 @@ function finishEmpty() {
     @home="emit('home')"
   >
     <template #bar>
-      <button class="big-speaker anim-float" data-haptic aria-label="再听一遍" title="再听一遍" @click="playSentence">
+      <BaseButton variant="plain" class="big-speaker anim-float" data-haptic aria-label="再听一遍" title="再听一遍" @click="playSentence">
         <svg
           width="24"
           height="24"
@@ -289,7 +291,7 @@ function finishEmpty() {
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
         </svg>
         <span class="bs-label">Listen</span>
-      </button>
+      </BaseButton>
     </template>
 
     <div v-if="cur" class="board" :class="{ solved }">
@@ -333,7 +335,7 @@ function finishEmpty() {
           </template>
         </div>
 
-        <button
+        <BaseButton variant="plain"
           v-if="!solved"
           class="answer-btn"
           :disabled="lock"
@@ -342,12 +344,12 @@ function finishEmpty() {
           @click="revealAnswer"
         >
           看答案
-        </button>
+        </BaseButton>
       </div>
 
       <!-- 地板上的词图卡：图 + 单词（混合卡），点按或拖进空槽都算作答 -->
       <div v-if="!solved" class="bank">
-        <button
+        <BaseButton variant="plain"
           v-for="(o, i) in options"
           :key="o.id"
           class="pic-card"
@@ -359,7 +361,7 @@ function finishEmpty() {
           <span class="card-tape" aria-hidden="true"></span>
           <img :src="o.image!" :alt="o.en" />
           <span class="pic-word">{{ o.en }}</span>
-        </button>
+        </BaseButton>
       </div>
 
       <!-- 拖动中的浮层：跟着手指走，点击穿透（落点判定靠 elementFromPoint） -->
@@ -372,14 +374,14 @@ function finishEmpty() {
         <img :src="dragWord.image!" alt="" />
       </div>
 
-      <button v-if="solved" class="next-btn" @click="nextSentence" data-haptic>
+      <BaseButton variant="plain" v-if="solved" class="next-btn" @click="nextSentence" data-haptic>
         {{ idx + 1 >= total ? "Finish ✓" : "Next →" }}
-      </button>
+      </BaseButton>
     </div>
 
     <!-- 本课没有可填空的图（词表没图）：直接放行，不白屏卡死 -->
     <div v-else class="board">
-      <button class="next-btn" @click="finishEmpty" data-haptic>完成</button>
+      <BaseButton variant="plain" class="next-btn" @click="finishEmpty" data-haptic>完成</BaseButton>
     </div>
   </GameScene>
 </template>

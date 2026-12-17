@@ -16,6 +16,7 @@ import PathIcon from "../PathIcon.vue";
 import ShellIcon from "../ShellIcon.vue";
 import { Star } from "@lucide/vue";
 import { speakZh } from "../../services/speech";
+import BaseButton from "../ui/BaseButton.vue";
 
 defineProps<{
   showBack?: boolean;
@@ -46,7 +47,7 @@ function goStreak() {
 
 <template>
   <div class="hdr">
-    <button
+    <BaseButton variant="plain"
       v-if="showBack"
       class="hdr-back" :class="{ isClose: close }"
       :aria-label="close ? '关闭' : backLabel || '返回'"
@@ -56,7 +57,7 @@ function goStreak() {
       <!-- 答题页"退出"用房子图标（孩子一看就知道回菜单/主页，✕ 太抽象） -->
       <PathIcon v-if="close" name="home" />
       <PathIcon v-else name="back" />
-    </button>
+    </BaseButton>
     <div class="hdr-title"><slot name="title" /></div>
     <div class="hdr-right" :class="{ 'no-badges': !showBadges }">
       <!-- 全局数字徽章：星 / 贝壳（进宝藏罐）/ 连击（进连击日历） -->
@@ -64,15 +65,15 @@ function goStreak() {
         <div class="badge star-badge" title="我的星星总数">
           <Star class="k-ico star-fill" />{{ progress.totalStars }}
         </div>
-        <button
+        <BaseButton variant="plain"
           class="badge treasure-badge"
           aria-label="打开宝藏罐"
           title="宝藏罐：贝壳余额"
           @click="goTreasure"
         >
           <ShellIcon />{{ rewards.shells }}
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton variant="plain"
           class="badge streak-badge"
           :class="{ done: streak.todayDone }"
           aria-label="打开连击日历"
@@ -80,7 +81,7 @@ function goStreak() {
           @click="goStreak"
         >
           <PathIcon name="flame" class="k-ico flame-ico" />{{ streak.streak }}
-        </button>
+        </BaseButton>
       </template>
       <slot name="right" />
     </div>

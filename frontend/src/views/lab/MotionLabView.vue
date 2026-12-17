@@ -13,6 +13,7 @@ import { Motion } from "motion-v";
 import { Body, Composite, Render, Runner } from "matter-js";
 import { DRAG_SPRING, SPRING, type SpringKey } from "../../lib/motion";
 import { clearPhysicsBox, createPhysicsBox, jellyBall } from "../../lib/physics";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const presets: { key: SpringKey; label: string; note: string }[] = [
   { key: "press", label: "Press", note: "按压抬手 · 快而稳" },
@@ -180,7 +181,7 @@ function replayPhysics() {
       <div class="ml-physics-wrap">
         <div ref="physicsEl" class="ml-physics"></div>
       </div>
-      <button type="button" class="ml-reset" data-haptic @click="replayPhysics">再来一次</button>
+      <BaseButton variant="plain" type="button" class="ml-reset" data-haptic @click="replayPhysics">再来一次</BaseButton>
     </section>
   </div>
 </template>

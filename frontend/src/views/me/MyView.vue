@@ -41,6 +41,7 @@ import {
 } from "@lucide/vue";
 import { speakZh } from "../../services/speech";
 import { useCollection } from "../../composables/useCollection";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const progress = useProgressStore();
 const rewards = useRewardsStore();
@@ -192,36 +193,36 @@ function goCollection() {
         <span class="honor-num"><Star class="k-ico star-fill" />{{ progress.totalStars }}</span>
         <span class="honor-label">星星</span>
       </div>
-      <button class="honor-stat" @click="goTreasure">
+      <BaseButton variant="plain" class="honor-stat" @click="goTreasure">
         <span class="honor-num"><ShellIcon />{{ rewards.shells }}</span>
         <span class="honor-label">贝壳</span>
-      </button>
-      <button class="honor-stat" @click="goCalendar">
+      </BaseButton>
+      <BaseButton variant="plain" class="honor-stat" @click="goCalendar">
         <span class="honor-num"><Flame class="k-ico flame-fill" />{{ streak.streak }}</span>
         <span class="honor-label">连击天</span>
-      </button>
+      </BaseButton>
     </section>
 
     <!-- ③ 孩子层主角：收藏册（贴纸墙）+ 英雄图鉴（宝藏罐） -->
     <section class="kids-hub" aria-label="我的宝贝">
       <div class="hub-grid">
-        <button type="button" class="hub-card" @click="goCollection">
+        <BaseButton variant="plain" type="button" class="hub-card" @click="goCollection">
           <span class="hub-ico" aria-hidden="true"><IconTile tone="gold"><Sticker class="k-ico" /></IconTile></span>
           <span class="hub-label">我的收藏册</span>
           <span class="hub-desc">贴纸 {{ stickersUnlocked }}/{{ stickersTotal }}</span>
-        </button>
-        <button type="button" class="hub-card" @click="goTreasure">
+        </BaseButton>
+        <BaseButton variant="plain" type="button" class="hub-card" @click="goTreasure">
           <span class="hub-ico" aria-hidden="true"><SkIcon name="jar" size="lg" /></span>
           <span class="hub-label">英雄图鉴</span>
           <span class="hub-desc">宝藏罐 · {{ ownedForms }}/{{ FORM_TOTAL }}</span>
-        </button>
+        </BaseButton>
       </div>
       <div class="hub-foot">
-        <button type="button" class="hub-pill" @click="goCalendar">
+        <BaseButton variant="plain" type="button" class="hub-pill" @click="goCalendar">
           <SkIcon name="calendar" size="sm" />
           <span>学习日历</span>
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton variant="plain"
           v-if="weakCount > 0"
           type="button"
           class="hub-pill"
@@ -229,7 +230,7 @@ function goCollection() {
         >
           <SkIcon name="review" size="sm" />
           <span>复习一下 · {{ weakCount }} 个词</span>
-        </button>
+        </BaseButton>
       </div>
     </section>
 
@@ -245,25 +246,25 @@ function goCollection() {
 
     <!-- ⑤ 家长角：默认收起，只留一枚低调入口；算术门后展开报告/家长中心/夜间模式/添加到桌面 -->
     <section class="parent-corner" aria-label="家长入口">
-      <button type="button" class="parent-entry" :aria-expanded="showParentCorner" @click="openParent">
+      <BaseButton variant="plain" type="button" class="parent-entry" :aria-expanded="showParentCorner" @click="openParent">
         <Shield class="k-ico" />
         <span>家长入口</span>
         <span class="parent-hint">{{ showParentCorner ? '收起' : '需算术口令' }}</span>
-      </button>
+      </BaseButton>
 
       <div v-if="showParentCorner" class="parent-panel">
         <!-- 家长速览条（只读免门禁）：点进学习报告看今日目标/趋势/单词明细 -->
-        <button type="button" class="glance" @click="goReport">
+        <BaseButton variant="plain" type="button" class="glance" @click="goReport">
           <Eye class="k-ico" aria-hidden="true" />
           <span class="glance-text">今天 {{ todayMin }} 分 · 本周 {{ weekMin }} 分</span>
           <span class="glance-more">学习报告 <ChevronRight class="k-ico" /></span>
-        </button>
+        </BaseButton>
 
-        <button type="button" class="parent-row" @click="goParentCenter">
+        <BaseButton variant="plain" type="button" class="parent-row" @click="goParentCenter">
           <Shield class="k-ico" aria-hidden="true" />
           <span>家长中心</span>
           <ChevronRight class="k-ico parent-row__chev" aria-hidden="true" />
-        </button>
+        </BaseButton>
 
         <!-- 夜间模式：孩子自己切换白天/夜晚 -->
         <div class="mode-row">

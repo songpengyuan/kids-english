@@ -21,6 +21,7 @@ import { sfxTap } from "../../services/effects";
 import PathIcon from "../PathIcon.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import type { HeroDetail } from "../../data/heroes";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   detail: HeroDetail | null;
@@ -170,7 +171,7 @@ watch(
         </span>
       </h2>
       <div class="chips">
-        <button
+        <BaseButton variant="plain"
           v-for="s in detail.skills"
           :key="`sk-${s}`"
           class="chip"
@@ -179,7 +180,7 @@ watch(
         >
           <PathIcon name="sparkles" />{{ s }}
           <SpeakWave v-if="speaking === `sk-${s}` || skillReading === s" size="sm" />
-        </button>
+        </BaseButton>
       </div>
     </section>
 
@@ -187,7 +188,7 @@ watch(
     <section v-if="detail" class="card info-card">
       <h2 class="info-h2">常用语</h2>
       <div class="quotes">
-        <button
+        <BaseButton variant="plain"
           v-for="p in detail.phrases"
           :key="`q-${p}`"
           class="quote"
@@ -196,14 +197,14 @@ watch(
         >
           <span class="q-mark">“</span>{{ p }}<span class="q-mark">”</span>
           <SpeakWave v-if="speaking === `q-${p}`" size="sm" />
-        </button>
+        </BaseButton>
       </div>
     </section>
 
     <!-- 翻回正面 -->
-    <button class="back-btn" @click="emit('back')">
+    <BaseButton variant="plain" class="back-btn" @click="emit('back')">
       <PathIcon name="back" />翻回正面
-    </button>
+    </BaseButton>
   </div>
 </template>
 

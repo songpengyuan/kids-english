@@ -22,6 +22,7 @@
  */
 import { ChevronRight } from "@lucide/vue";
 import SafeBottom from "../layout/SafeBottom.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   /** 反馈类型：success 绿色胶囊 / error 红色文字 / null 不显示（占位撑高） */
@@ -58,7 +59,7 @@ const emit = defineEmits<{ button: [] }>();
     </div>
 
     <!-- 主按钮 -->
-    <button
+    <BaseButton variant="plain"
       class="lf-btn anim-pop"
       :disabled="buttonDisabled"
       @click="emit('button')"
@@ -67,7 +68,7 @@ const emit = defineEmits<{ button: [] }>();
         {{ buttonText }}
         <ChevronRight v-if="showArrow !== false" class="lf-arrow" />
       </slot>
-    </button>
+    </BaseButton>
   </SafeBottom>
 </template>
 

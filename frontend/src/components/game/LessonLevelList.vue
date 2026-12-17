@@ -27,6 +27,7 @@ import { levelChapters, type LevelChapterKind } from "../../utils/levelChapters"
 import PathIcon from "../PathIcon.vue";
 import ChestReward from "../rewards/ChestReward.vue";
 import { Check, Sparkles, Star } from "@lucide/vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ lesson: Lesson }>();
 const router = useRouter();
@@ -306,14 +307,14 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-if="hasAdventure" class="lll-adv-block">
-        <button type="button" class="lll-adv" @click="goAdventure">
+        <BaseButton variant="plain" type="button" class="lll-adv" @click="goAdventure">
           <Sparkles class="lll-adv-ico" aria-hidden="true" />
           <span class="lll-adv-text">
             <span class="lll-adv-title">今日冒险 · 4 站</span>
             <span class="lll-adv-sub">认识伙伴 → 找到 → 拍一拍 → 表演</span>
           </span>
           <span class="lll-adv-go">出发 ›</span>
-        </button>
+        </BaseButton>
       </section>
 
       <div class="trail" role="list" aria-label="闯关小径">
@@ -363,7 +364,7 @@ onBeforeUnmount(() => {
             :data-tone="item.tone"
             role="listitem"
           >
-            <button class="lll-btn trail-node" type="button" :aria-label="nodeAria(item.node)" @click="onNodeClick(item.node)">
+            <BaseButton variant="plain" class="lll-btn trail-node" type="button" :aria-label="nodeAria(item.node)" @click="onNodeClick(item.node)">
               <span class="trail-slot" aria-hidden="true">
                 <span class="trail-dot">
                   <span v-if="item.node.state === 'current'" class="trail-ping"></span>
@@ -388,7 +389,7 @@ onBeforeUnmount(() => {
                 <span class="trail-go-arrow" aria-hidden="true">›</span>
               </span>
               <span v-else class="trail-state">{{ item.node.isChest ? "已领取" : "再玩一次" }}</span>
-            </button>
+            </BaseButton>
           </div>
         </template>
 

@@ -16,6 +16,7 @@ import PathIcon from "../PathIcon.vue";
 import HeroFormThumbs from "./HeroFormThumbs.vue";
 import type { FlatForm } from "../../data/heroes";
 import SpeakWave from "../ui/SpeakWave.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   poses: string[];
@@ -69,9 +70,9 @@ function stepPose(d: number) {
       >
       <DialogTitle class="sr-only">{{ heroName }}{{ formName }}大图</DialogTitle>
       <DialogDescription class="sr-only">放大查看英雄形态图片，可切换姿势与形态</DialogDescription>
-      <button class="zoom-close" aria-label="关闭大图" @click="requestClose">
+      <BaseButton variant="plain" class="zoom-close" aria-label="关闭大图" @click="requestClose">
         <PathIcon name="close" />
-      </button>
+      </BaseButton>
 
       <div class="zoom-stage" :style="{ '--tone': tone }">
         <Transition name="form-fade" mode="out-in">
@@ -85,22 +86,22 @@ function stepPose(d: number) {
             @error="emit('imageError', poses[index] ?? '')"
           />
         </Transition>
-        <button
+        <BaseButton variant="plain"
           v-if="poses.length > 1"
           class="zoom-arrow prev"
           aria-label="上一张"
           @click="stepPose(-1)"
         >
           <PathIcon name="chevron-left" />
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton variant="plain"
           v-if="poses.length > 1"
           class="zoom-arrow next"
           aria-label="下一张"
           @click="stepPose(1)"
         >
           <PathIcon name="chevron-right" />
-        </button>
+        </BaseButton>
       </div>
 
       <p

@@ -21,9 +21,11 @@ import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -168,10 +170,10 @@ onBeforeUnmount(() => {
       <div class="sky-hud">
         <GameHud :done="idx" :total="total" label="接果子" @home="emit('home')" />
         <div class="prompt">
-          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
-          </button>
+          </BaseButton>
           <p class="tip">听一听，接住落下来的小伙伴</p>
           <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
         </div>
@@ -186,7 +188,7 @@ onBeforeUnmount(() => {
 
       <!-- 下落跑道：只占 HUD 以下、篮子以上的中间区，果子不会从木牌/进度条后面穿过 -->
       <div class="runway">
-        <button
+        <BaseButton variant="plain"
           v-for="(opt, i) in q.options"
           :key="`${opt.id}-${idx}`"
           class="fruit"
@@ -214,7 +216,7 @@ onBeforeUnmount(() => {
             <span v-else class="ph">{{ opt.emoji }}</span>
           </span>
           <span class="en">{{ opt.en }}</span>
-        </button>
+        </BaseButton>
       </div>
 
       <div class="basket" :class="{ full: Boolean(caught) }" aria-hidden="true">

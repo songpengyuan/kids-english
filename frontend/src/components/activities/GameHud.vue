@@ -12,6 +12,7 @@
  * 语义与旧顶栏一致：回家 = 退出（仍弹确认）；指示灯 = done/total。
  */
 import PathIcon from "../PathIcon.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 defineProps<{
   /** 已完成步数 */
@@ -27,9 +28,9 @@ const emit = defineEmits<{ home: [] }>();
 
 <template>
   <div class="ghud">
-    <button class="ghud-home" data-haptic aria-label="回家" title="回家" @click="emit('home')">
+    <BaseButton variant="plain" class="ghud-home" data-haptic aria-label="回家" title="回家" @click="emit('home')">
       <PathIcon name="home" />
-    </button>
+    </BaseButton>
 
     <div
       v-if="total > 0"

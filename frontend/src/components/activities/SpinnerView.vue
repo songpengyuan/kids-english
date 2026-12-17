@@ -34,10 +34,12 @@ import {
   ChevronRight,
   ThumbsUp,
 } from "@lucide/vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
 const mascot = useMascot();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -277,7 +279,7 @@ function playInvite() {
       <div v-if="current" class="say">
         <!-- 整张词卡就是一个点读目标（P3 点词卡=读这个词 + P2 可点区 ≥52px）：
             原来只有卡角一个 34×34 的小喇叭能点，5 岁孩子瞄不准。 -->
-        <button
+        <BaseButton variant="plain"
           type="button"
           class="current"
           :aria-label="`再听一遍 ${current.en}`"
@@ -302,22 +304,22 @@ function playInvite() {
             </div>
             <span class="current-zh">{{ current.zh }}</span>
           </div>
-        </button>
+        </BaseButton>
         <p v-if="micPhase === 'done'" class="say-ok" aria-live="polite">说得棒！</p>
-        <button v-if="invite" type="button" class="invite-btn" @click="playInvite">一起做动作</button>
+        <BaseButton variant="plain" v-if="invite" type="button" class="invite-btn" @click="playInvite">一起做动作</BaseButton>
         <p v-if="inviteOpen && invite" class="current-cue">{{ invite.zh }}</p>
 
         <!-- 麦克风不可用：不阻塞，提示直接读 + 可继续 -->
         <div v-if="micBlocked || !canRecord" class="mic-blocked">
           <p class="blocked-tip">🎤 麦克风不可用，看着词大声读出来就好</p>
-          <button class="next-btn" data-haptic @click="advance">
+          <BaseButton variant="plain" class="next-btn" data-haptic @click="advance">
             {{ isLast ? "完成" : "下一转" }}<ChevronRight class="k-ico" />
-          </button>
+          </BaseButton>
         </div>
 
         <template v-else>
           <div class="mic-row">
-            <button
+            <BaseButton variant="plain"
               class="mic"
               :class="{ live: micPhase === 'listening' }"
               :aria-label="micPhase === 'listening' ? '结束录音' : '开始说话'"
@@ -325,11 +327,11 @@ function playInvite() {
             >
               <Square v-if="micPhase === 'listening'" class="k-ico" />
               <Mic v-else class="k-ico" />
-            </button>
-            <button v-if="micPhase === 'done'" class="next-btn" data-haptic @click="advance">
+            </BaseButton>
+            <BaseButton variant="plain" v-if="micPhase === 'done'" class="next-btn" data-haptic @click="advance">
               <ThumbsUp class="k-ico" />
               {{ isLast ? "完成" : "下一转" }}<ChevronRight class="k-ico" />
-            </button>
+            </BaseButton>
           </div>
           <p class="mic-label">{{ micLabel }}</p>
         </template>
@@ -339,10 +341,10 @@ function playInvite() {
            提示 + 按钮必须包成一组，否则横屏 flex row 下两者会各自成为独立列、按钮漂到最右。 -->
       <div v-else class="idle">
         <p class="idle-hint">转盘停到哪个词，就大声读出来</p>
-        <button class="spin-btn" :disabled="spinning || finished" data-haptic @click="spin">
+        <BaseButton variant="plain" class="spin-btn" :disabled="spinning || finished" data-haptic @click="spin">
           <RotateCw :class="{ spinning: spinning }" class="btn-ico" />
           {{ spinning ? "转动中…" : finished ? "完成啦" : "转一转" }}
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>

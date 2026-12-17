@@ -9,6 +9,7 @@
 import { computed } from "vue";
 import type { Lesson } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{
   lesson: Lesson;
@@ -26,7 +27,7 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
 </script>
 
 <template>
-  <button
+  <BaseButton variant="plain"
     type="button"
     class="island"
     :class="{ 'is-current': current, 'is-played': played, 'is-done': done }"
@@ -40,7 +41,7 @@ const cover = computed(() => emojiCoverUrl(props.lesson.emoji));
     </span>
     <span class="island__title">{{ lesson.title }}</span>
     <span class="island__lamp" :class="{ on: played, done }" aria-hidden="true"></span>
-  </button>
+  </BaseButton>
 </template>
 
 <style scoped>

@@ -11,6 +11,7 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import { BookOpenText, Link2, Volume2 } from "@lucide/vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import StageHead from "./StageHead.vue";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ words: Word[]; colorPairs?: MatchColorPair[] | null }>();
 const emit = defineEmits<{ done: [stars: number]; progress: [pct: number]; total: [n: number]; home: [] }>();
@@ -503,7 +504,7 @@ onBeforeUnmount(() => {
       <!-- 练习方式切换：认字（显示单词）/ 听力（只显示声音）；颜色配对模式隐藏 -->
       <template v-if="!colorMode" #extra>
         <div class="mode-switch" role="group" aria-label="练习方式">
-          <button
+          <BaseButton variant="plain"
             class="mode-btn"
             :class="{ on: mode === 'word' }"
             :aria-pressed="mode === 'word'"
@@ -511,8 +512,8 @@ onBeforeUnmount(() => {
             @click="setMode('word')"
           >
             <BookOpenText class="k-ico" />看词
-          </button>
-          <button
+          </BaseButton>
+          <BaseButton variant="plain"
             class="mode-btn"
             :class="{ on: mode === 'sound' }"
             :aria-pressed="mode === 'sound'"
@@ -520,7 +521,7 @@ onBeforeUnmount(() => {
             @click="setMode('sound')"
           >
             <Volume2 class="k-ico" />听音
-          </button>
+          </BaseButton>
         </div>
       </template>
     </StageHead>

@@ -42,6 +42,16 @@
   - 使用：需要“点文字发音”的场景**优先用它**；进页自动朗读（角色介绍等）仍直接调 `speak`/`speakZh` 服务，不做成组件。
 **业务域组件**（按目录归位）：`HomeView`(首页壳，views/)、`GamePath`(关卡地图，game/；不传 `lesson` = 多课总地图，传 = 本课地图)、`HeroFormCard`(英雄形态卡，treasure/)、`ChestReward`(开箱奖励，rewards/)、`LessonResult`(闯关结算，lesson/)、`MasteryTrend`(掌握度趋势，report/)。
 
+**组件库基座（2026-12-17 收口：页面里不再有裸交互元素）**
+- `BaseButton` —— **全站唯一的按钮**。变体：`green`/`blue`/`orange`/`gray`（组件库软胶立体面）、
+  `plain`（**只给语义与热区，不加任何库视觉**，用于外观已由自身 scoped 样式定义的关卡格、
+  游戏靶、选项卡、整卡按钮）；尺寸 `md`/`lg`/`icon`；`block`/`disabled`/`audience="parent"`/`type`;
+  `haptic` 默认按变体推导（库视觉开、`plain` 关），需要时显式打开。
+- `BaseInput` —— **全站唯一的输入框**（文本/日期/数字/滑杆 `range`）。`v-model` 支持字符串与数字
+  （`range`/`number` 回传 number），也支持非受控 `:value`+`@input`（播放器滑杆）；暴露 `{ el, focus }`
+  供需要聚焦原生元素的调用方（家长门禁自动聚焦）。
+- `ui/index.ts` —— **统一出口**，新代码一律 `import { BaseButton, BaseInput } from "../components/ui"`。
+
 **shadcn-vue 原语（`ui/shadcn/`，2026-12-16 增）**：基于 reka-ui（headless 行为）+ cva（变体）+
 Tailwind（token 映射视觉），是新组件的推荐基座。已落地 `Button` / `Dialog` / `Tabs` / `Switch`
 （`Tabs` 已接入 `ui/SegmentedTabs.vue`）。迁移原则与避坑记录见
@@ -49,6 +59,13 @@ Tailwind（token 映射视觉），是新组件的推荐基座。已落地 `Butt
 纯展示件与契约敏感件（如 180ms 退场的 AppDialog、只做类名映射的 BaseButton）保持现状。
 
 ## 3. 沉淀规则（新组件进库的门槛）
+
+> **硬规则（2026-12-17 起由 `scripts/guard-ui.mjs` 强制，CI 失败即拦）**：
+> ① `src/components/ui/` 之外**不允许**出现裸 `<button>` / `<input>` / `<select>` / `<textarea>`；
+> ② 不允许手写 `role="dialog"` / `role="switch"`（用 `AppDialog`/`BaseDrawer`/`Switch`）；
+> ③ `ui/*.vue` 每个组件必须在 `ui/index.ts` 导出。
+> 复现：`cd frontend && npm run guard:ui`。
+
 
 遇到"页面里需要的 UI 没有现成组件"时：
 
@@ -62,6 +79,17 @@ Tailwind（token 映射视觉），是新组件的推荐基座。已落地 `Butt
 
 ## 4. 组件统一性约定（当前已固化的标准）
 
+### 4.0 命名与 props 契约（2026-12-17 统一）
+
+- 前缀语义：`Base*` = 无业务语义的原语壳（`BaseButton`/`BaseInput`/`BaseDrawer`）；
+  `App*` = 带应用级行为/动画的复合件（`AppDialog` 的 180ms 退场 + `#close` 插槽，历史名保留不改）；
+  其余用语义名（`EntryRow`/`IconTile`/`PageShell`/`SegmentedTabs`…）。
+- 交互件统一"五件套"props：`variant` / `size` / `block` / `disabled` / `audience`（`kid`|`parent`）。
+- 交互件 emit 时**必须带原生事件对象**：`emit("click", ev)` —— 调用方写 `@click.stop` 才不会炸。
+- 一律从 `ui/index.ts` 统一出口 import，不写深层相对路径。
+
+## 4. 组件统一性约定（当前已固化的标准）
+
 - **子页面顶栏**：`HeaderBar` 标题**始终居中**（`position:absolute; left:50%`），与右侧有没有徽章无关——连击日历（带"今日目标"徽章）与宝藏罐/报告（无右侧内容）标题位置完全一致。
 - **主 tab 页顶栏**：`AppHeader`，标题在左、徽章在右。
 - **完成/返回**：返回按钮统一 `PathIcon name="back"` 圆钮（44px 触控区），关闭态用 `close`（36px 弱化）。
@@ -70,6 +98,7 @@ Tailwind（token 映射视觉），是新组件的推荐基座。已落地 `Butt
 ## 5. 评审/走查清单（提交前过一遍）
 
 - [ ] 页面里没有手写 topbar / 手写开关 / 手写导航；
+- [ ] 页面里没有裸 `<button>`/`<input>`（`npm run guard:ui` 全绿）；
 - [ ] 新增 UI 已查过组件清单，重复结构已抽象；
 - [ ] 新组件在 `docs/COMPONENT-LIBRARY.md` 第 2 章登记；
 - [ ] 视觉值全部来自 `tokens.css`；

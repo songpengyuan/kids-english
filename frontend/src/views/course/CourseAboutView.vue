@@ -24,6 +24,7 @@ import { speak, speakText, speakZh } from "../../services/speech";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import { Clapperboard, Headphones, Play, Sparkles } from "@lucide/vue";
 import { useDeviceRole } from "../../composables/useDeviceRole";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -218,7 +219,7 @@ function goBack() {
 
     <div v-if="lesson" class="about">
       <!-- 课程头：原创封面图 + 中英文名 + 上课日期 -->
-      <button type="button" class="about-hero" aria-label="朗读课程名" @click="speakTitle">
+      <BaseButton variant="plain" type="button" class="about-hero" aria-label="朗读课程名" @click="speakTitle">
         <span class="about-emoji" :class="'tone-' + lesson.tone">
           <img
             v-if="emojiCoverUrl(lesson.emoji)"
@@ -231,7 +232,7 @@ function goBack() {
         <h1 class="about-title">{{ lesson.title }}</h1>
         <p class="about-sub">{{ lesson.titleZh }}<span v-if="dateLabel"> · {{ dateLabel }}</span></p>
         <span class="about-hint">轻点标题 / 词卡可听发音</span>
-      </button>
+      </BaseButton>
 
       <!-- 本课进度：孩子练到哪了、拿了多少星 -->
       <section class="about-card progress-card">
@@ -248,14 +249,14 @@ function goBack() {
       <section v-if="weakWords.length" class="about-card">
         <h2 class="about-h">需要加强的单词<span class="about-count">{{ weakWords.length }}</span></h2>
         <div class="weak-list">
-          <button v-for="w in weakWords" :key="w.id" class="weak" :aria-label="`朗读 ${w.en}`" @click="speakWord(w)">
+          <BaseButton variant="plain" v-for="w in weakWords" :key="w.id" class="weak" :aria-label="`朗读 ${w.en}`" @click="speakWord(w)">
             <img v-if="w.image" class="weak-img" :src="w.image" :alt="w.en" loading="lazy" />
             <span v-else class="weak-img weak-emoji">{{ w.emoji }}</span>
             <span class="weak-text">
               <span class="weak-en">{{ w.en }}</span>
               <span class="weak-wrong">错过 {{ w.wrong }} 次</span>
             </span>
-          </button>
+          </BaseButton>
         </div>
       </section>
 
@@ -267,7 +268,7 @@ function goBack() {
       <section v-if="lesson.words.length" class="about-card">
         <h2 class="about-h">重点词汇<span class="about-count">{{ lesson.words.length }}</span></h2>
         <div class="word-grid">
-          <button
+          <BaseButton variant="plain"
             v-for="w in lesson.words"
             :key="w.id"
             type="button"
@@ -281,7 +282,7 @@ function goBack() {
               <span class="word-en">{{ w.en }}</span>
               <span class="word-zh">{{ w.zh }}</span>
             </span>
-          </button>
+          </BaseButton>
         </div>
       </section>
 
@@ -289,7 +290,7 @@ function goBack() {
       <section v-for="sec in aboutSections.sections" :key="sec.title" class="about-card">
         <h2 class="about-h">{{ sec.title }}<span class="about-count">{{ sec.items.length }}</span></h2>
         <div class="line-list">
-          <button
+          <BaseButton variant="plain"
             v-for="(it, i) in sec.items"
             :key="i"
             type="button"
@@ -299,7 +300,7 @@ function goBack() {
           >
             <span class="line-en">{{ it.en }}</span>
             <span v-if="it.zh" class="line-zh">{{ it.zh }}</span>
-          </button>
+          </BaseButton>
         </div>
       </section>
 
@@ -307,7 +308,7 @@ function goBack() {
       <section v-if="aboutSections.verses.length" class="about-card">
         <h2 class="about-h">绘本正文</h2>
         <div v-for="(stanza, i) in aboutSections.verses" :key="i" class="verse">
-          <button
+          <BaseButton variant="plain"
             v-for="(it, j) in stanza"
             :key="j"
             type="button"
@@ -317,7 +318,7 @@ function goBack() {
           >
             <span class="line-en">{{ it.en }}</span>
             <span v-if="it.zh" class="line-zh">{{ it.zh }}</span>
-          </button>
+          </BaseButton>
         </div>
       </section>
 
@@ -327,7 +328,7 @@ function goBack() {
       <p class="role-hint">{{ roleHint }}</p>
 
       <div class="cta-bar" :class="{ 'cta-bar--split': !!secondaryAction }">
-        <button
+        <BaseButton variant="plain"
           class="cta"
           :class="{ 'cta--adventure': primaryAction.kind === 'adventure' }"
           @click="runAction(primaryAction.kind)"
@@ -337,17 +338,17 @@ function goBack() {
           <Headphones v-else-if="primaryAction.kind === 'audio' || primaryAction.kind === 'ears'" class="cta-ico" />
           <Play v-else class="cta-ico" />
           <span>{{ primaryAction.label }}</span>
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton variant="plain"
           v-if="secondaryAction"
           class="cta cta--secondary"
           @click="runAction(secondaryAction.kind)"
         >
           <span>{{ secondaryAction.label }}</span>
-        </button>
+        </BaseButton>
       </div>
       <!-- 非 play 端主任务是视频/磨耳朵；冒险不抢第一下，但仍要找得到（01 原则） -->
-      <button
+      <BaseButton variant="plain"
         v-if="hasAdventure && role !== 'play'"
         type="button"
         class="cta-quiet"
@@ -355,8 +356,8 @@ function goBack() {
         @click="goAdventure"
       >
         也可以开始冒险
-      </button>
-      <button v-if="role === 'listen'" type="button" class="cta-quiet" @click="goLearn">看看这课的单词</button>
+      </BaseButton>
+      <BaseButton variant="plain" v-if="role === 'listen'" type="button" class="cta-quiet" @click="goLearn">看看这课的单词</BaseButton>
     </div>
 
     <div v-else class="about-empty">这节课的介绍还没准备好</div>

@@ -189,7 +189,7 @@ function nav(fn: () => void) {
         <template v-else>真棒！获得 <span class="star-num">{{ stars }}</span> 颗星</template>
       </h2>
       <div v-if="adventureProgress?.done && adventureCast?.length" class="cast">
-        <button
+        <BaseButton variant="plain"
           v-for="animal in adventureCast"
           :key="animal.id"
           type="button"
@@ -200,9 +200,9 @@ function nav(fn: () => void) {
           <img v-if="animal.image" :src="animal.image" :alt="animal.en" />
           <span v-else class="cast-emoji">{{ animal.emoji }}</span>
           <span class="cast-en">{{ animal.en }}</span>
-        </button>
+        </BaseButton>
       </div>
-      <button
+      <BaseButton variant="plain"
         v-if="adventureProgress?.done && finaleLine"
         type="button"
         class="finale-say"
@@ -210,7 +210,7 @@ function nav(fn: () => void) {
       >
         <span class="finale-en">一起拍手：{{ finaleLine.en }}</span>
         <span v-if="finaleLine.zh" class="finale-zh">{{ finaleLine.zh }}</span>
-      </button>
+      </BaseButton>
       <div v-if="streakJustHit" class="streak-banner anim-pop">
         <PathIcon name="flame" class="k-ico flame-ico" /> 今日目标达成！已连续 {{ streakDays }} 天
       </div>

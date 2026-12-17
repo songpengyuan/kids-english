@@ -12,6 +12,7 @@
 import { ref } from "vue";
 import { useRewardsStore } from "../../stores/rewards";
 import type { FlatForm } from "../../data/heroes";
+import BaseButton from "../ui/BaseButton.vue";
 
 withDefaults(
   defineProps<{
@@ -47,7 +48,7 @@ function srcOf(f: FlatForm) {
     role="tablist"
     :aria-label="`${heroName}的形态`"
   >
-    <button
+    <BaseButton variant="plain"
       v-for="f in forms"
       :key="f.id"
       class="thumb"
@@ -58,7 +59,7 @@ function srcOf(f: FlatForm) {
       @click="emit('pick', f)"
     >
       <img :src="srcOf(f)" :alt="f.name" loading="lazy" decoding="async" @error="failed[f.thumb] = true" />
-    </button>
+    </BaseButton>
   </div>
 </template>
 

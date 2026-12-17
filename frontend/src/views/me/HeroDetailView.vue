@@ -36,6 +36,7 @@ import HeroFormThumbs from "../../components/treasure/HeroFormThumbs.vue";
 import HeroInfoPanel from "../../components/treasure/HeroInfoPanel.vue";
 import HeroZoomViewer from "../../components/treasure/HeroZoomViewer.vue";
 import { ZoomIn } from "@lucide/vue";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -197,9 +198,9 @@ function goBack() {
 
     <!-- 右上角放大入口（内容区同类按钮保留，孩子两手都够得到） -->
     <template #right>
-      <button class="hero-zoom" aria-label="放大查看图片" title="放大查看" @click="openZoom">
+      <BaseButton variant="plain" class="hero-zoom" aria-label="放大查看图片" title="放大查看" @click="openZoom">
         <ZoomIn class="k-ico" />
-      </button>
+      </BaseButton>
     </template>
 
     <div class="flip-scene">
@@ -241,18 +242,18 @@ function goBack() {
               <SpeakWave v-if="speaking === 'hero'" />
             </div>
 
-            <button class="detail-btn" @click="toggleFlip(true)">
+            <BaseButton variant="plain" class="detail-btn" @click="toggleFlip(true)">
               <PathIcon name="book" />查看详情
-            </button>
+            </BaseButton>
           </div>
         </div>
 
         <!-- 背面：介绍 / 小档案 / 技能 / 常用语 -->
         <div class="flip-face back">
           <div class="back-top">
-            <button class="back-front" @click="toggleFlip(false)">
+            <BaseButton variant="plain" class="back-front" @click="toggleFlip(false)">
               <PathIcon name="back" />返回
-            </button>
+            </BaseButton>
             <span class="back-title">{{ hero.name }} · 资料</span>
           </div>
           <div class="face-scroll">

@@ -21,9 +21,11 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Word } from "../../data/lessons";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -161,10 +163,10 @@ onBeforeUnmount(() => {
     <div class="pop-hud">
       <GameHud :done="idx" :total="total" label="戳泡泡" @home="emit('home')" />
       <div class="pond-row">
-        <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+        <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
           <Volume2 class="k-ico" />
           <SpeakWave v-if="speaking" size="lg" />
-        </button>
+        </BaseButton>
         <p class="tip">听一听，戳破对的泡泡</p>
       </div>
     </div>
@@ -175,7 +177,7 @@ onBeforeUnmount(() => {
         <i v-for="n in 6" :key="n"></i>
       </span>
 
-      <button
+      <BaseButton variant="plain"
         v-for="(opt, i) in q.options"
         :key="opt.id"
         class="bubble"
@@ -207,7 +209,7 @@ onBeforeUnmount(() => {
         <span class="shards" aria-hidden="true">
           <i v-for="n in 8" :key="n"></i>
         </span>
-      </button>
+      </BaseButton>
     </div>
   </div>
 </template>

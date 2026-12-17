@@ -23,6 +23,7 @@ import { useCollection, type LessonSticker } from "../../composables/useCollecti
 import { useMascot } from "../../composables/useMascot";
 import { speak, speakZh } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const router = useRouter();
 const { stickers, stickersUnlocked, stickersTotal, heroesOwned, heroesTotal, heroesPct } =
@@ -70,7 +71,7 @@ function goTreasure() {
 
     <!-- 课程贴纸墙：解锁亮起来，未解锁是问号剪影（期待感） -->
     <section class="wall">
-      <button
+      <BaseButton variant="plain"
         v-for="s in stickers"
         :key="s.lesson.id"
         type="button"
@@ -87,18 +88,18 @@ function goTreasure() {
         <span class="sticker__name">{{ s.lesson.titleZh }}</span>
         <span v-if="s.unlocked" class="sticker__en">{{ s.lesson.title }}</span>
         <span v-else class="sticker__lock">{{ s.done }}/{{ s.total }} 玩法</span>
-      </button>
+      </BaseButton>
     </section>
 
     <!-- 英雄收集度：跳宝藏罐（那里是图鉴 + 兑换） -->
-    <button type="button" class="card heroes anim-fade-up" @click="goTreasure">
+    <BaseButton variant="plain" type="button" class="card heroes anim-fade-up" @click="goTreasure">
       <span class="heroes__ico"><ShellIcon /></span>
       <span class="heroes__body">
         <span class="heroes__title">英雄收藏</span>
         <span class="heroes__desc">{{ heroesOwned }}/{{ heroesTotal }} 个形态（{{ heroesPct }}%）· 去宝藏罐看</span>
       </span>
       <ChevronRight class="heroes__chev" aria-hidden="true" />
-    </button>
+    </BaseButton>
   </PageShell>
 </template>
 

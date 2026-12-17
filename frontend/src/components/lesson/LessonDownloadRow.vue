@@ -8,6 +8,7 @@ import { Download, CheckCircle2, AlertCircle } from "@lucide/vue";
 import { useLessonDownload } from "../../composables/useLessonDownload";
 import type { Lesson } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
+import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ lesson: Lesson }>();
 const emit = defineEmits<{ (e: "finished"): void }>();
@@ -36,7 +37,7 @@ async function start() {
       <span v-else class="dl-emoji" aria-hidden="true">{{ lesson.emoji }}</span>
       {{ lesson.titleZh }}
     </span>
-    <button
+    <BaseButton variant="plain"
       type="button"
       class="dl-btn"
       :disabled="state === 'downloading' || state === 'done'"
@@ -47,7 +48,7 @@ async function start() {
       <AlertCircle v-else-if="state === 'error'" class="dl-ico" />
       <Download v-else class="dl-ico" />
       {{ label }}
-    </button>
+    </BaseButton>
   </div>
 </template>
 

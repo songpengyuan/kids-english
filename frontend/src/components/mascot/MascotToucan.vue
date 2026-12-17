@@ -22,6 +22,7 @@ import { useMascot } from "../../composables/useMascot";
 import { shouldShowNav } from "../layout/nav-visibility";
 import { hapticTap } from "../../services/haptics";
 import { sfxChirp } from "../../services/effects";
+import BaseButton from "../ui/BaseButton.vue";
 
 const route = useRoute();
 const { bubble, mood, popupActive, greet, idleChatter } = useMascot();
@@ -88,14 +89,14 @@ onBeforeUnmount(() => {
       <Transition name="bubble-pop">
         <p v-if="bubble" class="mascot-bubble" role="status">{{ bubble }}</p>
       </Transition>
-      <button
+      <BaseButton variant="plain"
         type="button"
         class="mascot-btn"
         aria-label="乐乐鸟"
         @click="onTap"
       >
         <img class="mascot-img" src="/mascot/toucan.webp" alt="" draggable="false" />
-      </button>
+      </BaseButton>
     </div>
   </Transition>
 </template>

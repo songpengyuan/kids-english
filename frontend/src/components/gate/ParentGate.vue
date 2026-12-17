@@ -13,6 +13,7 @@ import { DialogRoot, DialogContent, DialogTitle, DialogDescription } from "reka-
 import { speakZh } from "../../services/speech";
 import { hapticTap, hapticWrong } from "../../services/haptics";
 import { checkGateAnswer, makeGateQuestion, type GateQuestion } from "../../utils/parentGateMath";
+import BaseButton from "../ui/BaseButton.vue";
 
 const emit = defineEmits<{ pass: []; close: [] }>();
 
@@ -65,15 +66,15 @@ onMounted(() => {
       >
         <DialogTitle class="sr-only">家长验证</DialogTitle>
         <DialogDescription class="sr-only">请回答算术题以进入家长区</DialogDescription>
-        <button class="gate-close" aria-label="关闭" @click="close">✕</button>
+        <BaseButton variant="plain" class="gate-close" aria-label="关闭" @click="close">✕</BaseButton>
         <p class="gate-title">家长验证</p>
         <p class="gate-question">请回答：<b>{{ q.a }} + {{ q.b }} = ?</b></p>
         <p class="gate-input" :class="{ wrong }">{{ input || "·" }}</p>
         <div class="gate-pad">
-          <button v-for="d in ['1', '2', '3', '4', '5', '6', '7', '8', '9']" :key="d" class="g-key" @click="append(d)">{{ d }}</button>
-          <button class="g-key g-ctl" @click="clear">清</button>
-          <button class="g-key" @click="append('0')">0</button>
-          <button class="g-key g-ok" @click="confirm">确定</button>
+          <BaseButton variant="plain" v-for="d in ['1', '2', '3', '4', '5', '6', '7', '8', '9']" :key="d" class="g-key" @click="append(d)">{{ d }}</BaseButton>
+          <BaseButton variant="plain" class="g-key g-ctl" @click="clear">清</BaseButton>
+          <BaseButton variant="plain" class="g-key" @click="append('0')">0</BaseButton>
+          <BaseButton variant="plain" class="g-key g-ok" @click="confirm">确定</BaseButton>
         </div>
       </DialogContent>
     </DialogRoot>

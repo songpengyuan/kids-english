@@ -57,9 +57,10 @@ import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import LessonFooter from "./LessonFooter.vue";
 import GameScene from "./GameScene.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ lesson: Lesson; words?: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 const feedback = useGameFeedback();
 
 /** 本轮词表：LessonView 按词群传入（l11 颜色/动物各一段）；无分组课时等于全课词表 */
@@ -313,10 +314,10 @@ function finish() {
     <div v-if="!allPassed" class="chat-input">
       <!-- 孩子这一轮要说的句子：**始终显示**（点喇叭听发音）。
            麦克风不可用时更要显示——对话流里只有"上一轮"的答句，孩子根本不知道该说什么。 -->
-      <button class="ci-say" aria-label="宝宝要说的句子，点一下听整句发音" @click="playAnswer(cur)">
+      <BaseButton variant="plain" class="ci-say" aria-label="宝宝要说的句子，点一下听整句发音" @click="playAnswer(cur)">
         <span class="ci-say-text">{{ curQa?.a }}</span>
         <Volume2 class="ci-say-vol k-ico" />
-      </button>
+      </BaseButton>
 
       <template v-if="micBlocked && !recUrl">
         <p class="ci-hint">麦克风不可用，点大图听发音后完成这一轮吧</p>
@@ -331,7 +332,7 @@ function finish() {
       </template>
 
       <template v-else-if="status !== 'feedback'">
-        <button
+        <BaseButton variant="plain"
           class="input-bar"
           :class="{ talking: listening }"
           aria-label="点一下开始说话，再点一下结束"
@@ -341,7 +342,7 @@ function finish() {
           <Square v-else class="ib-ico" />
           <!-- 键面上不再放 🎤 emoji：左侧已有 Mic 线性图标，双图标并排显得重复 -->
           <span class="ib-text">{{ listening ? "点一下结束 · 我在听…" : "点一下说话" }}</span>
-        </button>
+        </BaseButton>
       </template>
 
       <template v-else-if="restarting">
@@ -376,9 +377,9 @@ function finish() {
               {{ unheard ? "没听到声音，靠近一点大声说" : "听一下孩子说的，判定这轮是否通过" }}
             </p>
             <div v-if="recUrl && !unheard" class="ci-replay-row">
-              <button class="ci-replay" @click="replayRec" aria-label="再听一遍孩子的发音">
+              <BaseButton variant="plain" class="ci-replay" @click="replayRec" aria-label="再听一遍孩子的发音">
                 <Volume2 class="k-ico" />再听一遍
-              </button>
+              </BaseButton>
             </div>
             <div class="ci-judge">
               <template v-if="grade === 'retry'">

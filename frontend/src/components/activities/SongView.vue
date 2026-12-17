@@ -289,7 +289,7 @@ function onVideoError() {
 
     <!-- 动画 / 视频 / 音乐切换 -->
     <div class="tabs" role="tablist">
-      <button
+      <BaseButton variant="plain"
         class="tab"
         :class="{ on: mode === firstTab }"
         role="tab"
@@ -298,8 +298,8 @@ function onVideoError() {
         @click="setMode(firstTab)"
       >
         <Clapperboard class="k-ico" />{{ hasVideo ? "视频" : "动画" }}
-      </button>
-      <button
+      </BaseButton>
+      <BaseButton variant="plain"
         class="tab"
         :class="{ on: mode === 'audio' }"
         role="tab"
@@ -308,7 +308,7 @@ function onVideoError() {
         @click="setMode('audio')"
       >
         <Music class="k-ico" />音乐
-      </button>
+      </BaseButton>
     </div>
 
     <!-- ===== 视频模式（课时放了 song.mp4 时才有）：通用播放器 embedded 形态，
@@ -340,10 +340,10 @@ function onVideoError() {
     <!-- ===== 音频模式：播放器 + 完整歌词 ===== -->
     <template v-else>
       <div class="audio-bar" data-haptic @click="playing ? pause() : play()">
-        <button v-if="!audioMissing" class="play-btn anim-pop" :aria-label="playing ? '暂停' : '播放'">
+        <BaseButton variant="plain" v-if="!audioMissing" class="play-btn anim-pop" :aria-label="playing ? '暂停' : '播放'">
           <Play v-if="!playing" class="k-ico" />
           <Pause v-else class="k-ico" />
-        </button>
+        </BaseButton>
         <div class="audio-text">
           <template v-if="!audioMissing">
             <p class="audio-title">
@@ -363,13 +363,13 @@ function onVideoError() {
 
       <!-- 多轨切换 -->
       <div v-if="tracks.length > 1" class="track-switch">
-        <button class="track-btn" :disabled="trackIdx === 0" data-haptic aria-label="上一首" @click="switchTrack(trackIdx - 1)">
+        <BaseButton variant="plain" class="track-btn" :disabled="trackIdx === 0" data-haptic aria-label="上一首" @click="switchTrack(trackIdx - 1)">
           <SkipBack class="k-ico" />
-        </button>
+        </BaseButton>
         <span class="track-pos">{{ trackIdx + 1 }} / {{ tracks.length }}</span>
-        <button class="track-btn" :disabled="trackIdx === tracks.length - 1" data-haptic aria-label="下一首" @click="switchTrack(trackIdx + 1)">
+        <BaseButton variant="plain" class="track-btn" :disabled="trackIdx === tracks.length - 1" data-haptic aria-label="下一首" @click="switchTrack(trackIdx + 1)">
           <SkipForward class="k-ico" />
-        </button>
+        </BaseButton>
       </div>
 
       <!-- 播放进度条 + 循环播放（不能挂 data-haptic：透明开关的 touch-action:none 会吃掉拖动） -->
@@ -393,7 +393,7 @@ function onVideoError() {
           <span class="seek-knob" :style="{ left: playedPct }"></span>
         </div>
         <span class="t-time">{{ fmtDuration(duration) }}</span>
-        <button
+        <BaseButton variant="plain"
           class="loop-btn"
           :class="{ on: loop }"
           :aria-pressed="loop"
@@ -402,7 +402,7 @@ function onVideoError() {
           @click="toggleLoop"
         >
           <Repeat class="k-ico" />
-        </button>
+        </BaseButton>
       </div>
 
       <div
@@ -432,7 +432,7 @@ function onVideoError() {
     </template>
 
     <div v-if="mode !== 'audio'" class="words-strip">
-      <button
+      <BaseButton variant="plain"
         v-for="w in stripWords"
         :key="w.id"
         type="button"
@@ -441,7 +441,7 @@ function onVideoError() {
         @click="speakChip(w)"
       >
         {{ w.emoji }} {{ w.en }}
-      </button>
+      </BaseButton>
     </div>
     <p v-if="mode !== 'audio'" class="under-tip">听完一遍，就能领小星星啦</p>
 

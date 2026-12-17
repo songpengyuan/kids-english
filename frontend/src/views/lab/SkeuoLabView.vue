@@ -6,6 +6,7 @@
 import { ref } from "vue";
 import { Home, Volume2 } from "@lucide/vue";
 import "../../styles/skeuo-lab.css";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 type SkeuoTheme = "plastic" | "candy" | "cabin";
 
@@ -33,7 +34,7 @@ const bumpSeed = () => {
     <header class="sl-picker">
       <p class="sl-picker-label">拟物方向对比 · 点一下切换</p>
       <div class="sl-tabs" role="tablist">
-        <button
+        <BaseButton variant="plain"
           v-for="t in themes"
           :key="t.id"
           type="button"
@@ -45,16 +46,16 @@ const bumpSeed = () => {
         >
           <strong>{{ t.title }}</strong>
           <span>{{ t.blurb }}</span>
-        </button>
+        </BaseButton>
       </div>
     </header>
 
     <section class="sl-stage" aria-label="预览舞台">
       <!-- 仿 GameHud -->
       <div class="sl-hud">
-        <button type="button" class="sl-home" aria-label="回家" data-haptic>
+        <BaseButton variant="plain" type="button" class="sl-home" aria-label="回家" data-haptic>
           <Home class="k-ico" :size="22" :stroke-width="2.6" />
-        </button>
+        </BaseButton>
         <div class="sl-seeds" aria-hidden="true">
           <i v-for="n in 5" :key="n" :class="{ on: n <= seedOn }" />
         </div>
@@ -68,22 +69,22 @@ const bumpSeed = () => {
             <span class="sl-emoji" aria-hidden="true">🐘</span>
             <span class="sl-word">elephant</span>
           </div>
-          <button type="button" class="sl-speaker" aria-label="再听一次" data-haptic>
+          <BaseButton variant="plain" type="button" class="sl-speaker" aria-label="再听一次" data-haptic>
             <Volume2 class="k-ico" :size="26" :stroke-width="2.6" />
-          </button>
+          </BaseButton>
         </div>
 
         <!-- 关卡站点样例 -->
         <div class="sl-stations">
-          <button type="button" class="sl-station on">今日冒险</button>
-          <button type="button" class="sl-station">拼图</button>
-          <button type="button" class="sl-station">单词炮</button>
+          <BaseButton variant="plain" type="button" class="sl-station on">今日冒险</BaseButton>
+          <BaseButton variant="plain" type="button" class="sl-station">拼图</BaseButton>
+          <BaseButton variant="plain" type="button" class="sl-station">单词炮</BaseButton>
         </div>
       </div>
 
       <!-- 主 CTA -->
       <div class="sl-dock">
-        <button
+        <BaseButton variant="plain"
           type="button"
           class="sl-cta"
           data-haptic
@@ -94,10 +95,10 @@ const bumpSeed = () => {
           @click="bumpSeed"
         >
           我选好了
-        </button>
-        <button type="button" class="sl-cta ghost" data-haptic>
+        </BaseButton>
+        <BaseButton variant="plain" type="button" class="sl-cta ghost" data-haptic>
           再听一次
-        </button>
+        </BaseButton>
       </div>
     </section>
 

@@ -26,6 +26,7 @@ import { usePlayerStore, extraSongIndices } from "../../stores/player";
 import { useLrc, activeLrcIndex, mapLrcToLyrics } from "../../composables/useLrc";
 import { hapticTap } from "../../services/haptics";
 import { speak, speakZh } from "../../services/speech";
+import BaseInput from "../../components/ui/BaseInput.vue";
 import {
   Play, Pause, ChevronDown, ListMusic, Music, Film, SkipBack, SkipForward,
   Repeat, Repeat1, Shuffle, BookOpen,
@@ -38,6 +39,7 @@ import SpeakWave from "../../components/ui/SpeakWave.vue";
 import VideoPlayer, { type VideoItem } from "../../components/listen/VideoPlayer.vue";
 import LessonClipPlayer from "../../components/listen/LessonClipPlayer.vue";
 import type { ListenSubTab } from "../../types";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const player = usePlayerStore();
 const progStore = useProgressStore();
@@ -437,9 +439,9 @@ onBeforeUnmount(() => {
     <Transition name="lyrics">
       <div v-if="activeLesson || activeSong" class="player">
         <div class="lp-head">
-          <button class="pl-chip round" aria-label="收起播放页" @click="closePlayer">
+          <BaseButton variant="plain" class="pl-chip round" aria-label="收起播放页" @click="closePlayer">
             <ChevronDown class="k-ico" />
-          </button>
+          </BaseButton>
           <span class="lp-course">
             <span class="lp-cover"><EmojiTile :emoji="headEmoji" :tone="headTone" /></span>
             <span class="lp-course-text">
@@ -449,7 +451,7 @@ onBeforeUnmount(() => {
           </span>
           <span class="lp-head-actions">
             <!-- 循环范围：本课 / 全部课，歌曲/视频/词句共用（家长设一次就够） -->
-            <button
+            <BaseButton variant="plain"
               v-if="!inExtraMode"
               class="pl-scope"
               :class="{ on: scope === 'all' }"
@@ -459,8 +461,8 @@ onBeforeUnmount(() => {
             >
               <Repeat class="k-ico" />
               <span>{{ scopeLabel }}</span>
-            </button>
-            <button
+            </BaseButton>
+            <BaseButton variant="plain"
               v-if="currentLessonId"
               class="pl-chip round"
               aria-label="去这一课"
@@ -468,15 +470,15 @@ onBeforeUnmount(() => {
               @click="goCurrentLesson"
             >
               <BookOpen class="k-ico" />
-            </button>
-            <button
+            </BaseButton>
+            <BaseButton variant="plain"
               v-if="mode === 'songs' && playlistEntries.length > 1"
               class="pl-chip round"
               aria-label="打开播放列表"
               @click="showPlaylist = true"
             >
               <ListMusic class="k-ico" />
-            </button>
+            </BaseButton>
           </span>
         </div>
 
@@ -520,25 +522,25 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="pl-transport">
-            <button class="pl-mode on" :aria-label="`播放模式：${modeLabel}，点击切换`" @click="player.cycleMode()">
+            <BaseButton variant="plain" class="pl-mode on" :aria-label="`播放模式：${modeLabel}，点击切换`" @click="player.cycleMode()">
               <component :is="modeIcon" class="k-ico" />
               <span class="pl-mode-label">{{ modeLabel }}</span>
-            </button>
+            </BaseButton>
             <span class="pl-transport-gap" aria-hidden="true" />
-            <button class="pl-side round" aria-label="上一首" @click="player.prev()">
+            <BaseButton variant="plain" class="pl-side round" aria-label="上一首" @click="player.prev()">
               <SkipBack class="k-ico" />
-            </button>
-            <button class="pl-main round" :aria-label="player.playing ? '暂停' : '播放'" @click="player.togglePlay()">
+            </BaseButton>
+            <BaseButton variant="plain" class="pl-main round" :aria-label="player.playing ? '暂停' : '播放'" @click="player.togglePlay()">
               <Pause v-if="player.playing" class="k-ico" /><Play v-else class="k-ico" />
-            </button>
-            <button class="pl-side round" aria-label="下一首" @click="player.next()">
+            </BaseButton>
+            <BaseButton variant="plain" class="pl-side round" aria-label="下一首" @click="player.next()">
               <SkipForward class="k-ico" />
-            </button>
+            </BaseButton>
           </div>
 
           <div class="pl-progress-row">
             <span class="pl-time">{{ player.formatTime(player.progress * player.duration) }}</span>
-            <input class="pl-progress" type="range" aria-label="播放进度"
+            <BaseInput class="pl-progress" type="range" aria-label="播放进度"
               :style="{ '--p': Math.round(player.progress * 100) + '%' }"
               :value="Math.round(player.progress * 100)" @input="player.seek" min="0" max="100" />
             <span class="pl-time">{{ player.formatTime(player.duration) }}</span>
@@ -641,7 +643,7 @@ onBeforeUnmount(() => {
     <!-- 播放列表抽屉：课时多轨时列本课歌曲，纯听儿歌时列整张歌单 -->
     <BaseDrawer :open="showPlaylist" :title="`${inExtraMode ? '儿歌歌单' : '本课歌曲'}（${playlistEntries.length}）`" @close="showPlaylist = false">
       <div class="drawer-list">
-        <button v-for="entry in playlistEntries" :key="entry.song.id" class="drawer-item"
+        <BaseButton variant="plain" v-for="entry in playlistEntries" :key="entry.song.id" class="drawer-item"
           :class="{ on: player.currentIdx === entry.index }" @click="playTrack(entry.index)">
           <span class="di-idx">{{ entry.index + 1 }}</span>
           <span class="di-emoji" aria-hidden="true">
@@ -653,7 +655,7 @@ onBeforeUnmount(() => {
             <span class="di-sub">{{ entry.song.titleZh }}</span>
           </span>
           <SpeakWave v-if="player.currentIdx === entry.index && player.playing" size="sm" tone="var(--brand)" />
-        </button>
+        </BaseButton>
       </div>
     </BaseDrawer>
   </div>

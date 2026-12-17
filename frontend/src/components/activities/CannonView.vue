@@ -17,9 +17,11 @@ import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -365,10 +367,10 @@ onBeforeUnmount(() => {
     <div class="cannon-hud">
       <GameHud :done="idx" :total="total" label="单词炮" @home="emit('home')" />
       <div class="sky-row">
-        <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+        <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
           <Volume2 class="k-ico" />
           <SpeakWave v-if="speaking" size="lg" />
-        </button>
+        </BaseButton>
         <p class="tip" :class="{ ok: hitFlash, bad: missCue }">
           {{ hitFlash ? "打中啦！" : missCue ? "再瞄一下～" : "听一听，转炮管瞄准，再发射" }}
         </p>
@@ -461,7 +463,7 @@ onBeforeUnmount(() => {
       :data-aim-deg="aimDeg"
       :style="{ '--aim-deg': `${aimDeg}deg` }"
     >
-      <button
+      <BaseButton variant="plain"
         type="button"
         class="aim-btn"
         data-haptic
@@ -473,7 +475,7 @@ onBeforeUnmount(() => {
         @lostpointercapture="stopAimHold"
       >
         <ChevronLeft class="k-ico" />
-      </button>
+      </BaseButton>
 
       <div
         class="cannon-pad"
@@ -498,7 +500,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <button
+      <BaseButton variant="plain"
         type="button"
         class="aim-btn"
         data-haptic
@@ -510,10 +512,10 @@ onBeforeUnmount(() => {
         @lostpointercapture="stopAimHold"
       >
         <ChevronRight class="k-ico" />
-      </button>
+      </BaseButton>
     </div>
 
-    <button
+    <BaseButton variant="plain"
       type="button"
       class="fire-btn"
       data-haptic
@@ -522,7 +524,7 @@ onBeforeUnmount(() => {
       @click="fire"
     >
       发射！
-    </button>
+    </BaseButton>
   </div>
 </template>
 

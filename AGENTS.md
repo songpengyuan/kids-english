@@ -47,10 +47,24 @@ type 前缀：feat / fix / refactor / perf / docs / test / chore（+ scope，如
 |---|---|
 | 全量单测 | `cd frontend && npm run test` |
 | 类型检查 | `cd frontend && npm run type-check` |
+| 组件库守卫（禁裸 button/input、禁手写弹层、出口同步） | `cd frontend && npm run guard:ui` |
+| 强类型守卫（禁 any / ts-ignore / 运行时 props 声明） | `cd frontend && npm run guard:ts` |
 | 数据静态校验（课时 id 重复/资源 404/玩法引用） | `cd frontend && node scripts/validate-data.mjs` |
 | 多视口布局走查（改布局必跑） | `cd frontend && node scripts/layout-audit.mjs` |
 | 白屏冒烟（构建产物） | `cd frontend && node scripts/smoke.mjs` |
 | push 前全套 | `bash scripts/ci-local.sh` |
+
+## 强类型约束（2026-12-17 起由 CI 强制）
+
+- `tsconfig.json`：`strict` + `noImplicitOverride` / `noFallthroughCasesInSwitch` /
+  `noImplicitReturns` / `forceConsistentCasingInFileNames`，全仓零报错。
+- 业务源码**不允许** `: any` / `as any` / `<any>` / `Record<string, any>`；
+  不知道类型用 `unknown` + 收窄，或补真实接口。测试目录（`__tests__/`）允许测试替身。
+- **不允许** `@ts-ignore` / `@ts-nocheck` / `@ts-expect-error`。
+- `defineProps` / `defineEmits` 必须类型参数形式；`defineEmits(["a","b"])` 这种数组式
+  等于放弃类型，已全部收口为 `defineEmits<{ ... }>()`（玩法统一走 `types/index.ts` 的 `ActivityEmits`）。
+- `as unknown as` 允许：仅用于浏览器非标 API 垫片（`webkitAudioContext` / `SpeechRecognition`）与测试替身。
+- 开关状态：`noUnusedLocals` 仍是 `false`（现存约 36 处未使用声明，清完即可开）。
 
 ## 部署链路
 

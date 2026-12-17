@@ -29,9 +29,11 @@ import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composab
 import { actionCue } from "../../utils/actionCue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ lesson: Lesson; words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -235,10 +237,10 @@ onBeforeUnmount(() => {
     <div class="pz-hud">
       <GameHud :done="roundIndex" :total="roundCount" label="拼一拼" @home="emit('home')" />
       <div class="pz-prompt">
-      <button class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
+      <BaseButton variant="plain" class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
         <SpeakWave v-if="speaking" size="lg" />
         <Volume2 v-else class="k-ico" />
-      </button>
+      </BaseButton>
       <div class="pz-word">
         <span class="pz-en">{{ word?.en }}</span>
         <span class="pz-zh">{{ word?.zh }}</span>
@@ -272,7 +274,7 @@ onBeforeUnmount(() => {
 
         <!-- 托盘：四块洗过牌，避免"从左往右依次拖"白拿 -->
         <div class="pz-tray" :class="{ hidden: Boolean(showcase) }">
-          <button
+          <BaseButton variant="plain"
             v-for="p in layout.rounds[roundIndex]?.pieces ?? []"
             :key="`${roundIndex}-${p.cell}`"
             class="pz-piece"
@@ -281,7 +283,7 @@ onBeforeUnmount(() => {
             :aria-label="p.word.en"
             :data-haptic="p.cell === targetCell ? true : undefined"
             @pointerdown="onDown($event, p)"
-          ></button>
+          ></BaseButton>
         </div>
       </div>
     </div>

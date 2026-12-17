@@ -30,14 +30,19 @@ const props = withDefaults(defineProps<Props>(), {
 
 
 const classes = computed(() =>
-  cn(
-    buttonVariants({
-      variant: props.variant,
-      size: props.size,
-      block: props.block,
-      audience: props.audience,
-    })
-  )
+  // plain：短路 cva —— 只给语义，不加任何库视觉（外观由调用方 scoped 样式定义）。
+  // 不能靠 cva 里写零值去"抵消" base 的 min-h-tap/text-on-tone：同为 min-height
+  // 的冲突类谁在产物 CSS 里靠后谁生效，不可控（见 UI-FRAMEWORK-MIGRATION 第 8.1 条）。
+  props.variant === "plain"
+    ? "k-btn"
+    : cn(
+        buttonVariants({
+          variant: props.variant,
+          size: props.size,
+          block: props.block,
+          audience: props.audience,
+        })
+      )
 );
 </script>
 

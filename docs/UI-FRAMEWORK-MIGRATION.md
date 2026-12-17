@@ -216,3 +216,54 @@ node scripts/layout-audit.mjs  # 三端视口走查（改布局必跑）
   新拖拽交互优先 `<Motion drag>` 或 `@vueuse/core` 的 `useDraggable`。
 - 背景音乐：`howler.js` + 与 `sound.ts` 静音开关的语义边界，待有 BGM 音频资源再引入。
 - Lottie：待设计产出矢量动画再引入。
+
+---
+
+## 9. 第四批（2026-12-17）：全站交互元素收进组件库
+
+### 9.1 起点审计（迁移前实测）
+
+| 项 | 数量 |
+|---|---|
+| 含裸 `<button>` 的 .vue | 55 个文件 / 182 处（其中仅 10 个文件用了 `BaseButton`） |
+| 裸 `<input>` | 4 个文件 / 8 处（家长门禁口令、家长中心 `.field` ×4、播放器滑杆 ×2、播放列表进度条） |
+| 手写 `role="dialog"` / `role="switch"` | 0（上一批已收口） |
+| 裸 `<select>` / `<textarea>` | 0 |
+
+分布（含裸按钮的文件数）：`components/activities` 18、`views/me` 5、`components/treasure` 5、
+`components/lesson` 4、`components/ui` 3、`components/game` 3、`views/{learn,lab,course}` 各 2、
+`components/{listen,layout,home}` 各 2，其余 `views/GateView`、`views/listen`、`components/{rewards,mascot,gate}` 各 1。
+
+### 9.2 做法：先补库能力，再批量替换（不做"为改而改"的视觉重构）
+
+1. **`Button` 原语加 `plain` 变体**（`Button.vue` 里短路 cva，只输出 `k-btn` 标记类）。
+   不能靠 cva 里写零值去抵消 `min-h-tap`/`text-on-tone`：同属性工具类的胜负由产物 CSS
+   顺序决定（第 8.1 条同源坑），会静默改掉关卡格/游戏靶的尺寸与字色。
+2. **`BaseButton` 补三个口**：`size="icon"`（透传原语正方形图标钮）、`audience="parent"`、
+   `type`（表单提交）；`click` 事件改为**带原生 `MouseEvent`**——否则 `@click.stop`
+   会对 `undefined` 调 `stopPropagation` 直接抛错（ChestReward/LessonThemeBanner/HeroInfoPanel 都这么写）。
+3. **触感默认值按变体推导**：库视觉按钮 `data-haptic` 开，`plain` 默认关。
+   `data-haptic` 会由 `services/haptics.ts` 往元素里插一个透明 `switch` 子元素（Safari 触感），
+   182 个按钮全开会等于给每个靶/卡片塞一个子节点，还会和组件内已有的 `hapticTap()` 双震；
+   老代码里手写的 `data-haptic` 属性仍被尊重。
+4. **`BaseInput` 新建**：`v-model`（`range`/`number` 回传 number）+ 非受控 `:value`/`@input`
+   （播放器滑杆就是这条）+ `defineExpose({ el, focus })`（家长门禁自动聚焦要拿原生元素）。
+   同样只给 `k-input` 标记类，外观归调用方 scoped 样式——零视觉变化。
+5. **批量替换**：脚本只在 `<template>` 块内、跳过 HTML 注释，把 `<button …>` 改写成
+   `<BaseButton variant="plain" …>` 并补 import；`<input>` 逐个换成 `BaseInput`。
+   自闭合 `<button … />`（Pager 圆点、姿势点）保持自闭合形态。
+6. **统一出口**：新增 `src/components/ui/index.ts`，16 个组件全部登记。
+
+### 9.3 规范固化：`scripts/guard-ui.mjs`
+
+把"只许用组件库"变成会失败的检查（`npm run guard:ui`，已接入 `ci-local.sh` 两个分支）：
+
+- `src/components/ui/` 之外出现裸 `<button>`/`<input>`/`<select>`/`<textarea>` → 失败；
+- 手写 `role="dialog"`/`role="switch"` → 失败（`role="tab"` 不查：挂在普通按钮上是合法 ARIA）；
+- `ui/*.vue` 有组件没在 `ui/index.ts` 导出 → 失败。
+
+### 9.4 结果
+
+- 迁移后：`BaseButton` 53 个文件 / 214 处，`BaseInput` 8 处，裸交互元素 0；
+- 单测 117 文件 / 1040 条全绿（新增 `plain` 变体、`BaseInput` 契约共 4+4 条）；
+- `type-check`、`guard-tokens`、`guard-ui`、`validate-data`、构建、白屏冒烟、PWA 全过。

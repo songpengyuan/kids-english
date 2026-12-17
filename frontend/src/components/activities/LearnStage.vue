@@ -15,6 +15,7 @@ import { Check, Mic, Square, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import GameScene from "./GameScene.vue";
+import type { ActivityEmits } from "../../types";
 
 /**
  * 看图学词（点读）—— 逻辑在 composables/useLearnSession，这里只做渲染与音效。
@@ -30,7 +31,7 @@ const props = defineProps<{
   dialog?: boolean;
   phrases?: Phrase[];
 }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 const mascot = useMascot();
 const feedback = useGameFeedback();
 
@@ -245,7 +246,7 @@ function playAnswerBubble() {
       <!-- 贴底操作区：轻跟读（可选）+ 翻页 + 完成 -->
       <SafeBottom class="next-zone" :gap="20">
         <div v-if="whisperVisible" class="whisper-bar">
-          <button
+          <BaseButton variant="plain"
             type="button"
             class="whisper-btn"
             :class="{ listening: whisperListening }"
@@ -255,7 +256,7 @@ function playAnswerBubble() {
             <Mic v-if="!whisperListening" class="k-ico" />
             <Square v-else class="k-ico" />
             <span>{{ whisperListening ? "我在听…" : whisperPhase === "demo" ? "先听我读" : "跟我说" }}</span>
-          </button>
+          </BaseButton>
           <span v-if="whisperFeedback" class="whisper-fb" aria-live="polite">{{ whisperFeedback }}</span>
         </div>
         <Pager :page="page" :total="total" hide-dots @prev="gotoPrev" @next="gotoNext" @go="gotoPage" />
@@ -290,19 +291,19 @@ function playAnswerBubble() {
           <div class="trees left">🌴</div>
           <div class="trees right">🌴</div>
 
-          <button class="dlg-bubble q" aria-label="妈妈问：What's that？" @click="playQuestion">
+          <BaseButton variant="plain" class="dlg-bubble q" aria-label="妈妈问：What's that？" @click="playQuestion">
             <span class="dlg-who">妈妈问</span>
             <span class="dlg-text">What's that?</span>
             <Volume2 class="dlg-vol k-ico" />
-          </button>
+          </BaseButton>
 
           <!-- 中间大图 = 孩子回答的图片（点图听单词发音提示） -->
-          <button class="dlg-animal" aria-label="点图片听发音" @click="playWord(cur)">
+          <BaseButton variant="plain" class="dlg-animal" aria-label="点图片听发音" @click="playWord(cur)">
             <span class="dlg-emoji">{{ cur.emoji }}</span>
             <span class="dlg-en">{{ cur.en }}</span>
             <span class="dlg-zh">{{ cur.zh }}</span>
             <span v-if="passedIds.has(cur.id)" class="dlg-done">✓</span>
-          </button>
+          </BaseButton>
 
           <!-- 孩子答句气泡：展示孩子要回答的内容 / 正在回答 / 已回答 -->
           <div
@@ -334,7 +335,7 @@ function playAnswerBubble() {
           </template>
 
           <template v-else-if="status !== 'feedback'">
-            <button
+            <BaseButton variant="plain"
               class="mic-btn"
               :class="{ listening }"
               aria-label="点一下开始说话，再点一下结束"
@@ -342,7 +343,7 @@ function playAnswerBubble() {
             >
               <Mic v-if="!listening" class="mic-ico" />
               <Square v-else class="mic-ico" />
-            </button>
+            </BaseButton>
             <p class="dlg-mic-hint">
               {{ listening ? "我在听… 再点一下停止" : `点🎤说：${answerText(cur)}` }}
             </p>
@@ -376,9 +377,9 @@ function playAnswerBubble() {
                   {{ unheard ? "没听到声音，靠近一点大声读" : "听一下孩子说的，判定这轮是否通过" }}
                 </p>
                 <div v-if="recUrl && !unheard" class="dlg-replay-row">
-                  <button class="dlg-replay" @click="replayRec" aria-label="再听一遍孩子的发音">
+                  <BaseButton variant="plain" class="dlg-replay" @click="replayRec" aria-label="再听一遍孩子的发音">
                     <Volume2 class="k-ico" />再听一遍
-                  </button>
+                  </BaseButton>
                 </div>
                 <div class="dlg-judge">
                   <template v-if="grade === 'retry'">
@@ -766,8 +767,12 @@ function playAnswerBubble() {
 .learn-body :deep(.word-card .word) {
   color: var(--quiz-ink);
 }
-/* 禁用态跟着场景走浅色，别在亮场景上摆一颗深色大按钮 */
-.learn-body :deep(.k-btn:disabled) {
+/* 禁用态跟着场景走浅色，别在亮场景上摆一颗深色大按钮。
+ * 2026-12-17：选择器必须限定到「库视觉的彩色 CTA」——全站裸按钮都换成 BaseButton 后
+ * 它们同样带 .k-btn，只写 .k-btn:disabled 会把答题后置灰的选项块也刷成米色。 */
+.learn-body :deep(.k-btn-green:disabled),
+.learn-body :deep(.k-btn-orange:disabled),
+.learn-body :deep(.k-btn-blue:disabled) {
   background: rgba(255, 253, 246, 0.78);
   color: rgba(122, 88, 46, 0.6);
   box-shadow: 0 5px 0 rgba(122, 88, 46, 0.08);

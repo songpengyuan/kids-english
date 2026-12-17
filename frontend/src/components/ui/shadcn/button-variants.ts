@@ -64,7 +64,11 @@ export const buttonVariants = cva(
  * "Failed to resolve index type into finite keys"，导致 SFC 无法编译。
  */
 export interface ButtonVariantsProps {
-  variant?: "green" | "blue" | "orange" | "gray" | "card";
+  /**
+   * `plain` 由 Button.vue 短路：不套 cva 视觉，只保留 `<button>` 语义与热区，
+   * 外观交给调用方（游戏靶、关卡格、选项卡、整卡按钮）。
+   */
+  variant?: "green" | "blue" | "orange" | "gray" | "card" | "plain";
   size?: "md" | "lg" | "icon";
   block?: boolean;
   audience?: "kid" | "parent";

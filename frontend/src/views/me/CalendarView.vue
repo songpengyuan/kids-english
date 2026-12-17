@@ -23,6 +23,7 @@ import IconTile from "../../components/ui/IconTile.vue";
 import MetricTile from "../../components/ui/MetricTile.vue";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Flame } from "@lucide/vue";
 import { speakZh } from "../../services/speech";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const progress = useProgressStore();
 const streak = useStreakStore();
@@ -251,13 +252,13 @@ watch([viewYear, viewMonth], fetchCalendar);
 
     <!-- 月份切换 -->
     <section class="card month-bar">
-      <button class="mb-btn" aria-label="上个月" @click="prevMonth">
+      <BaseButton variant="plain" class="mb-btn" aria-label="上个月" @click="prevMonth">
         <ChevronLeft class="k-ico" />
-      </button>
+      </BaseButton>
       <span class="mb-title">{{ monthTitle }}</span>
-      <button class="mb-btn" aria-label="下个月" @click="nextMonth">
+      <BaseButton variant="plain" class="mb-btn" aria-label="下个月" @click="nextMonth">
         <ChevronRight class="k-ico" />
-      </button>
+      </BaseButton>
     </section>
 
     <!-- 日历网格 -->
@@ -267,7 +268,7 @@ watch([viewYear, viewMonth], fetchCalendar);
       </div>
       <div class="cg-cells">
         <template v-for="(c, i) in cells" :key="i">
-          <button
+          <BaseButton variant="plain"
             v-if="c"
             class="cg-day"
             :class="{ has: !!dayInfo(c), today: c === today, selected: c === selected }"
@@ -285,7 +286,7 @@ watch([viewYear, viewMonth], fetchCalendar);
             <span v-if="dayDone(c)" class="cg-dot" aria-label="已打卡">
               <Flame class="k-ico" />
             </span>
-          </button>
+          </BaseButton>
           <span v-else class="cg-day blank" />
         </template>
       </div>

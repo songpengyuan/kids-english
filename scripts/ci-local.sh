@@ -183,6 +183,18 @@ if [ "$MODE" = "commit" ]; then
     fi
   fi
 
+  # 6.5) UI 组件化守卫（毫秒级）—— 页面里不许出现裸 <button>/<input>，
+  #      弹层/开关语义不许手写，组件库出口必须同步。
+  if printf '%s\n' "$STAGED" | grep -qE '\.vue$'; then
+    step "前端规范守卫  ·  guard-ui（组件库） + guard-ts（强类型）"
+    if (cd "$FE" && node scripts/guard-ui.mjs && node scripts/guard-ts.mjs); then
+      ok "无裸交互元素 / 无手写弹层语义 / 组件库出口同步"
+    else
+      bad "UI 组件化守卫未通过 —— 改用组件库（BaseButton/BaseInput/AppDialog…），详见 COMPONENT-LIBRARY.md 第 3 章"
+      fail "UI 组件化守卫"
+    fi
+  fi
+
 # ============================================================================
 # 全量 / --frontend：CI 镜像
 # ============================================================================
@@ -205,6 +217,17 @@ else
     else
       bad "类型检查失败 —— 复现：cd frontend && pnpm type-check"
       fail "前端类型检查"
+    fi
+  fi
+
+  # ---------- 2.5) UI 组件化守卫（毫秒级）----------
+  if [ -z "$FAILED_STEP" ]; then
+    step "前端规范守卫  ·  guard-ui（组件库） + guard-ts（强类型）"
+    if (cd "$FE" && node scripts/guard-ui.mjs && node scripts/guard-ts.mjs); then
+      ok "组件库是唯一交互元素来源；无 any / 无类型屏蔽"
+    else
+      bad "UI 组件化守卫未通过 —— 改用组件库（详见 docs/COMPONENT-LIBRARY.md 第 3 章）"
+      fail "UI 组件化守卫"
     fi
   fi
 

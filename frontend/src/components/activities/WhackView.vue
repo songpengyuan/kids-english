@@ -25,9 +25,11 @@ import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import GameHud from "./GameHud.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[]; phrases?: Phrase[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const feedback = useGameFeedback();
 
@@ -212,10 +214,10 @@ onBeforeUnmount(() => {
       <div class="field-hud">
         <GameHud :done="idx" :total="total" label="打地鼠" @home="emit('home')" />
         <div class="prompt">
-          <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
             <Volume2 class="k-ico" />
             <SpeakWave v-if="speaking" size="lg" />
-          </button>
+          </BaseButton>
           <p class="tip">{{ idx >= Math.ceil(total / 2) ? "听指令，找出那一只" : "听一听，拍中钻出来的那一只" }}</p>
         </div>
       </div>
@@ -237,7 +239,7 @@ onBeforeUnmount(() => {
         <span class="pit">
           <img class="mound" src="/games/whack/hole.webp" alt="" aria-hidden="true" />
 
-          <button
+          <BaseButton variant="plain"
             v-if="wordAt(n - 1)"
             class="mole"
             data-haptic
@@ -258,7 +260,7 @@ onBeforeUnmount(() => {
               </span>
             </span>
             <span class="mole-en">{{ wordAt(n - 1)!.en }}</span>
-          </button>
+          </BaseButton>
 
           <span v-if="wordAt(n - 1) && bonked === wordAt(n - 1)!.id" class="ring" aria-hidden="true"></span>
           <span v-if="wordAt(n - 1) && bonked === wordAt(n - 1)!.id" class="gain" aria-hidden="true">+1</span>

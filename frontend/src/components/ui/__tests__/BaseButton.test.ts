@@ -51,3 +51,35 @@ describe("BaseDrawer（reka-ui Dialog 委托）", () => {
     expect(w.find(".drawer-mask").exists()).toBe(false);
   });
 });
+
+describe("BaseButton 的 plain 变体（自定义外观的可点块）", () => {
+  it("只带标记类，不叠组件库视觉、不叠触感叠层", () => {
+    const w = mount(BaseButton, { props: { variant: "plain" }, slots: { default: "x" } });
+    expect(w.element.tagName).toBe("BUTTON");
+    expect(w.classes()).toEqual(expect.arrayContaining(["k-btn", "k-btn-plain"]));
+    // plain 的意义就是"外观归调用方"：不应出现库的最小高度/圆角/软胶面
+    expect(w.classes()).not.toContain("min-h-tap");
+    expect(w.classes()).not.toContain("k-surface");
+    // data-haptic 会往按钮里插透明 switch 子元素，plain 默认不叠（防双震/改 DOM）
+    expect(w.attributes("data-haptic")).toBeUndefined();
+    expect(w.findAll("input")).toHaveLength(0);
+  });
+
+  it("需要触感时可显式打开", () => {
+    const w = mount(BaseButton, { props: { variant: "plain", haptic: true } });
+    expect(w.attributes("data-haptic")).toBe("");
+  });
+
+  it("点击冒泡事件带原生 MouseEvent（@click.stop 才能工作）", async () => {
+    const w = mount(BaseButton, { props: { variant: "plain" } });
+    await w.trigger("click");
+    const ev = w.emitted("click")![0][0] as MouseEvent;
+    expect(ev).toBeInstanceOf(Event);
+    expect(typeof ev.stopPropagation).toBe("function");
+  });
+
+  it("type 透传：表单里的提交按钮仍是 submit", () => {
+    const w = mount(BaseButton, { props: { variant: "plain", type: "submit" } });
+    expect(w.attributes("type")).toBe("submit");
+  });
+});

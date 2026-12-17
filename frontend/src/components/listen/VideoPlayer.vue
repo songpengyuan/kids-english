@@ -50,6 +50,8 @@ import {
 } from "@lucide/vue";
 import { useProgressStore } from "../../stores/progress";
 import { emojiCoverUrl } from "../../utils/emojiCover";
+import BaseButton from "../ui/BaseButton.vue";
+import BaseInput from "../ui/BaseInput.vue";
 
 export interface VideoItem {
   id: string;
@@ -669,9 +671,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="cur" ref="shellEl" class="vp" :class="{ 'vp--embedded': embedded }" @click.self="!embedded && close()">
-    <button v-if="!embedded" class="vp-close round" aria-label="关闭视频" @click="close">
+    <BaseButton variant="plain" v-if="!embedded" class="vp-close round" aria-label="关闭视频" @click="close">
       <X class="k-ico" />
-    </button>
+    </BaseButton>
 
     <div class="vp-body">
       <div class="vp-stage" :style="{ '--vp-ar': ar }">
@@ -698,7 +700,7 @@ onBeforeUnmount(() => {
         />
 
         <!-- 待播态：封面 + 一个播放键，再无别的控件（不出现进度条） -->
-        <button
+        <BaseButton variant="plain"
           v-if="!started && !failed"
           class="vp-cover"
           :class="'tone-' + cur.tone"
@@ -717,7 +719,7 @@ onBeforeUnmount(() => {
               <span>播放</span>
             </span>
           </span>
-        </button>
+        </BaseButton>
 
         <!-- 起播/缓冲：点了播放就得有"在来了"的反馈（不挡点击，孩子仍可点画面暂停） -->
         <div v-if="waiting && !failed" class="vp-busy" aria-hidden="true">
@@ -725,7 +727,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- 加载失败兜底：整个覆盖层就是重试键，孩子不用理解"刷新" -->
-        <button
+        <BaseButton variant="plain"
           v-if="failed"
           class="vp-error"
           aria-label="视频没加载出来，点一下再试"
@@ -734,7 +736,7 @@ onBeforeUnmount(() => {
           <span class="vp-error__emoji" aria-hidden="true">{{ cur.emoji || "🎬" }}</span>
           <b class="vp-error__title">视频走丢了</b>
           <small class="vp-error__sub">点一下，再试一次</small>
-        </button>
+        </BaseButton>
       </div>
 
       <!-- 播放态控制条：画面下方常驻（全屏时浮到画面底部）。
@@ -748,7 +750,7 @@ onBeforeUnmount(() => {
       >
         <div class="vp-seek">
           <span class="vp-time">{{ fmt(curSec) }}</span>
-          <input
+          <BaseInput
             class="vp-range"
             type="range"
             min="0"
@@ -763,21 +765,21 @@ onBeforeUnmount(() => {
         </div>
         <div class="vp-controls">
           <div class="vp-transport">
-            <button v-if="list.length > 1" class="vp-btn round" aria-label="上一个视频" @click="prev">
+            <BaseButton variant="plain" v-if="list.length > 1" class="vp-btn round" aria-label="上一个视频" @click="prev">
               <SkipBack class="k-ico" />
-            </button>
-            <button class="vp-main round" :aria-label="playing ? '暂停' : '播放'" @click="togglePlay">
+            </BaseButton>
+            <BaseButton variant="plain" class="vp-main round" :aria-label="playing ? '暂停' : '播放'" @click="togglePlay">
               <Pause v-if="playing" class="k-ico" />
               <Play v-else class="k-ico" />
-            </button>
-            <button v-if="list.length > 1" class="vp-btn round" aria-label="下一个视频" @click="next">
+            </BaseButton>
+            <BaseButton variant="plain" v-if="list.length > 1" class="vp-btn round" aria-label="下一个视频" @click="next">
               <SkipForward class="k-ico" />
-            </button>
+            </BaseButton>
           </div>
           <div class="vp-tools">
             <!-- 设置浮层：播放速度 / 循环模式 / 画中画（小屏只放得下三枚工具键，它们收在浮层里） -->
             <div class="vp-pop-wrap">
-              <button
+              <BaseButton variant="plain"
                 class="vp-tool vp-tool--pop round"
                 :class="{ on: menuOpen }"
                 aria-label="播放设置：速度与循环"
@@ -786,42 +788,42 @@ onBeforeUnmount(() => {
                 @click="toggleMenu"
               >
                 <SlidersHorizontal class="k-ico" />
-              </button>
+              </BaseButton>
               <div v-if="menuOpen" class="vp-pop vp-pop--menu" role="group" aria-label="播放设置" @click.stop>
                 <p class="vp-pop__title">播放速度</p>
                 <div class="vp-opts" role="group" aria-label="播放速度">
-                  <button
+                  <BaseButton variant="plain"
                     v-for="r in RATES"
                     :key="r"
                     class="vp-opt"
                     :class="{ on: Math.abs(rate - r) < 0.001 }"
                     :aria-pressed="Math.abs(rate - r) < 0.001"
                     @click="setRate(r)"
-                  >{{ r }}×</button>
+                  >{{ r }}×</BaseButton>
                 </div>
                 <template v-if="list.length > 1">
                   <p class="vp-pop__title">循环</p>
                   <div class="vp-opts" role="group" aria-label="循环模式">
-                    <button
+                    <BaseButton variant="plain"
                       v-for="m in MODE_LIST"
                       :key="m.value"
                       class="vp-opt"
                       :class="{ on: mode === m.value }"
                       :aria-pressed="mode === m.value"
                       @click="setMode(m.value)"
-                    >{{ m.label }}</button>
+                    >{{ m.label }}</BaseButton>
                   </div>
                 </template>
-                <button v-if="pipSupported" class="vp-pop__row" @click="togglePip">
+                <BaseButton variant="plain" v-if="pipSupported" class="vp-pop__row" @click="togglePip">
                   <PictureInPicture2 class="k-ico" />
                   <span>{{ inPip ? "退出画中画" : "画中画播放" }}</span>
-                </button>
+                </BaseButton>
               </div>
             </div>
 
             <!-- 音量浮层：静音 + 0~100 滑块（拖到 0 呈现静音，再拖自动解除） -->
             <div class="vp-pop-wrap">
-              <button
+              <BaseButton variant="plain"
                 class="vp-tool vp-tool--pop round"
                 :class="{ on: volOpen }"
                 :aria-label="effectiveMuted ? '音量（已静音）' : `音量 ${volPct}%`"
@@ -830,13 +832,13 @@ onBeforeUnmount(() => {
                 @click="toggleVolPopover"
               >
                 <component :is="volIcon" class="k-ico" />
-              </button>
+              </BaseButton>
               <div v-if="volOpen" class="vp-pop vp-pop--vol" role="group" aria-label="音量调节" @click.stop>
-                <button class="vp-mute round" :aria-label="effectiveMuted ? '取消静音' : '静音'" @click="toggleMute">
+                <BaseButton variant="plain" class="vp-mute round" :aria-label="effectiveMuted ? '取消静音' : '静音'" @click="toggleMute">
                   <VolumeX v-if="effectiveMuted" class="k-ico" />
                   <Volume2 v-else class="k-ico" />
-                </button>
-                <input
+                </BaseButton>
+                <BaseInput
                   class="vp-range vp-range--vol"
                   type="range"
                   min="0"
@@ -851,10 +853,10 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <button class="vp-tool round" :aria-label="isFs ? '退出全屏' : '全屏'" @click="toggleFullscreen">
+            <BaseButton variant="plain" class="vp-tool round" :aria-label="isFs ? '退出全屏' : '全屏'" @click="toggleFullscreen">
               <Minimize v-if="isFs" class="k-ico" />
               <Maximize v-else class="k-ico" />
-            </button>
+            </BaseButton>
           </div>
         </div>
       </div>

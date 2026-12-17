@@ -21,6 +21,7 @@ import { speak, speakZh } from "../../services/speech";
 import { useProgressStore } from "../../stores/progress";
 import { BookOpen, Headphones, Layers, Link2, MessageCircle, Mic, Music, PenLine, RotateCw } from "@lucide/vue";
 import { emojiCoverUrl } from "../../utils/emojiCover";
+import BaseButton from "../../components/ui/BaseButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -137,7 +138,7 @@ function openActivity(key: string) {
     @back="goBack"
   >
     <template #title>
-      <button
+      <BaseButton variant="plain"
         v-if="lesson"
         type="button"
         class="hdr-title-tap"
@@ -155,13 +156,13 @@ function openActivity(key: string) {
           <template v-else>{{ lesson.emoji }}</template>
         </span>
         {{ lesson.title || "课程" }}
-      </button>
+      </BaseButton>
       <span v-else>课程</span>
     </template>
     <!-- 右上角：地图 / 卡片目录 切换 -->
     <template #right>
       <div class="view-switch">
-        <button
+        <BaseButton variant="plain"
           class="view-switch__btn"
           :class="{ on: view === 'game' }"
           @click="view = 'game'"
@@ -169,8 +170,8 @@ function openActivity(key: string) {
           title="闯关地图"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton variant="plain"
           class="view-switch__btn"
           :class="{ on: view === 'menu' }"
           @click="view = 'menu'"
@@ -178,7 +179,7 @@ function openActivity(key: string) {
           title="学习卡片"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        </button>
+        </BaseButton>
       </div>
     </template>
 

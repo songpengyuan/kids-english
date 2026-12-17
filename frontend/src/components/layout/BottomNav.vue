@@ -21,6 +21,7 @@ import { useRoute, useRouter } from "vue-router";
 import { speakZh } from "../../services/speech";
 import { hapticTap } from "../../services/haptics";
 import { usePlayerStore } from "../../stores/player";
+import BaseButton from "../ui/BaseButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -61,7 +62,7 @@ function goListen() {
 
 <template>
   <nav class="bottom-nav" role="tablist" aria-label="主导航">
-    <button
+    <BaseButton variant="plain"
       role="tab"
       class="bn-tab"
       aria-label="乐园"
@@ -72,11 +73,11 @@ function goListen() {
       <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone"><img class="bn-img" src="/nav/learn.webp" alt="" aria-hidden="true" /></span>
       <span class="bn-cap">乐园</span>
-    </button>
+    </BaseButton>
 
     <!-- 中间位：入口形态恒定，只有右下角声波徽章在播/停之间切换。
          图标是状态显示，不是可点控件 —— 整格一个 handler，不存在内层拦截。 -->
-    <button
+    <BaseButton variant="plain"
       role="tab"
       class="bn-tab"
       :aria-label="player.playing ? '音乐屋（正在播放）' : '音乐屋'"
@@ -90,13 +91,13 @@ function goListen() {
         <span v-if="player.playing" class="bn-eq" aria-hidden="true"><i></i><i></i><i></i></span>
       </span>
       <span class="bn-cap">音乐屋</span>
-    </button>
+    </BaseButton>
 
-    <button role="tab" class="bn-tab" aria-label="小家" :aria-selected="isMe" :class="{ on: isMe }" @click="goMe">
+    <BaseButton variant="plain" role="tab" class="bn-tab" aria-label="小家" :aria-selected="isMe" :class="{ on: isMe }" @click="goMe">
       <span class="bn-lamp" aria-hidden="true"></span>
       <span class="bn-zone"><img class="bn-img" src="/nav/me.webp" alt="" aria-hidden="true" /></span>
       <span class="bn-cap">小家</span>
-    </button>
+    </BaseButton>
   </nav>
 </template>
 

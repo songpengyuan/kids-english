@@ -21,9 +21,11 @@ import { Volume2 } from "@lucide/vue";
 import SpeakWave from "../ui/SpeakWave.vue";
 import QuizFeedBird from "./QuizFeedBird.vue";
 import GameScene from "./GameScene.vue";
+import BaseButton from "../ui/BaseButton.vue";
+import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
-const emit = defineEmits(["done", "progress", "total", "home"]);
+const emit = defineEmits<ActivityEmits>();
 
 const mascot = useMascot();
 const feedback = useGameFeedback();
@@ -180,10 +182,10 @@ onBeforeUnmount(() => {
     @home="emit('home')"
   >
     <template #bar>
-      <button class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
+      <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
         <Volume2 class="k-ico" />
         <SpeakWave v-if="speaking" size="lg" />
-      </button>
+      </BaseButton>
       <!-- 喂乐乐鸟：答对的图卡飞进鸟嘴（2026-11-15 杠杆③ 皮肤首例） -->
       <QuizFeedBird ref="bird" :mood="birdMood" />
     </template>

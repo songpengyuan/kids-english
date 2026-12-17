@@ -16,6 +16,8 @@
     "lesson:pipeline": "bash scripts/lesson-pipeline.sh",
     "verify": "bash ../scripts/ci-local.sh",
     "guard:tokens": "node scripts/guard-tokens.mjs",
+    "guard:ui": "node scripts/guard-ui.mjs",
+    "guard:ts": "node scripts/guard-ts.mjs",
     "seo": "node scripts/gen-seo.mjs && node scripts/seo-audit.mjs",
     "seo:check": "node scripts/gen-seo.mjs --check && node scripts/seo-audit.mjs",
     "smoke": "node scripts/smoke.mjs"
