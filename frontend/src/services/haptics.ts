@@ -182,35 +182,67 @@ export function initHaptics() {
 /* ---------- 对外 API ---------- */
 
 /** 触发一次触觉反馈（pattern：原生通路的震动模式，毫秒） */
-export function haptic(pattern: number | number[]) {
+export function haptic(pattern: number | readonly number[]) {
   if (hasNativeVibrate) {
-    vibrate(pattern);
+    // 只读数组转可变签名（Vibration API 的 TS 类型写死 number[]）：这里只读不改
+    vibrate(pattern as number | number[]);
     return;
   }
   // Safari：触感由叠加的 switch 在"手指按下"那一刻自动产生，
   // 这里不需要（也无法）额外做任何事 —— 保持接口统一即可。
 }
 
-/** 轻点：按卡片 / 按钮 */
-export const hapticTap = () => haptic(12);
+/**
+ * 触感语义表（唯一真源：pattern 一律从这里取，语义函数只是它的别名）。
+ *
+ * 铁律（2026-12-17 收口）：**一个事件只震一次**。
+ * 音效与触感是同一件事的两个通道，所以 `services/effects.ts` 的 `sfxXxx()` 内部
+ * 已经带了对应触感；调用方要么只调 `sfxXxx()`，要么只调 `hapticXxx()`，绝不两个都调
+ * （历史上 `useFeedback` 就是这么双震的：Android 每次点击嗡两下）。
+ *
+ * 语义 | pattern | 用在哪 | 谁在调
+ * ---- | ------- | ------ | ------
+ * tap       | 12ms            | 点卡片/翻牌/选项这类"按到了"            | effects.sfxTap / BottomNav
+ * success   | 25-40-25ms      | 答对一下（轻快双击）                    | effects.sfxCorrect
+ * wrong     | 60ms            | **仅**家长门禁输错口令（不对儿童答错用）  | ParentGate
+ * match     | 15-30-15ms      | 连线成功 / 小奖励                       | effects.sfxMatch
+ * celebrate | 30-50-30-50-80  | 过关/礼花（三连节奏，最"重"的一档）      | effects.celebrate
+ * chestOpen | 70-50-90ms      | 宝箱开盖（木箱"咚"）                    | effects.sfxChestOpen
+ * coin      | 18-40-30ms      | 贝壳/金币落袋                          | effects.sfxCoin / collect
+ *
+ * 为什么 wrong 保留却几乎不用：儿童产品里"答错还要手机嗡一下"是纯惩罚信号，
+ * 全站答错已改为视觉下沉 + 柔和下行音；唯一保留处是家长门的确认失败（成人、防误触）。
+ */
+export const HAPTIC_PATTERNS = {
+  tap: 12,
+  success: [25, 40, 25],
+  wrong: 60,
+  match: [15, 30, 15],
+  celebrate: [30, 50, 30, 50, 80],
+  chestOpen: [70, 50, 90],
+  coin: [18, 40, 30],
+} as const;
+
+/** 轻点：按卡片 / 按钮（"按到了"的最小确认） */
+export const hapticTap = () => haptic(HAPTIC_PATTERNS.tap);
 
 /** 答对：轻快双击 */
-export const hapticSuccess = () => haptic([25, 40, 25]);
+export const hapticSuccess = () => haptic(HAPTIC_PATTERNS.success);
 
-/** 答错：略重的短促一下 */
-export const hapticWrong = () => haptic(60);
+/** 答错：略重的短促一下（仅家长门禁用，见语义表） */
+export const hapticWrong = () => haptic(HAPTIC_PATTERNS.wrong);
 
 /** 连线成功 / 小奖励 */
-export const hapticMatch = () => haptic([15, 30, 15]);
+export const hapticMatch = () => haptic(HAPTIC_PATTERNS.match);
 
 /** 过关庆祝：三连节奏 */
-export const hapticCelebrate = () => haptic([30, 50, 30, 50, 80]);
+export const hapticCelebrate = () => haptic(HAPTIC_PATTERNS.celebrate);
 
 /** 宝箱开盖：低重音一下（模拟木箱"咚"） */
-export const hapticChestOpen = () => haptic([70, 50, 90]);
+export const hapticChestOpen = () => haptic(HAPTIC_PATTERNS.chestOpen);
 
 /** 金币/贝壳落袋：轻快两下 */
-export const hapticCoin = () => haptic([18, 40, 30]);
+export const hapticCoin = () => haptic(HAPTIC_PATTERNS.coin);
 
 /** 自检信息（控制台 `__kidsHaptics()` 可看） */
 export function hapticsInfo() {

@@ -38,7 +38,6 @@ describe("useFeedback", () => {
   it("answer(true) 走答对通路，answer(false) 走答错通路", () => {
     const fb = useFeedback();
     fb.answer(true);
-    expect(h.hapticSuccess).toHaveBeenCalled();
     expect(fx.sfxCorrect).toHaveBeenCalled();
     fb.answer(false);
     expect(fx.sfxWrong).toHaveBeenCalled();
@@ -46,10 +45,34 @@ describe("useFeedback", () => {
     expect(h.hapticWrong).not.toHaveBeenCalled();
   });
 
-  it("celebrate 用过关级反馈（三连震动 + 庆祝动画），不是普通答对", () => {
+  it("触感只由音效层负责：本层绝不自己调 haptic（否则 Android 每次点击震两下）", () => {
+    const fb = useFeedback();
+    // 全量跑一遍所有语义，断言 haptics 一个都没被直接调用
+    fb.tap();
+    fb.correct();
+    fb.wrong();
+    fb.match();
+    fb.celebrate();
+    fb.chest();
+    fb.coin();
+    expect(h.hapticTap).not.toHaveBeenCalled();
+    expect(h.hapticSuccess).not.toHaveBeenCalled();
+    expect(h.hapticMatch).not.toHaveBeenCalled();
+    expect(h.hapticCelebrate).not.toHaveBeenCalled();
+    expect(h.hapticChestOpen).not.toHaveBeenCalled();
+    expect(h.hapticCoin).not.toHaveBeenCalled();
+    // 但音效层被正确调用（触感由它们内部带出）
+    expect(fx.sfxTap).toHaveBeenCalled();
+    expect(fx.sfxMatch).toHaveBeenCalled();
+    expect(fx.sfxChestOpen).toHaveBeenCalled();
+    expect(fx.sfxCoin).toHaveBeenCalled();
+    expect(fx.celebrate).toHaveBeenCalled();
+  });
+
+  it("celebrate 走过关级通路（庆祝音效+礼花，内置三连触感），不是普通答对", () => {
     const fb = useFeedback();
     fb.celebrate();
-    expect(h.hapticCelebrate).toHaveBeenCalled();
     expect(fx.celebrate).toHaveBeenCalled();
+    expect(fx.sfxCorrect).not.toHaveBeenCalled();
   });
 });

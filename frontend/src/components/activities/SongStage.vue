@@ -448,7 +448,9 @@ onBeforeUnmount(() => clearInterval(noteTimer));
   border-radius: var(--radius-pill);
   padding: clamp(5px, 1.2vh, 10px) clamp(12px, 2.4vw, 22px);
   box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(2px);
+  /* 2026-12-17 去掉 backdrop-filter: blur(2px)：底色 --overlay 已是 0.92 的实心白，
+     2px 模糊肉眼几乎不可见，却在"视频 + 一堆无限动画"的唱跳页上多占一层合成；
+     模糊只留给静态遮罩（见 GateView .gb-nebula 的注释）。 */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

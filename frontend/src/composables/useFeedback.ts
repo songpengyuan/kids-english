@@ -12,8 +12,9 @@
  *
  * 设计约束：
  * - 音效内部已由 services/effects.ts 读 soundOn 开关，静音家长一键生效，这里不改。
- * - 触觉走白名单机制（services/haptics.ts）：对关键导航不标注 data-haptic，
- *   本 composable 只提供**主动触发**，不擅自给 DOM 挂开关。
+ * - 触觉不在这一层触发：音效函数（services/effects.ts）内部自带语义触感，
+ *   本 composable 只挑"哪一类事件"，避免同一事件震两次（见 haptics.ts 语义表）。
+ * - 触觉走白名单机制（services/haptics.ts）：对关键导航不标注 data-haptic。
  * - 动画类名由组件自己消费（把 feedback.class 拼进 :class）；本层只给名字，
  *   不碰 DOM，保持可在 jsdom 单测里直接断言。
  */
@@ -26,14 +27,6 @@ import {
   sfxChestOpen,
   sfxCoin,
 } from "../services/effects";
-import {
-  hapticTap,
-  hapticSuccess,
-  hapticMatch,
-  hapticCelebrate,
-  hapticChestOpen,
-  hapticCoin,
-} from "../services/haptics";
 
 export type FeedbackKind =
   | "tap"
@@ -65,15 +58,20 @@ export interface Feedback {
 }
 
 export function useFeedback() {
-  /** 触发一类反馈，返回描述供组件拼动画类 */
+  /**
+   * 触发一类反馈，返回描述供组件拼动画类。
+   *
+   * **只调 sfx*，不再自己调 haptic***：音效与触感是同一事件的两个通道，
+   * `services/effects.ts` 的每个 sfxXxx() 内部已经带了语义对应的触感
+   * （见 haptics.ts 的语义表）。两边都调的结果是 Android 每次点击嗡两下——
+   * 一次"按到了"却震两次，孩子会觉得手机在抽风。
+   */
   function fire(kind: FeedbackKind): Feedback {
     switch (kind) {
       case "tap":
-        hapticTap();
         sfxTap();
         break;
       case "correct":
-        hapticSuccess();
         sfxCorrect();
         break;
       case "wrong":
@@ -81,19 +79,15 @@ export function useFeedback() {
         sfxWrong();
         break;
       case "match":
-        hapticMatch();
         sfxMatch();
         break;
       case "celebrate":
-        hapticCelebrate();
         celebrate();
         break;
       case "chest":
-        hapticChestOpen();
         sfxChestOpen();
         break;
       case "coin":
-        hapticCoin();
         sfxCoin();
         break;
     }

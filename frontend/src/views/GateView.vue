@@ -245,11 +245,14 @@ async function submit() {
     radial-gradient(ellipse 60% 50% at 8% 0%, rgba(45, 212, 191, 0.16), transparent 70%),
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 52%, var(--night) 100%);
 }
-/* 星云：两团极慢漂移的柔光，给纯渐变加一点"厚度"，避免大面积死平 */
+/* 星云：两团极慢漂移的柔光，给纯渐变加一点"厚度"，避免大面积死平。
+ * 2026-12-17 去掉 filter: blur(48px)：底色本身就是 radial-gradient(…, transparent 68%)，
+ * 边缘已经很软，模糊是冗余的；而 48px 模糊叠在 34s 无限漂移的层上，等于每帧重新模糊
+ * 一整块 62vmax 的区域（登录页是"永远在屏"的第一屏，这是长期 GPU 开销）。
+ * 口径：模糊只允许出现在**静态**遮罩/毛玻璃上，不许挂动画。 */
 .gb-nebula {
   position: absolute;
   border-radius: 50%;
-  filter: blur(48px);
   opacity: 0.5;
   animation: gb-drift 34s ease-in-out infinite alternate;
 }
