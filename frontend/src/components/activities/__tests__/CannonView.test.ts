@@ -34,6 +34,7 @@ vi.mock("../../../stores/progress", () => ({
 import { speak } from "../../../services/speech";
 import { sfxAim, sfxPop } from "../../../services/effects";
 import CannonView from "../CannonView.vue";
+import { starPathStates } from "../../../utils/activityStars";
 import type { Word } from "../../../data/lessons";
 
 function makeWords(n: number): Word[] {
@@ -111,10 +112,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function expectSeeds(w: VueWrapper, done: number) {
-  const seeds = w.findAll(".ghud-seeds i");
-  expect(seeds).toHaveLength(5);
-  expect(seeds.filter((n) => n.classes("on"))).toHaveLength(done);
+/** 进度是 ActivityFrame 顶栏固定的 4 颗星星路（点亮数 = floor(done*4/total)），不再画 HUD 种子点 */
+function expectStars(w: VueWrapper, done: number, total: number) {
+  const stars = w.findAll(".af-star");
+  expect(stars).toHaveLength(4);
+  const states = starPathStates(done, total);
+  expect(stars.filter((n) => n.classes("on"))).toHaveLength(states.filter((s) => s === "on").length);
+  expect(stars.filter((n) => n.classes("now"))).toHaveLength(states.filter((s) => s === "now").length);
 }
 
 describe("CannonView 单词炮", () => {
@@ -124,11 +128,12 @@ describe("CannonView 单词炮", () => {
     expect(w.findAll(".balloon")).toHaveLength(4);
     expect(speak).toHaveBeenCalled();
     expect(w.find('[aria-label="发射"]').exists()).toBe(true);
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
   });
 
   it("对准目标发射 → 气球击破 + 炮口开火，之后自动进下一题", async () => {
-    const w = mountCannon(5);
+    // 4 题一局 → 打中 1 题 = 1/4 里程，星星路点亮第 1 颗
+    const w = mountCannon(4);
     await vi.advanceTimersByTimeAsync(400);
 
     const target = currentTarget();
@@ -139,10 +144,10 @@ describe("CannonView 单词炮", () => {
     expect(b.classes()).toContain("hit");
     expect(w.find(".cannon-pad").classes()).toContain("firing");
     expect(sfxPop).toHaveBeenCalled();
-    expectSeeds(w, 0);
+    expectStars(w, 0, 4);
 
     await waitAdvance();
-    expectSeeds(w, 1);
+    expectStars(w, 1, 4);
   });
 
   it("对准错误气球发射 → 只晃一下（.wob）不消失、不换题", async () => {
@@ -159,11 +164,11 @@ describe("CannonView 单词炮", () => {
     expect(wrong.classes()).not.toContain("hit");
     expect(currentTarget()).toBe(target);
     expect(w.findAll(".balloon")).toHaveLength(4);
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
 
     await vi.advanceTimersByTimeAsync(700);
     expect(wrong.classes()).not.toContain("wob");
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
   });
 
   it("全部打完 → emit done，一遍过 3 星", async () => {

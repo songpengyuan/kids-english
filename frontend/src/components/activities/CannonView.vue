@@ -6,7 +6,7 @@
  * 点错只晃气球，不消失、无生命值与倒计时。空炮（没打中任何气球）只重听目标，不记错。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { ChevronLeft, ChevronRight, Volume2 } from "@lucide/vue";
+import { ChevronLeft, ChevronRight } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxAim, sfxFire, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
@@ -16,8 +16,7 @@ import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -395,20 +394,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="cannon view view--game" :class="{ 'is-hit': hitFlash, 'is-miss': missCue }">
-    <div class="cannon-hud">
-      <GameHud :done="idx" :total="total" label="单词炮" @home="emit('home')" />
-      <div class="sky-row">
-        <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-          <Volume2 class="k-ico" />
-          <BaseSpeakWave v-if="speaking" size="lg" />
-        </BaseButton>
-        <p class="tip" :class="{ ok: hitFlash, bad: missCue }">
-          {{ hitFlash ? "打中啦！" : missCue ? "再瞄一下～" : "听一听，转炮管瞄准，再发射" }}
-        </p>
-        <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
-      </div>
-    </div>
+  <ActivityFrame
+    class="cannon-frame"
+    :class="{ 'is-hit': hitFlash, 'is-miss': missCue }"
+    label="单词炮"
+    :done="idx"
+    :total="total"
+    :speaking="speaking"
+    flush
+    @replay="replay"
+    @home="emit('home')"
+  >
+    <template #hint>
+      <span>{{ hitFlash ? "打中啦！" : missCue ? "再瞄一下～" : "听一听，转炮管瞄准，再发射" }}</span>
+      <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
+    </template>
     <span v-if="hitFlash && hitId" class="hit-halo" :style="haloStyle" aria-hidden="true" />
 
     <div v-if="q" class="sky view-body">
@@ -562,72 +562,18 @@ onBeforeUnmount(() => {
     >
       发射！
     </BaseButton>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-.cannon {
-  position: relative;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
+/* 沉浸式（Kid-First P2：壳由 ActivityFrame 铺，角标/炮架/发射键仍是本关的自有舞台） */
+.cannon-frame.af {
   background:
     radial-gradient(ellipse 90% 40% at 50% 100%, var(--cannon-hill) 0%, transparent 55%),
     radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 12%),
     radial-gradient(circle at 72% 18%, rgba(255, 255, 255, 0.45) 0%, transparent 10%),
     radial-gradient(120% 70% at 50% -10%, var(--cannon-sun) 0%, transparent 55%),
     var(--cannon-sky);
-}
-.cannon-hud {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-  padding:
-    max(10px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    0
-    max(12px, env(safe-area-inset-left));
-  z-index: 3;
-}
-.sky-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 14px);
-  flex-wrap: wrap;
-}
-.big-speaker {
-  position: relative;
-  width: clamp(52px, 12vw, 64px);
-  height: clamp(52px, 12vw, 64px);
-  border: 0;
-  border-radius: 50%;
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow: 0 3px 0 var(--game-hud-edge);
-  color: var(--game-hud-ink);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.big-speaker .k-ico {
-  width: 28px;
-  height: 28px;
-}
-.big-speaker:active {
-  transform: translateY(2px) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--game-hud-edge);
-}
-.tip {
-  margin: 0;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
-  border-radius: 999px;
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow: 0 3px 0 var(--game-hud-edge);
-  color: var(--game-hud-ink);
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
 }
 .combo {
   padding: 6px 12px;
@@ -638,14 +584,6 @@ onBeforeUnmount(() => {
   font-size: var(--fs-small);
   animation: anim-pop 0.35s ease;
   box-shadow: 0 3px 0 rgba(122, 88, 46, 0.18);
-}
-.tip.ok {
-  background: var(--cannon-ok-bg);
-  color: var(--cannon-ok-ink);
-}
-.tip.bad {
-  background: var(--cannon-warn-bg);
-  color: var(--cannon-warn-ink);
 }
 /* 命中光晕（P1：原来是一次全屏白闪 —— 整块屏亮 0.45s，对光敏感的孩子很刺，
  * 而且"闪全屏"传达的是"整个场景发生了大事"，其实只是这一颗气球破了。
@@ -666,7 +604,7 @@ onBeforeUnmount(() => {
   55% { opacity: 1; }
   to { opacity: 0; transform: scale(1.15); }
 }
-.cannon.is-hit .sky {
+.cannon-frame.is-hit .sky {
   filter: saturate(1.12);
 }
 
@@ -1140,7 +1078,6 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .balloon,
-  .big-speaker,
   .barrel-pivot,
   .cannon-pad.firing .barrel,
   .shell,

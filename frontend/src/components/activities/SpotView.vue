@@ -10,7 +10,7 @@
  * 判对错仍然复用 useQuizSession —— 它只比较词 id，候选集大小由本组件决定。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Search, Volume2 } from "@lucide/vue";
+import { Search } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxMatch, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
@@ -22,8 +22,7 @@ import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -210,20 +209,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="spot view view--game">
+  <ActivityFrame
+    class="spot-frame"
+    label="找一找"
+    :done="idx"
+    :total="total"
+    :speaking="speaking"
+    flush
+    @replay="replay"
+    @home="emit('home')"
+  >
+    <template #hint>
+      <span>听一听，在运动场里把它找出来</span>
+      <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
+    </template>
     <div v-if="q" class="board" :class="{ solved: Boolean(found) }">
-      <!-- 场景内 HUD：整张藏宝图铺满屏幕，回家/进度/提示都长在图上 -->
-      <div class="board-hud">
-        <GameHud :done="idx" :total="total" label="找一找" @home="emit('home')" />
-        <div class="prompt">
-          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-            <Volume2 class="k-ico" />
-            <BaseSpeakWave v-if="speaking" size="lg" />
-          </BaseButton>
-          <p class="tip">听一听，在运动场里把它找出来</p>
-          <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
-        </div>
-      </div>
       <p v-if="found" class="action-cue" aria-live="polite">
         {{ cue ? cue.zh : "找到啦！" }}
       </p>
@@ -267,60 +267,13 @@ onBeforeUnmount(() => {
       </BaseButton>
       </div>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-/* 沉浸式：藏宝图铺满整屏 */
-.spot {
-  gap: 0;
-  padding: 0;
-}
-.board-hud {
-  position: relative;
-  z-index: 4;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-}
-.prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 18px);
-}
-.big-speaker {
-  width: clamp(56px, min(13vh, 11vw), 104px);
-  height: clamp(56px, min(13vh, 11vw), 104px);
-  flex: none;
-  border-radius: 50%;
-  font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-/* 提示语：藏在图上的小木牌（藏宝图底色是浅绿，白字压不住） */
-.tip {
-  margin: 0;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
-  border-radius: 999px;
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
-  color: var(--game-hud-ink);
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow:
-    0 2px 0 var(--game-hud-edge),
-    0 4px 10px rgba(0, 0, 0, 0.16);
-  text-align: center;
+/* 沉浸式（Kid-First P2：壳由 ActivityFrame 铺） */
+.spot-frame.af {
+  background: var(--bg);
 }
 .combo {
   padding: 6px 12px;
@@ -526,17 +479,6 @@ onBeforeUnmount(() => {
 /* 矮屏横屏：3 列铺在 844 宽里每列 270px，卡片被迫拉成薄片还把第三行顶出画面；
    改成 5 列 2 行，卡片按格子高度定尺 */
 @media (max-height: 480px) {
-  .spot-head {
-    margin-bottom: 0;
-  }
-  .tip {
-    display: none;
-  }
-  .big-speaker {
-    width: 52px;
-    height: 52px;
-    font-size: 24px;
-  }
   /* 12 张卡：6 列 × 2 行。让卡片按 aspect-ratio 自己定高（原来 height:100%
    * 把卡片压成一条薄片，动物缩成小点、留白一大片） */
   .board-grid {

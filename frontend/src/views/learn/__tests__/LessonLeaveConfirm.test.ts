@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /**
- * 玩法中途退出确认（走查 P1 #1，commit 7640abf）：
- * 孩子手指小，左上角"关闭"是高频误触区——玩法中（stage 非 menu/result）点关闭
- * 要先弹孩子化确认弹窗；结算/菜单页不拦。锁三条路径：
- *  - 玩法中点关闭 → 弹「还没玩完哦」（不直接退）
- *  - 弹窗「离开」→ 真退出（URL 回菜单）
+ * 玩法中途退出挽留（Kid-First §7.2，P2 升级为乐乐鸟「要回家了吗？」）：
+ * 孩子手指小，玩法中左上角 ✕ 是高频误触区——玩法中点 ✕（ActivityFrame 的 44px 回家键）
+ * 先请乐乐鸟问一句，两枚大键「继续玩」/「回家」；结算/菜单页不拦。锁三条路径：
+ *  - 玩法中点 ✕ → 弹「要回家了吗？」（不直接退）
+ *  - 弹窗「回家」→ 真退出（URL 回菜单）
  *  - 弹窗「继续玩」/关闭弹窗 → 留在玩法
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
@@ -61,26 +61,29 @@ describe("LessonView · 玩法中途退出确认", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  /** 玩法中左上角是"关闭"（HeaderBar close 态）；
-   *  整屏玩法（GameScene/GameHud）没有 HeaderBar，回家钮是同一处控制（aria-label="回家"） */
+  /** 玩法中退出键是 ActivityFrame 的 44px ✕（aria-label="回家"）；菜单/结算页是 HeaderBar 的「关闭」 */
   const backBtn = (w: Awaited<ReturnType<typeof mountPlaying>>["w"]) =>
     w.findAll("button").find((b) => ["关闭", "回家"].includes(b.attributes("aria-label") ?? ""));
 
-  it("玩法中点左上角关闭 → 弹确认弹窗（不直接退）", async () => {
+  it("玩法中点 ✕ → 弹乐乐鸟挽留（要回家了吗？，不直接退）", async () => {
     const { w } = await mountPlaying();
     await backBtn(w)!.trigger("click");
     await w.vm.$nextTick();
-    expect(w.text()).toContain("还没玩完哦");
-    expect(w.text()).toContain("答过的题会不见的");
-    expect(w.find('[role="dialog"]').text()).toContain("确认离开");
+    expect(w.find(".leave-mascot").attributes("src")).toBe("/mascot/toucan.webp");
+    expect(w.text()).toContain("要回家了吗？");
+    expect(w.text()).toContain("还没玩完哦，现在走答过的会不见");
+    const dialog = w.find('[role="dialog"]');
+    expect(dialog.text()).toContain("确认离开"); // BaseDialog 的 ariaLabel → 隐藏标题
+    expect(dialog.text()).toContain("继续玩");
+    expect(dialog.text()).toContain("回家");
   });
 
-  it("弹窗点「离开」→ 真退出（replace 回课程详情 menu 视图）", async () => {
+  it("弹窗点「回家」→ 真退出（replace 回课程详情 menu 视图）", async () => {
     const { w, router } = await mountPlaying();
     await backBtn(w)!.trigger("click");
     await w.vm.$nextTick();
     const replace = vi.spyOn(router, "replace");
-    await dialogBtn(w, "离开")!.trigger("click");
+    await dialogBtn(w, "回家")!.trigger("click");
     await flushPromises();
     expect(replace).toHaveBeenCalledWith(
       expect.objectContaining({ name: "course-detail", query: { view: "menu" } }),

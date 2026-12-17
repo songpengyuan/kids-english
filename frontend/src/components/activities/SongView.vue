@@ -10,7 +10,7 @@ import SongStage from "./SongStage.vue";
 import VideoPlayer, { type VideoItem } from "../listen/VideoPlayer.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import BaseButton from "../ui/BaseButton.vue";
-import GameScene from "./GameScene.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import { speak, speakText, speakZh } from "../../services/speech";
 import type { Lesson, Word } from "../../data/lessons";
 import { emojiCoverUrl } from "../../utils/emojiCover";
@@ -268,7 +268,7 @@ function onVideoError() {
 </script>
 
 <template>
-  <GameScene
+  <ActivityFrame
     label="唱童谣"
     :done="songDone ? 1 : 0"
     :total="1"
@@ -457,13 +457,13 @@ function onVideoError() {
       </BaseButton>
     </SafeBottom>
   </div>
-  </GameScene>
+  </ActivityFrame>
 </template>
 
 <style scoped>
 .song {
   flex: 1;
-  /* GameScene 的舞台是横向 flex（align-items:center）：只写 flex:1 时高度按内容撑开，
+  /* ActivityFrame 的舞台是横向 flex（align-items:center）：只写 flex:1 时高度按内容撑开，
      iPad 横屏歌词+词条+完成键会超出舞台 46px 把完成键裁掉。锁死 100% 高度让歌词区自己缩。 */
   align-self: stretch;
   height: 100%;
@@ -894,8 +894,19 @@ function onVideoError() {
  * 手机横屏：高度是硬约束（约 300~400px）。
  */
 @media (max-height: 480px) {
+  /* 短横屏高度硬约束：题干气泡已由 ActivityFrame 收紧凑，这里再把歌曲页的
+     「非必要留白/说明行」压掉，保证底部领星键（finish-zone）始终在屏内。 */
+  .song {
+    gap: 4px;
+  }
+  .tabs {
+    padding: 2px;
+  }
+  .under-tip {
+    display: none;
+  }
   .words-strip {
-    max-height: 40px;
+    max-height: 34px;
     overflow: hidden;
   }
   .chip {
@@ -904,9 +915,10 @@ function onVideoError() {
     min-height: 32px;
   }
   .audio-bar {
-    min-height: 52px;
+    min-height: 48px;
+    padding: 4px var(--gap-s);
   }
-  /* 横屏高度紧张：进度条收窄、时间隐藏，留空间给歌词 */
+  /* 横屏高度紧张：进度条收窄、时间隐藏，留空间给歌词与领星键 */
   .transport {
     gap: var(--gap-xs);
   }
@@ -923,7 +935,9 @@ function onVideoError() {
   }
   .lyrics {
     max-height: 34vh;
-    min-height: 72px;
+    min-height: 48px;
+    padding: 6px var(--pad-x);
+    padding-bottom: 10px;
   }
   .line {
     font-size: 13px;

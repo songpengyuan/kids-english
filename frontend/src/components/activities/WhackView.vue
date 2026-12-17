@@ -12,7 +12,6 @@
  * 设备不支持语音识别时整段跳过，玩法与旧版一致。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
@@ -24,8 +23,7 @@ import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
 import EchoBubble from "./EchoBubble.vue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -216,7 +214,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="whack view view--game">
+  <ActivityFrame
+    class="whack-frame"
+    label="打地鼠"
+    :done="idx"
+    :total="total"
+    :hint="idx >= Math.ceil(total / 2) ? '听指令，找出那一只' : '听一听，拍中钻出来的那一只'"
+    :speaking="speaking"
+    flush
+    @replay="replay"
+    @home="emit('home')"
+  >
     <div v-if="q" class="field" :class="{ hit: Boolean(bonked) }">
       <!-- 场景：纸艺草地纹理铺满整屏 + 边角草叶（纯装饰，屏读忽略） -->
       <span class="tuft t1" aria-hidden="true"></span>
@@ -225,17 +233,6 @@ onBeforeUnmount(() => {
       <!-- 飘在草地上的花粉小点：给静止的场景一点呼吸感（纯装饰） -->
       <span class="motes" aria-hidden="true"><i v-for="m in 7" :key="m"></i></span>
 
-      <!-- 场景内 HUD：回家 + 本局种子进度 + 玩法木牌；提示与喇叭也长在草地上 -->
-      <div class="field-hud">
-        <GameHud :done="idx" :total="total" label="打地鼠" @home="emit('home')" />
-        <div class="prompt">
-          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-            <Volume2 class="k-ico" />
-            <BaseSpeakWave v-if="speaking" size="lg" />
-          </BaseButton>
-          <p class="tip">{{ idx >= Math.ceil(total / 2) ? "听指令，找出那一只" : "听一听，拍中钻出来的那一只" }}</p>
-        </div>
-      </div>
 
       <div class="field-grid">
       <div
@@ -308,58 +305,13 @@ onBeforeUnmount(() => {
         />
       </Transition>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-/* 沉浸式：整屏都是草地，页面不留白、不进卡片 */
-.whack {
-  gap: 0;
-  padding: 0;
-}
-.field-hud {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-}
-.prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 18px);
-}
-.big-speaker {
-  width: clamp(56px, min(13vh, 11vw), 104px);
-  height: clamp(56px, min(13vh, 11vw), 104px);
-  flex: none;
-  border-radius: 50%;
-  font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-/* 提示语做成插在草地上的一块小木牌：草地纹理太碎，白字直接压上去读不清 */
-.tip {
-  margin: 0;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
-  border-radius: 999px;
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
-  color: var(--game-hud-ink);
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow:
-    0 2px 0 var(--game-hud-edge),
-    0 4px 10px rgba(0, 0, 0, 0.16);
-  text-align: center;
+/* 沉浸式（Kid-First P2：壳由 ActivityFrame 铺，草地是舞台自己的场景） */
+.whack-frame.af {
+  background: var(--whack-turf);
 }
 
 /* —— 草地：纸艺纹理铺满整屏 + 顶部光 + 暗角 —— */
@@ -906,20 +858,6 @@ onBeforeUnmount(() => {
    3×3 在 195px 高的场地里每格只有 60px，地鼠缩到 27px 孩子认不出，
    所以整体改成「一排九个洞口」，格子宽高比反过来，动物能保持 70-100px */
 @media (max-height: 480px) {
-  .field-hud {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--gap-s);
-  }
-  .prompt {
-    margin-left: auto;
-    gap: 8px;
-  }
-  .big-speaker {
-    width: 44px;
-    height: 44px;
-    font-size: 21px;
-  }
   .field-grid {
     grid-template-columns: repeat(9, minmax(0, 1fr));
     grid-template-rows: 1fr;

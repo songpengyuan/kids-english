@@ -16,9 +16,9 @@
 | `src/components/ui/` | **通用原语**，一律 `Base*` 前缀，只从 `ui/index.ts` 出口 import | 17 个（见第 2 章） |
 | `src/components/ui/shadcn/` | **shadcn-vue 原语层**（reka-ui 行为 + cva 变体 + Tailwind 视觉），保留上游原名 | `Button`、`Dialog`、`Popover`、`Progress`、`Switch`、`Tabs` |
 | `src/components/layout/` | 全局框架件：顶栏、底栏、开关、背景 | `HeaderBar`、`BottomNav`、`SafeBottom`、`SoundToggle`、`ThemeToggle`、`CuteBackdrop` |
-| `src/components/activities/` | 一课内的玩法与环节件 | `LearnStage`、`QuizView`、`MemoryView`、`SpotView`、`CatchView`、`OrderView`、`PopView`、`PuzzleView`、`CannonView`、`WhackView`、`SpinnerView`、`SpeakView`、`TalkView`、`MatchView`、`SongView`、`WordCard`、`Pager`、`LessonFooter`、`GameHud`、`GameScene`、`StageHead`、`FeedbackLayer`、`EchoBubble`、`QuizFeedBird` |
+| `src/components/activities/` | 一课内的玩法与环节件 | `ActivityFrame`、`LearnStage`、`QuizView`、`MemoryView`、`SpotView`、`CatchView`、`OrderView`、`PopView`、`PuzzleView`、`CannonView`、`WhackView`、`SpinnerView`、`SpeakView`、`TalkView`、`MatchView`、`SongView`、`WordCard`、`Pager`、`LessonFooter`、`FeedbackLayer`、`EchoBubble`、`QuizFeedBird` |
 | `src/components/game/` | 闯关地图 | `GamePath`、`LessonLevelList` |
-| `src/components/lesson/` | 课内流程件 | `LessonMenu`、`LessonResult`、`LessonProgressHeader`、`LessonThemeBanner`、`LessonDownloadRow` |
+| `src/components/lesson/` | 课内流程件 | `LessonMenu`、`LessonResult`、`LessonThemeBanner`、`LessonDownloadRow` |
 | `src/components/home/` | 首页入口件 | `AdventureDoor`、`LessonIsland` |
 | `src/components/listen/` | 磨耳朵 | `LessonClipPlayer`、`VideoPlayer` |
 | `src/components/rewards/` | 奖励与货币 | `ChestReward`、`ShellIcon` |
@@ -69,7 +69,7 @@
 | `Tabs` | reka Tabs（roving tabindex + 滑动指示条） | `BaseSegmentedTabs` |
 | `Dialog` | **只做行为**：role=dialog、焦点陷阱、Esc、滚动锁定、背景 aria-hidden、点外部事件；视觉由调用方给 | `BaseDialog`、`BaseDrawer`、`ParentGate`、`HeroZoomViewer` |
 | `Popover` | **只做行为**：开合状态、点外部/Esc 关闭、焦点归还、trigger 的 `aria-haspopup/expanded`；定位交给 floating-ui（`side`/`align`/`sideOffset`），**不挂 portal**（全屏容器里 teleport 到 body 会看不见）；视觉由调用方给 | `VideoPlayer` 的「设置」「音量」两个浮层 |
-| `Progress` | reka Progress：`role=progressbar` + `aria-valuenow/max`；填充用 `width` 百分比（不用 transform，`.fill::after` 高光要靠宽度）；`#indicator` 插槽可整体换形态（连续条 / 一排指示灯） | `BaseProgress`（复习进度条）、`GameHud`（关卡 HUD 指示灯） |
+| `Progress` | reka Progress：`role=progressbar` + `aria-valuenow/max`；填充用 `width` 百分比（不用 transform，`.fill::after` 高光要靠宽度）；`#indicator` 插槽可整体换形态（连续条 / 一排指示灯） | `BaseProgress`（复习进度条） |
 | `Switch` | reka Switch：`role=switch` + `aria-checked` + 键盘切换（受控：只 emit `update:modelValue`）；视觉是软胶囊拨钮（开 `--brand` / 关 `--line`，滑块 `--sticker-border`） | 宝箱家长角的「乐乐鸟语音导览」静音开关（`TreasureView.vue`） |
 
 > **`reka-ui` 只允许在 `ui/shadcn/` 这几个文件里 import**（`guard-ui` 强制）。业务组件直接引 headless 库，
@@ -88,7 +88,8 @@
 - 顶栏：**全站只有一个顶栏组件 `HeaderBar`**。主 tab 页与子页面都用它，差别在 props（子页面传 `showBack`、主 tab 页传 `showBadges`），没有第二个 topbar 实现。
 - 底栏：`BottomNav`（Kid-First P1 起改为**两把玩具钥匙**：学习 `/course` / 听歌 `/listen`），子页面隐藏（`App.vue` 的 `no-bottom-nav`）。
 - `VideoPlayer`（`listen/`）：待播态封面、进度条（含缓冲）、音量/静音持久化、0.75×~1.5× 速度、循环、全屏、画中画、键盘快捷键；设置/循环/速度收在「设置」浮层，音量收在「音量」浮层——两个浮层都是 shadcn `Popover`（`side="top" align="end"`），点外部/Esc 收起由原语负责，不再手写 `document.pointerdown`。
-- 玩法件统一 emit 契约：`done(stars)` / `progress(percent)` / `total(count)` / `home()`，类型见 `types/index.ts` 的 `ActivityEmits`。
+- **玩法统一骨架 `ActivityFrame`（`activities/ActivityFrame.vue`，Kid-First P2）**：13 个玩法（15 个 stage 文件）共用同一副「头」：顶栏 = 44px ✕ 回家（只 `emit home`，由 `LessonView` 弹乐乐鸟「要回家了吗？」挽留）+ 固定 4 颗**星星路**（`utils/activityStars.ts`，点亮数 `floor(done*4/total)`；不画数字计数/第二进度条，玩法名进 `aria-label`）+ `#right`；题干 = 乐乐鸟头像 + 一句话气泡（`hint` 或 `#hint`）+ 喇叭钮（父级监听 `@replay` 就交玩法重播；没监听回退 `speakZh(hint)`）；`#bar` + 默认插槽舞台，场景沿用 `scene/tone/scenePos/flush`。旧外壳 `GameScene / GameHud / StageHead / LessonProgressHeader` 已在 P2 删除，**新玩法不许再另造顶栏/进度条**。
+- 玩法件统一 emit 契约：`done(stars)` / `progress(percent)` / `total(count)` / `home()`，类型见 `types/index.ts` 的 `ActivityEmits`；`progress/total` 只上给流程/结算层，不再画在玩法页顶栏。
 
 ## 3. 沉淀规则（新组件进库的门槛）
 

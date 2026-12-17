@@ -10,7 +10,7 @@ import type { Word } from "../../data/lessons";
 import { ChevronRight, Mic, RotateCcw, Square, ThumbsUp, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
-import StageHead from "./StageHead.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
@@ -135,16 +135,15 @@ function next() {
 </script>
 
 <template>
-  <div class="speak view">
-    <!-- 进度位置由 StageHead 统一（亲子对话的进度也在同一处，见 TalkView） -->
-    <StageHead
-      :text="progressText"
-      :tag="mode === 'asr' ? '小耳朵打分' : '亲子跟读'"
-      :icon="Mic"
-      home
-      @home="emit('home')"
-    />
-
+  <ActivityFrame
+    class="speak-frame"
+    label="跟我读"
+    :done="idx"
+    :total="total"
+    :hint="mode === 'asr' ? '点图听一遍，再点麦克风跟读给小耳朵听' : recordHint || '点麦克风开始说话，说完再点一下结束'"
+    @replay="hearExample"
+    @home="emit('home')"
+  >
     <div class="word-zone">
       <div class="deck" :key="cur.id">
         <span
@@ -165,12 +164,6 @@ function next() {
       </div>
       <div class="word-text">
         <BaseButton variant="plain" class="word" @click="hearExample">{{ cur.en }}</BaseButton>
-        <p class="tip" v-if="mode === 'asr'">点图听一遍，再点麦克风跟读给小耳朵听</p>
-        <p class="tip" v-else>
-          {{
-            recordHint || "点麦克风开始说话，说完再点一下结束"
-          }}
-        </p>
       </div>
     </div>
 
@@ -285,15 +278,10 @@ function next() {
         </div>
       </template>
     </SafeBottom>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-.speak {
-  align-items: center;
-  /* 沉浸关隐藏了全局顶栏：自留顶部安全边距，回家键不贴状态栏/圆角 */
-  padding-top: max(10px, env(safe-area-inset-top));
-}
 .word-zone {
   display: flex;
   flex-direction: column;
@@ -380,14 +368,6 @@ function next() {
 }
 .word:active {
   background: var(--tint-yellow);
-}
-.tip {
-  margin: 0;
-  color: var(--ink-soft);
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
-  text-align: center;
-  max-width: 460px;
 }
 
 .mic-zone {
@@ -663,10 +643,6 @@ function next() {
   .word-text {
     align-items: flex-start;
     text-align: left;
-  }
-  .tip {
-    text-align: left;
-    max-width: 320px;
   }
   .pic {
     width: 76px;

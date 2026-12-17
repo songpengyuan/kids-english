@@ -12,8 +12,8 @@
  *  - 不支持 → 录音回放 + 家长判定（读对了 / 没读准）
  *
  * 2026-10-17 两处调整（用户反馈）：
- *  ① 进度位置对齐「跟我读」：页内顶部一行 `3 / 7` + 玩法标签（StageHead），
- *    顶栏改回与其他玩法同一根分段/圆点进度（LessonProgressHeader），
+ *  ① 进度位置对齐「跟我读」：早先页内顶部一行 `3 / 7` + 玩法标签是自造的第二套头；
+ *    后来统一进外壳（Kid-First P2 起是 ActivityFrame 的 4 颗星星路 + 乐乐鸟题干），
  *    不再自造一条"顶栏细进度条 + 第 N/M 轮"。
  *  ② 读对了**不留展示态**：过去读对后停在"太棒了，妈妈要问下一个啦！"上，
  *    底部还是上一轮的句子，孩子不知道该说什么。现在读对即推进下一轮
@@ -56,7 +56,7 @@ import { Check, Mic, Square, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
 import LessonFooter from "./LessonFooter.vue";
-import GameScene from "./GameScene.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ lesson: Lesson; words?: Word[] }>();
@@ -255,7 +255,7 @@ function finish() {
 </script>
 
 <template>
-  <GameScene
+  <ActivityFrame
     label="亲子对话"
     :done="passedCount"
     :total="words.length"
@@ -264,7 +264,7 @@ function finish() {
     @home="emit('home')"
   >
   <div class="talk">
-    <!-- 对话流：家长消息（左） ⇄ 孩子消息（右）；进度改由 GameHud 种子承担 -->
+    <!-- 对话流：家长消息（左） ⇄ 孩子消息（右）；进度由 ActivityFrame 星星路承担 -->
     <div class="chat-msgs" ref="msgBox">
       <div
         v-for="m in messages"
@@ -412,7 +412,7 @@ function finish() {
     </LessonFooter>
     <SafeBottom v-else :gap="24" />
   </div>
-  </GameScene>
+  </ActivityFrame>
 </template>
 
 <style scoped>

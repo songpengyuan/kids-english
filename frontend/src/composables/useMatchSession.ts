@@ -97,7 +97,7 @@ export function useMatchSession(
    *  就误判整组完成、提前进下一组（2026-10-25 用户实测反馈）。 */
   const doneCount = computed(() => (colorMode.value ? matched.size / 2 : matched.size));
   const groupDone = computed(() => totalPairs.value > 0 && doneCount.value >= totalPairs.value);
-  /** 头部计数（StageHead 的 rightText）：多组带组号，单组只显示配对进度 */
+  /** 头部计数（辅助文案；Kid-First P2 起顶栏只画星星路，计数不再上屏） */
   const counterText = computed(() =>
     groupCount.value > 1
       ? `第 ${groupIdx.value + 1} / ${groupCount.value} 组 · ${doneCount.value}/${totalPairs.value}`

@@ -18,7 +18,7 @@
  *  · 拖进错的格子才算一次错（按连一连的口径：0 次 3 星 / ≤2 次 2 星）。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Puzzle, Volume2 } from "@lucide/vue";
+import { Puzzle } from "@lucide/vue";
 import type { Lesson, Word } from "../../data/lessons";
 import { speak, speakText } from "../../services/speech";
 import { sfxMatch, sfxWrong } from "../../services/effects";
@@ -27,8 +27,7 @@ import { emitItemAnswered } from "../../domain";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { PUZZLE_CELLS, usePuzzleSession, type PuzzlePiece } from "../../composables/usePuzzleSession";
 import { actionCue } from "../../utils/actionCue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -233,21 +232,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="puzzle view view--game">
-    <div class="pz-hud">
-      <GameHud :done="roundIndex" :total="roundCount" label="拼一拼" @home="emit('home')" />
-      <div class="pz-prompt">
-      <BaseButton variant="plain" class="pz-say" aria-label="再听一遍" title="再听一遍" @click="playTarget">
-        <BaseSpeakWave v-if="speaking" size="lg" />
-        <Volume2 v-else class="k-ico" />
-      </BaseButton>
+  <ActivityFrame
+    class="puzzle-frame"
+    label="拼一拼"
+    :done="roundIndex"
+    :total="roundCount"
+    :speaking="speaking"
+    flush
+    @replay="playTarget"
+    @home="emit('home')"
+  >
+    <template #hint>
       <div class="pz-word">
         <span class="pz-en">{{ word?.en }}</span>
         <span class="pz-zh">{{ word?.zh }}</span>
       </div>
       <span class="pz-stars" :aria-label="`${stars} 星`">{{ "⭐".repeat(stars) }}</span>
-      </div>
-    </div>
+    </template>
 
     <!-- 底板 + 托盘同尺寸上下叠：托盘里每块 = 底板上的一格 -->
     <div class="pz-stage view-body">
@@ -295,22 +296,18 @@ onBeforeUnmount(() => {
       :style="{ ...cellStyle(dragCell), left: `${dragPos.x}px`, top: `${dragPos.y}px` }"
       aria-hidden="true"
     ></div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-.puzzle {
-  position: relative;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
+.puzzle-frame.af {
   /* 底板和托盘共用同一个边长：托盘里每一块 = 底板上一格的尺寸，
    * 孩子拿起一块就知道"正好放进那个格子"。竖屏放不下时按高度折半收。 */
   --pz-size: max(150px, min(calc(100vw - 32px), calc((100dvh - 300px) / 2), 340px));
 }
 
 /* 手工纸桌面：CSS 暖底 + 轻颗粒，不依赖 desk.webp（整屏图会抢拼图注意力） */
-.puzzle::before {
+.puzzle-frame.af::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -323,62 +320,20 @@ onBeforeUnmount(() => {
   pointer-events: none;
   z-index: 0;
 }
-/* 沉浸式：题面行 + 底板 + 托盘一起铺满整屏 */
-.pz-hud {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-  padding:
-    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
-    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
-    0
-    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
-}
-
-/* —— 题面行：喇叭 + 当前词 + 星 —— */
-.pz-prompt {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-m);
-  width: 100%;
-  flex: none;
-  color: var(--pz-ink);
-}
-.pz-say {
-  width: clamp(52px, min(9vh, 9vw), 72px);
-  height: clamp(52px, min(9vh, 9vw), 72px);
-  flex: none;
-  border-radius: 50%;
-  background: var(--sk-gloss), var(--blue);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--blue-dark), var(--sk-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(18px, min(3.4vh, 3vw), 28px);
-}
-.pz-say:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--blue-dark);
-}
+/* —— 题面：当前词 + 中文 + 星（装进 ActivityFrame 的乐乐鸟气泡） —— */
 .pz-word {
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: var(--gap-s);
+  min-width: 0;
 }
 .pz-en {
   font-weight: var(--fw-strong);
-  font-size: clamp(17px, min(3.2vh, 2.8vw), 30px);
+  font-size: var(--fs-word-label);
   letter-spacing: 0.4px;
 }
 .pz-zh {
-  color: var(--pz-ink);
-  opacity: 0.78;
+  color: var(--ink-soft);
   font-size: var(--fs-small);
 }
 .pz-stars {

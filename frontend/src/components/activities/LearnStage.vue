@@ -14,7 +14,7 @@ import type { Word, Phrase } from "../../data/lessons";
 import { Check, Mic, Square, Volume2 } from "@lucide/vue";
 import BaseButton from "../ui/BaseButton.vue";
 import SafeBottom from "../layout/SafeBottom.vue";
-import GameScene from "./GameScene.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import type { ActivityEmits } from "../../types";
 
 /**
@@ -218,8 +218,8 @@ function playAnswerBubble() {
 <template>
   <!-- ===== cards：整屏点读舞台（默认，其余课） =====
        点读卡本身就是"一叠卡片"，整屏只需要舞台 + 底部操作区，
-       顶部让给 GameHud（回家 / 种子进度 / 玩法名）。 -->
-  <GameScene
+       顶部让给 ActivityFrame 的统一头（✕ 回家 / 星星路 / 乐乐鸟题干）。 -->
+  <ActivityFrame
     v-if="!dialog"
     label="点读卡"
     :done="tappedCount"
@@ -267,7 +267,7 @@ function playAnswerBubble() {
         </BaseButton>
       </SafeBottom>
     </div>
-  </GameScene>
+  </ActivityFrame>
 
   <!-- ===== dialog：亲子口语对话卡（l10） ===== -->
   <div v-else class="learn view">

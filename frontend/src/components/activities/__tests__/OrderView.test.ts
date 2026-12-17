@@ -57,9 +57,10 @@ function cardByAlt(w: ReturnType<typeof mountView>, alt: string) {
 }
 
 describe("OrderView 看图填空", () => {
-  it("进页显示 Listen、框架句子和三张词图卡", () => {
+  it("进页显示题干气泡（含「再听一遍」喇叭）、框架句子和三张词图卡", () => {
     const v = mountView();
-    expect(v.text()).toContain("Listen");
+    expect(v.find(".af-say").attributes("aria-label")).toBe("再听一遍");
+    expect(v.find(".af-hint").text()).toBe("点一下图卡，或把它拖进空槽");
     expect(v.text()).toContain("I see "); // wipers 是复数 → "I see ___."
     expect(v.findAll(".pic-card")).toHaveLength(3);
     // 空槽此时还没有图

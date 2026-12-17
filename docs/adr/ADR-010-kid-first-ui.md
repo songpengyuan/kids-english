@@ -1,8 +1,8 @@
-# ADR-010: Kid-First UI —— 面向 5 岁孩子的导航与首页（P0 / P1）
+# ADR-010: Kid-First UI —— 面向 5 岁孩子的导航、首页与玩法统一骨架（P0–P2）
 
 ## Status
 
-Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新首页与两键托盘；P2–P4 待做）
+Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新首页与两键托盘、P2 `ActivityFrame` 玩法统一骨架；P3–P4 待做）
 
 ## Context
 
@@ -20,7 +20,7 @@ Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新�
 
 ## Decision
 
-按 P0–P4 分阶段落地，本轮完成 **P0（地基）+ P1（新首页与导航）**：
+按 P0–P4 分阶段落地，本轮完成 **P0（地基）+ P1（新首页与导航）+ P2（玩法统一骨架）**：
 
 1. **儿童 token（P0）**：`tokens.css` 新增 `--tap-kid`（88px / 宽屏 112px）、`--tap-gap`、
    `--radius-toy`、`--fs-word` / `--fs-word-label` / `--fs-kid` / `--fs-kid-btn`、
@@ -44,6 +44,23 @@ Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新�
    `parentGuard` 未解锁时重定向 `/course?parentGate=1`，由首页弹 `ParentGate`（原 `/me?parentGate=1`）。
 6. **原语补齐**：新增 `ui/shadcn/Switch.vue`（reka-ui `SwitchRoot`，`role=switch` + `aria-checked`），
    供宝箱家长角的导览静音开关使用；`guard-ui` 强制手写 `role="switch"` 改用该原语。
+7. **玩法统一骨架（P2，`ActivityFrame.vue` + `utils/activityStars.ts`）**：
+   - `ActivityFrame` 收编 13 个玩法（16 个 stage key）的「头」：顶栏 = 44px ✕ 回家（只 `emit home`）
+     + **固定 4 颗星星路**（`starPathStates(done,total)`，点亮数 = `floor(done*4/total)`，封顶 4；
+     不画数字计数、不放第二进度条，玩法名只进 `aria-label`）+ 可选 `#right` 控件；
+     题干 = 乐乐鸟头像 + 一句话气泡（`hint` 或 `#hint` 插槽）+ 喇叭钮（父级监听 `@replay`
+     就交玩法重播目标音/整句；没监听回退 `speakZh(hint)`）；可选 `#bar`；舞台默认插槽，
+     场景沿用 `scene / tone / scenePos / flush` 的世界语言。
+   - 15 个 stage 组件（learn/memory/quiz/match/speak/order/song/talk/spinner/pop/puzzle/cannon/
+     whack/catch/spot）全部改为根节点包 `ActivityFrame`，**删除旧外壳**：
+     `GameScene.vue`、`GameHud.vue`、`StageHead.vue`、`LessonProgressHeader.vue`。
+     `TalkView` 等玩法内部舞台/触点/状态机保持原样，反馈层仍是全局 `FeedbackLayer`
+     （`useGameFeedback`，`LessonView` 在 `isPlay` 时挂一份）。
+   - `LessonView`：`HeaderBar` 只留给 `menu` / `result` 等非玩法阶段（玩法局顶栏完全由
+     `ActivityFrame` 承担）；不再挂 `LessonProgressHeader`、不再读 `playPct/playTotal`。
+     退出挽留升级为乐乐鸟「要回家了吗？」（`leave-mascot` + `leave-title` / `leave-sub`），
+     两枚大键「继续玩」（留在玩法）/「回家」（才真正 `back()`）；`onBack()` 弹窗前先 `speakZh("要回家了吗？")`。
+   - 玩法仍按统一契约 `emit("progress")` / `emit("total")`（结算/流程层用），只是不再上屏。
 
 ## Consequences
 
@@ -57,8 +74,17 @@ Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新�
 - 首页不再是「10 个岛全摊开」的地图，**走过的课只在脚印里、其余课不可直达**——
   这是刻意的（一屏一主物），但「找某一课重玩」的路径变长，后续 P3 可考虑在宝箱里给课表；
 - 导览句依赖 `mainLesson.title` 拼装（「今天去 X 家！」），标题过长会换行，需要保持课名短；
+- **星星路折算按里程向下取整**：5–6 步的局在 1/4 里程前（如 5 题答对 1 题 = 20%、
+  6 轮拼完 1 只 = 16.7%）不会点亮第一颗星，只在第一颗显示「进行中」；这是「看大段进度而非计步」
+  的刻意代价，若试玩反馈「动得太慢」，先考虑把公式改成 `ceil`/四舍五入，而非退回一排种子点；
+- 玩法页不再显示数字计数（进度/第几题），家长要看细粒度数据得进结算/家长区；
+- 新玩法必须包 `ActivityFrame`（`label / done / total / hint / @replay / @home`），
+  **不许再另造顶栏/进度条**；其单测若 mock `services/speech`，必须带 `speakZh`
+  （气泡喇叭在父级没监听 `@replay` 时回退调用它，已多次绊倒旧 mock）；
 - 测试网需要同步：`BottomNav` 两键语义、`MascotToucan` dock 规则（首页不再 dock）、
   宝箱页收编后的 `pages.smoke` 断言、`/me` 重定向与 `parentGate` 落点；
+  以及 P2 的 7 个外壳断言测试（`ActivityFrame / PopView / PuzzleView / CannonView / TalkView /
+  OrderView / LessonLeaveConfirm`）改写到星星路与乐乐鸟挽留契约；
 - 新增中文文案需要重跑 `frontend/scripts/subset-font.py` 更新子集字体。
 
 **边界与失效条件**
@@ -80,3 +106,10 @@ Accepted（2026-12-17 落地：P0 儿童 token + 乐乐鸟语音导览、P1 新�
   主行动只应该出现在首页主门；宝箱聚焦「宝贝 + 家长角」。
 - **手写 `role="switch"` 开关**：`guard-ui` 明确禁止手写开关语义（键盘/焦点/ARIA 会各写一份）；
   按 shadcn 约定重建 `ui/shadcn/Switch.vue`，并由宝箱真实使用（原语不留死代码）。
+- **P2 先在 `ActivityFrame` 内做灰度开关（一个玩法先切、通过再推广）**：
+  设计稿风险表里预留了这条；实际落地改为**一次把 13 个玩法全切到 `ActivityFrame` 并删除旧外壳**
+  （`GameScene/GameHud/StageHead/LessonProgressHeader`），靠全量单测（1132 例）与
+  `guard:tokens / guard:ui / guard:ts / validate-data` 门禁兜底。理由：保留开关意味着两套壳
+  长期并存、测试也要双写，反而扩大 P2 的风险面；统一骨架本身就是「一处改、处处一致」。
+- **星星路照旧按题数画一排种子/圆点**：那会回到「数不清还剩几个」的问题；固定 4 颗里程碑星
+  用位置表达"做到哪一段"，折算细节集中到 `utils/activityStars.ts` 一个纯函数里，改口径只动一处。

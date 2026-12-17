@@ -30,6 +30,7 @@ vi.mock("../../../stores/progress", () => ({
 import { speak } from "../../../services/speech";
 import { sfxPop } from "../../../services/effects";
 import PopView from "../PopView.vue";
+import { starPathStates } from "../../../utils/activityStars";
 import type { Word } from "../../../data/lessons";
 
 function makeWords(n: number): Word[] {
@@ -71,11 +72,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** 进度改成 HUD 里的种子点（点亮数 = 已答对题数），不再有 "1 / 5" 文本 */
-function expectSeeds(w: VueWrapper, done: number) {
-  const seeds = w.findAll(".ghud-seeds i");
-  expect(seeds).toHaveLength(5);
-  expect(seeds.filter((n) => n.classes("on"))).toHaveLength(done);
+/** 进度是 ActivityFrame 顶栏固定的 4 颗星星路（点亮数 = floor(done*4/total)），不再画 HUD 种子点 */
+function expectStars(w: VueWrapper, done: number, total: number) {
+  const stars = w.findAll(".af-star");
+  expect(stars).toHaveLength(4);
+  const states = starPathStates(done, total);
+  expect(stars.filter((n) => n.classes("on"))).toHaveLength(states.filter((s) => s === "on").length);
+  expect(stars.filter((n) => n.classes("now"))).toHaveLength(states.filter((s) => s === "now").length);
 }
 
 describe("PopView 戳泡泡", () => {
@@ -84,11 +87,12 @@ describe("PopView 戳泡泡", () => {
     await vi.advanceTimersByTimeAsync(400);
     expect(w.findAll(".bubble")).toHaveLength(4);
     expect(speak).toHaveBeenCalled();
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
   });
 
   it("戳对 → 泡泡炸开，820ms 后自动进下一题（没有「继续」按钮）", async () => {
-    const w = mountPop(5);
+    // 4 题一局 → 戳对 1 题 = 1/4 里程，星星路点亮第 1 颗
+    const w = mountPop(4);
     await vi.advanceTimersByTimeAsync(400);
 
     const target = currentTarget();
@@ -100,10 +104,10 @@ describe("PopView 戳泡泡", () => {
     expect(sfxPop).toHaveBeenCalled();
     // 不设"继续"：戳破即走，孩子在这一点上不用做第二次决定
     expect(w.findAll("button").some((x) => x.text().includes("继续"))).toBe(false);
-    expectSeeds(w, 0);
+    expectStars(w, 0, 4);
 
     await vi.advanceTimersByTimeAsync(830);
-    expectSeeds(w, 1);
+    expectStars(w, 1, 4);
   });
 
   it("戳错 → 只瘪一下（.wob）不消失、不换题，也不揭示答案", async () => {
@@ -119,12 +123,12 @@ describe("PopView 戳泡泡", () => {
     expect(wrong.classes()).not.toContain("popped");
     // 泡泡还在，选项也没减少（排除法在这里不成立）
     expect(w.findAll(".bubble")).toHaveLength(4);
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
 
     // 620ms 后恢复原状，可以再戳
     await vi.advanceTimersByTimeAsync(700);
     expect(wrong.classes()).not.toContain("wob");
-    expectSeeds(w, 0);
+    expectStars(w, 0, 5);
   });
 
   it("全部戳完 → emit done，一遍过 3 星", async () => {

@@ -38,16 +38,22 @@
 | pop 戳泡泡（**游戏关，bonus**） | `words[]` | —（出题/错题加赛/星级复用 `useQuizSession`，只换视觉与动作：答案是池塘里的泡泡，戳对炸开、戳错瘪一下不消失） | 听音 4 选 1，**答对 820ms 自动进下一题**（无「继续」按钮）；位置是 4 个固定泡泡位按题号轮换，不随机；整屏纸艺池塘底（`public/games/pop/pond.webp`）+ 顶上 HUD，泡泡区从 HUD 之下开始算坐标，另有 6 颗环境小气泡缓慢上浮（纯装饰、不可点） |
 | puzzle 拼一拼（**游戏关，bonus**） | `words[]` 里**有词图 `image` 的前 6 个**（一只动物一题，不再用封面底图） | `PUZZLE_WORD_COUNT = 6`、`PUZZLE_GRID = 2`（每题 2×2 四块）；四块洗牌进托盘，**格子序固定 0→1→2→3（左上→右上→左下→右下）**；末块落位进 `showcase` 停 1.2s 展示完整动物，再 `next()` 换下一只 | 听词拼这只动物：点发亮那块、或拖进发亮那格（点一下也能放，手抖兜底）；**拖到空白处只弹回不算错**，拖进错格子才算一次错（0 错 3 星 / ≤2 错 2 星，与连一连同口径）；**不给完整图提示**（只留喇叭 + 英文 + 中文）；最后一只撒花结算 |
 
-> **沉浸式玩法局口径（2026-12-13，2026-12-14 第三批补 order）**：`whack`/`catch`/`spot`/`puzzle`/`pop`/`quiz`/`memory`/`order`
-> 进局即「整屏游戏世界」——玩法组件自身 `position:fixed; inset:0` 铺满屏幕（`LessonView` 用
-> `IMMERSIVE_STAGES` 判定，同时隐藏 `HeaderBar`），页面顶栏让位给场景内 HUD
-> （`components/activities/GameHud.vue`：回家圆钮 + 种子式进度 + 玩法木牌），回家走 `@home` →
-> 原来的「还没玩完哦」确认。
-> **新关优先用 `components/activities/GameScene.vue`**（2026-12-13 抽取）：传 `label/done/total/scene`
-> 即得「底图 + HUD + 提示木牌 + 舞台插槽」，`#bar` 放喇叭/角色；HUD 独占顶部流式空间而不是绝对定位
-> （叠上去会让下落物从木牌后穿过）。新玩法要进局，需：① 一张场景底（`/games/<玩法>/<名字>.webp`）、
-> ② 接 `GameScene`（或 `GameHud`）并 emit `home`、③ 在 `LessonView` 的 `IMMERSIVE_STAGES` 里登记。
-> 别在沉浸页里再塞页面级卡片/大标题。
+> **统一玩法骨架口径（Kid-First P2，2026-12-17 起替代旧 GameScene/GameHud/StageHead）**：13 个玩法
+> （16 个 stage key：learn/memory/quiz/match/speak/order/song/talk/spinner/pop/puzzle/cannon/
+> whack/catch/spot）的根节点**一律包 `components/activities/ActivityFrame.vue`**；旧外壳
+> `GameScene` / `GameHud` / `StageHead` / `LessonProgressHeader` 已删除。`ActivityFrame` 提供：
+> 顶栏 = 44px ✕ 回家（只 `emit home`，由 `LessonView` 弹乐乐鸟「要回家了吗？」：继续玩 / 回家）
+> + **固定 4 颗星星路**（`utils/activityStars.ts`，点亮数 `floor(done*4/total)`；唯一进度，不画数字
+> 计数/第二进度条，玩法名只进 `aria-label`）+ `#right`；题干 = 乐乐鸟头像 + 一句话题干
+> （`hint` 或 `#hint` 插槽）+ 喇叭钮（监听 `@replay` 就交玩法重播目标音/整句；没监听回退
+> `speakZh(hint)`）；`#bar` 可选、默认插槽是舞台，场景沿用 `scene / tone / scenePos / flush`；
+> 反馈层仍是全局 `FeedbackLayer`（`LessonView` 在 `isPlay` 时挂载）。
+> **新玩法接入**：① 根节点写 `<ActivityFrame label="…" :done :total :hint :speaking @replay @home="emit('home')">`
+> （整屏氛围可给一张 `/games/<玩法>/<名字>.webp` 或纯 CSS `tone`；`flush` 去掉舞台内边距）、
+> ② 在 `LessonView` 的 `STAGE_BINDINGS` 注册 + 需要隐藏 `HeaderBar` 时写进 `IMMERSIVE_STAGES`、
+> ③ 变体登记本表；若整屏，注意 `HeaderBar` 只在非玩法阶段出现，别在玩法里另造顶栏/进度条。
+> 单测若 mock `services/speech`，记得带上 `speakZh`（喇叭钮无 `@replay` 时的回退朗读）。
+> 别在玩法页里再塞页面级卡片/大标题。
 > **卡片配色**：场景是固定浅面插画，卡面/文字必须用固定浅色 token（`--quiz-card`/`--memory-card`/
 > `--spot-card` 这类），不能用 `--card-bg`/`--ink`——暗色主题下会变成深蓝卡、浅字，整块像洞。
 > **试点**：`quiz`（林间空地，答对自动进下一题，保留喂乐乐鸟）、`memory`（林地翻牌，配对盖章）、

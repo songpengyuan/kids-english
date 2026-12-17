@@ -10,7 +10,7 @@ import { useMatchSession } from "../../composables/useMatchSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import { BookOpenText, Link2, Volume2 } from "@lucide/vue";
 import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import StageHead from "./StageHead.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 
 const props = defineProps<{ words: Word[]; colorPairs?: MatchColorPair[] | null }>();
@@ -492,17 +492,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="match view">
-    <StageHead class="match-head" :right-text="counterText" home @home="emit('home')">
-      <template #tip>
-        <Link2 class="k-ico tip-ico" />
-        <!-- 提示语刻意短（右侧还有"看词/听音"切换 + 计数）：390 宽下长提示会被挤成窄条 -->
-        <template v-if="colorMode">把颜色和小动物连起来</template>
-        <template v-else-if="mode === 'word'">把图片和单词连起来</template>
-        <template v-else>听发音，连对应的图</template>
-      </template>
-      <!-- 练习方式切换：认字（显示单词）/ 听力（只显示声音）；颜色配对模式隐藏 -->
-      <template v-if="!colorMode" #extra>
+  <ActivityFrame
+    class="match-frame"
+    label="连一连"
+    :done="groupIdx + (groupDone ? 1 : 0)"
+    :total="groupCount"
+    @home="emit('home')"
+  >
+    <!-- 题干：一句话（刻意短：右侧还有"看词/听音"切换） -->
+    <template #hint>
+      <Link2 class="k-ico tip-ico" />
+      <template v-if="colorMode">把颜色和小动物连起来</template>
+      <template v-else-if="mode === 'word'">把图片和单词连起来</template>
+      <template v-else>听发音，连对应的图</template>
+    </template>
+    <!-- 练习方式切换：认字（显示单词）/ 听力（只显示声音）；颜色配对模式隐藏 -->
+    <template v-if="!colorMode" #right>
         <div class="mode-switch" role="group" aria-label="练习方式">
           <BaseButton variant="plain"
             class="mode-btn"
@@ -524,7 +529,6 @@ onBeforeUnmount(() => {
           </BaseButton>
         </div>
       </template>
-    </StageHead>
 
     <div class="board view-body" ref="board">
       <svg class="lines" v-if="ready">
@@ -657,21 +661,13 @@ onBeforeUnmount(() => {
         <span>{{ groupIdx + 1 >= groupCount ? "全部连完啦！" : "这组连完啦！下一组 →" }}</span>
       </div>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-.match-head {
-  margin-bottom: var(--gap-s);
-}
-/* 沉浸关隐藏了全局顶栏：自留顶部安全边距，回家键不贴状态栏/圆角 */
-.match {
-  padding-top: max(10px, env(safe-area-inset-top));
-}
 .tip-ico {
-  color: var(--purple);
+  color: var(--brand);
 }
-/* 计数改走 StageHead 的 .prog（card-bg 胶囊曾让"第 X 组"黑底浮出全站风格外） */
 
 .board {
   position: relative;
@@ -899,13 +895,6 @@ onBeforeUnmount(() => {
   border-radius: var(--radius);
   box-shadow: var(--shadow-hard);
   text-align: center;
-}
-
-/* 手机横屏：格子很扁，隐藏提示语把高度让给棋盘 */
-@media (max-height: 480px) {
-  .tip {
-    display: none;
-  }
 }
 
 /* ===== 宽屏（≥600）：图片卡方形化 + 图片填满 =====

@@ -29,7 +29,6 @@ import HeaderBar from "../../components/layout/HeaderBar.vue";
 import LessonResult from "../../components/lesson/LessonResult.vue";
 import LessonMenu from "../../components/lesson/LessonMenu.vue";
 import LessonThemeBanner from "../../components/lesson/LessonThemeBanner.vue";
-import LessonProgressHeader from "../../components/lesson/LessonProgressHeader.vue";
 import BaseDialog from "../../components/ui/BaseDialog.vue";
 import { emojiCoverUrl } from "../../utils/emojiCover";
 import { activityKeys, actDisplayName, getLesson as getLocalLesson, splitActKey, wordGroupsOf, type Lesson, type Word } from "../../data/lessons";
@@ -295,7 +294,7 @@ function onBack() {
   if (isPlay.value) {
     showLeaveConfirm.value = true;
     // 孩子大多不识字：弹窗一出现就把提示读出来（speakZh 自带音效开关与音乐门）
-    void speakZh("还没玩完哦，真的要离开吗？");
+    void speakZh("要回家了吗？");
     return;
   }
   back();
@@ -311,16 +310,6 @@ watch(
 function onGameHome() {
   onBack();
 }
-/** 玩法进度（0-100），由 Learn/Quiz/Match/Speak 上报到顶栏进度条（多邻国式） */
-const playPct = ref(0);
-/** 本局总量（题数/页数/对数/词数/轮数）与已完成量 → 顶栏显示 x/y，孩子知道一共要做多少 */
-const playTotal = ref(0);
-/** 顶栏中列的弱化玩法名（无步数玩法用，如唱童谣）：取路由 meta.title（学单词/唱童谣…）。
- *  ⚠️ 这里**不再列举 stage 名单**判断"有没有步数"——真源是各玩法发不发 total，
- *  判断归 LessonProgressHeader 自己（MIN_DOTS）。页面列名单一加玩法就漏一项，
- *  而且和本文件"加玩法 = 注册表加一行，模板不动"的契约相冲突。 */
-const stageLabel = computed(() => (route.meta.title as string) ?? "");
-
 /* ---------- 词群（l11 颜色 / 动物） ----------
  * 词群入口化（2026-10-25）：配 wordGroups 的课，词驱动玩法在菜单/地图展开成
  * 独立入口（学单词·颜色 / 学单词·动物），入口即锁群——玩法内不再有切换器，
@@ -370,22 +359,12 @@ watch(
   },
   { immediate: true }
 );
-// 切组 = 换一套词，顶部单局进度清零（子玩法会重新上报）
-watch(activeGroup, () => {
-  playPct.value = 0;
-  playTotal.value = 0;
-});
-
 /** 进玩法时选词群：
  *  - learn/quiz/memory/speak/talk：入口已锁群（URL 带群），URL 没有才默认第一组；
  *  - song：跟**第一轨**的词群（l11 第一轨是 Brown Bear 动物歌，课程主打歌
  *    不该藏在切换后面）。song 页内手动切换直接改 activeGroup，不经过本 watch
  *    （stage 没变）。 */
 watch(stage, (s) => {
-  // 换玩法 = 新开一局：先清掉上一关残留的进度/总量；新玩法挂载后立即重新上报。
-  // （song 等不发 total 的玩法若沿用旧值，顶部会错误摆出上一关的圆点）
-  playPct.value = 0;
-  playTotal.value = 0;
   const firstTrack = lesson.value?.song.group;
   if (s === "song" && firstTrack && wordGroups.value.some((g) => g.key === firstTrack)) {
     activeGroup.value = firstTrack;
@@ -478,29 +457,17 @@ const playStage = computed(() => {
       冒险 {{ adventureProgress.index }}/{{ adventureProgress.total }}
       <template v-if="adventureStepLabel"> · {{ adventureStepLabel }}</template>
     </p>
-    <!-- 玩法局不挂星/贝壳/火焰徽章（2026-11 口径：数据看「我的」页，局内顶栏只留本局进度，
-         避免抢注意力；菜单 menu 与结算 result 仍保留徽章做奖励反馈） -->
+    <!-- 顶栏只留给菜单/结算（玩法局一律由 ActivityFrame 自家头：✕ + 星星路 + 题干气泡，
+         顶部只有星星路一条进度；菜单与结算保留三徽章做奖励反馈） -->
     <HeaderBar
-      v-if="!immersivePlay"
+      v-if="!isPlay"
       show-back
-      :close="isPlay"
-      :show-badges="!isPlay"
+      show-badges
       :back-label="questMode ? '返回闯关地图' : stage === 'menu' ? '返回地图' : '返回本课菜单'"
       @back="onBack"
     >
       <template #title>
-        <!-- 本局进度：有步数 → 圆点；无步数玩法（唱童谣等）→ 弱化玩法名。
-             两者都是 LessonProgressHeader 内部一条规则（MIN_DOTS）的输出，
-             页面只负责把名字递进去，不判断"哪个玩法没步数"。
-             课程完成度由地图/卡片目录表达，不在局内顶栏重复 -->
-        <LessonProgressHeader
-          v-if="isPlay"
-          :play-pct="playPct"
-          :play-total="playTotal"
-          :label="stageLabel"
-        />
         <BaseButton variant="plain"
-          v-else
           class="hdr-title-tap"
           role="button"
           tabindex="0"
@@ -508,8 +475,7 @@ const playStage = computed(() => {
           @click="sayTitle"
           @keydown.enter.prevent="sayTitle"
         >
-          <!-- 顶栏只显示英文课名（主标题层级由外层 .hdr-title 提供）；点按朗读英文标题。
-               中文译名不再出现在顶栏；答题进行中中列是进度点/弱化玩法名，不渲染本课名块 -->
+          <!-- 顶栏只显示英文课名（主标题层级由外层 .hdr-title 提供）；点按朗读英文标题 -->
           <span class="hdr-title-main">
             <!-- 课程小封面：自托管图优先（跨端一致），资产集外回退 emoji 文本 -->
             <img
@@ -575,8 +541,6 @@ const playStage = computed(() => {
       v-bind="playStage.props"
       :key="playStage.key"
       @done="afterGame"
-      @progress="playPct = $event"
-      @total="playTotal = $event"
       @song-done="afterSong"
       @home="onGameHome"
       @back="toMenu"
@@ -613,14 +577,15 @@ const playStage = computed(() => {
     <!-- 答题反馈层：所有玩法共用（pointer-events:none，不挡触控；对话/确认弹窗在其上） -->
     <FeedbackLayer v-if="isPlay" />
 
-    <!-- 玩法中退出确认：孩子误触左上角的高频兜底 -->
+    <!-- 退出挽留（Kid-First §7.2）：点 ✕ 先请乐乐鸟问一句「要回家了吗？」，两枚大键「继续玩」/「回家」 -->
     <BaseDialog v-if="showLeaveConfirm" aria-label="确认离开" @close="showLeaveConfirm = false">
       <template #default="{ close }">
-        <p class="leave-title">还没玩完哦</p>
-        <p class="leave-sub">真的要离开吗？答过的题会不见的</p>
+        <img class="leave-mascot" src="/mascot/toucan.webp" alt="" aria-hidden="true" />
+        <p class="leave-title">要回家了吗？</p>
+        <p class="leave-sub">还没玩完哦，现在走答过的会不见</p>
         <div class="leave-actions">
           <BaseButton variant="plain" class="leave-stay" data-haptic @click="speakZh('继续玩'); close()">继续玩</BaseButton>
-          <BaseButton variant="plain" class="leave-go" data-haptic @click="speakZh('离开'); showLeaveConfirm = false; back()">离开</BaseButton>
+          <BaseButton variant="plain" class="leave-go" data-haptic @click="speakZh('回家'); showLeaveConfirm = false; back()">回家</BaseButton>
         </div>
       </template>
     </BaseDialog>
@@ -665,7 +630,14 @@ const playStage = computed(() => {
  * 改由顶栏下方一条 52px 的彩色主题条承担"这是哪个世界"：颜色直接复用本课 tone
  * （已有 6 色），右侧贴 3 个场景装饰并裁切在条内，孩子一眼能区分。
  * 只在卡片目录出现；玩法局顶栏保持干净（局内只留本局进度）。 */
-/* 退出确认弹窗内容（BaseDialog 卡内） */
+/* 退出挽留弹窗内容（BaseDialog 卡内）：乐乐鸟 + 一句话 + 两枚大键 */
+.leave-mascot {
+  display: block;
+  width: clamp(64px, 11vh, 84px);
+  height: auto;
+  margin: 0 auto var(--gap-xs);
+  filter: drop-shadow(0 4px 6px rgba(40, 50, 80, 0.2));
+}
 .leave-title {
   font-size: var(--fs-title);
   font-weight: var(--fw-strong);

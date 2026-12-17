@@ -12,7 +12,8 @@
  *
  * 舞台契约（与其他玩法一致）：emit done / progress / total / home；
  * 示范发音走 speak(word.en, { lessonId, wordId })，缺失预生成 mp3 时回退浏览器 TTS。
- * 2026-12 L16 样板课：改沉浸式 GameHud + 嘉年华浅色底，与单词炮/打地鼠同一套回家手感。
+ * 2026-12 L16 样板课：改沉浸式外壳 + 嘉年华浅色底，与单词炮/打地鼠同一套回家手感；
+ * Kid-First P2 起壳统一为 ActivityFrame（✕ + 星星路 + 乐乐鸟题干）。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { speak, speakText } from "../../services/speech";
@@ -24,7 +25,7 @@ import { shuffleWith } from "../../utils/quizSession";
 import { createRecorder, recorderSupported } from "../../utils/speechScore";
 import type { Phrase, Word } from "../../data/lessons";
 import { inviteCue } from "../../utils/actionCue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import {
   RotateCw,
   Volume2,
@@ -225,15 +226,21 @@ function playInvite() {
 </script>
 
 <template>
-  <div class="spinner view view--game">
-    <div class="spinner-hud">
-      <GameHud :done="doneCount" :total="total" label="转盘" @home="emit('home')" />
+  <ActivityFrame
+    class="spinner-frame"
+    label="转盘"
+    :done="doneCount"
+    :total="total"
+    flush
+    @home="emit('home')"
+  >
+    <template #hint>
       <p class="spin-tip" data-testid="spin-tip">
         <Mic v-if="current" class="k-ico tip-ico" />
         <RotateCw v-else class="k-ico tip-ico" />
         {{ tipText }}
       </p>
-    </div>
+    </template>
 
     <div class="board view-body" :class="{ speaking: !!current }">
       <div class="wheel-wrap" :class="{ dense }">
@@ -342,57 +349,32 @@ function playInvite() {
         <p class="idle-hint">转盘停到哪个词，就大声读出来</p>
         <BaseButton variant="plain" class="spin-btn" :disabled="spinning || finished" data-haptic @click="spin">
           <RotateCw :class="{ spinning: spinning }" class="btn-ico" />
-          {{ spinning ? "转动中…" : finished ? "完成啦" : "转一转" }}
+          {{ spinning ? "转动中…" : "转一转" }}
         </BaseButton>
       </div>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
 /* 嘉年华底：奶油画布 + 两团柔光（取消高饱和竖条纹和木台，让圆盘成为唯一主角） */
-.spinner {
-  position: relative;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
+.spinner-frame.af {
   background:
     radial-gradient(46% 40% at 14% 16%, color-mix(in srgb, var(--brand-bright) 36%, transparent) 0%, transparent 72%),
     radial-gradient(40% 36% at 88% 22%, color-mix(in srgb, var(--orange) 24%, transparent) 0%, transparent 70%),
     radial-gradient(90% 60% at 50% 100%, color-mix(in srgb, var(--spin-sky-a) 70%, transparent) 0%, transparent 70%),
     linear-gradient(180deg, var(--spin-sky-b) 0%, var(--spin-sky-c) 50%, var(--spin-sky-d) 100%);
 }
-.spinner > * {
-  position: relative;
-  z-index: 1;
-}
-.spinner-hud {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-  padding:
-    max(12px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    0
-    max(16px, env(safe-area-inset-left));
-  z-index: 3;
-}
+/* 题干（装进 ActivityFrame 的气泡）：图标 + 一句话 */
 .spin-tip {
-  margin: 0 auto;
+  margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
-  border-radius: 999px;
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow: 0 3px 0 var(--game-hud-edge);
-  color: var(--game-hud-ink);
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
+  font-size: var(--fs-kid);
+  font-weight: var(--fw-strong);
   line-height: 1.25;
-  text-align: center;
+  color: var(--game-hud-ink);
 }
 .tip-ico { color: var(--brand); flex: none; }
 

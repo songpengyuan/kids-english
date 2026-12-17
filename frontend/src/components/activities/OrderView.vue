@@ -6,7 +6,7 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import { sfxCorrect, sfxTap, sfxWrong } from "../../services/effects";
 import type { Lesson, Word } from "../../data/lessons";
 import { orderSentences } from "../../utils/orderSentences";
-import GameScene from "./GameScene.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -264,7 +264,7 @@ function finishEmpty() {
 <template>
   <!-- 整屏纸艺阅读角（2026-12-14）：句子纸贴在软木板上，词图卡摊在地板上，
        答对后空槽里长出图来、整句被念一遍，再按 Next 换下一句。 -->
-  <GameScene
+  <ActivityFrame
     class="order"
     label="拼句子"
     :done="idx"
@@ -272,28 +272,9 @@ function finishEmpty() {
     scene="/games/order/desk.webp"
     :hint="solved ? '听一听整句，再点 Next' : '点一下图卡，或把它拖进空槽'"
     flush
+    @replay="playSentence"
     @home="emit('home')"
   >
-    <template #bar>
-      <BaseButton variant="plain" class="big-speaker anim-float" data-haptic aria-label="再听一遍" title="再听一遍" @click="playSentence">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <span class="bs-label">Listen</span>
-      </BaseButton>
-    </template>
-
     <div v-if="cur" class="board" :class="{ solved }">
       <!-- 句子纸：两块和纸胶带钉在软木板上，答对后纸边泛绿、轻晃一下 -->
       <div class="paper" :class="{ ok: solved }">
@@ -383,7 +364,7 @@ function finishEmpty() {
     <div v-else class="board">
       <BaseButton variant="plain" class="next-btn" @click="finishEmpty" data-haptic>完成</BaseButton>
     </div>
-  </GameScene>
+  </ActivityFrame>
 </template>
 
 <style scoped>

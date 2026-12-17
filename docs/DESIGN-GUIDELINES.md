@@ -223,7 +223,8 @@
 | `ChestReward` | 开宝箱（三击 + 抛物线收取，收取/已收集 `--ok` 绿） | 自由练习结算 + 地图宝箱关（**闯关通关不开箱**，2026-10-19） |
 | `LessonResult` | 关卡总结（完成/星数；闯关只给「下一关」，回地图走顶栏 ←） | 关卡最后一步 |
 | `LessonFooter` | 底部主按钮（检查/继续，灰→蓝状态机；成功徽章 `--ok`） | 所有玩法 |
-| `LessonQuestMap` / `LessonProgressHeader` / `LessonMenu` | 关卡地图线/进度段/课程菜单（完成态品牌蓝） | 课程流程 |
+| `ActivityFrame` | 13 个玩法统一骨架（✕ 44px 回家 + 固定 4 颗星星路唯一进度 + 乐乐鸟一句话题干/喇叭 + 舞台插槽；Kid-First P2） | 所有玩法局 |
+| `LessonQuestMap` / `LessonMenu` | 关卡地图线与课程菜单（完成态品牌蓝；旧 `LessonProgressHeader` 已随 Kid-First P2 删除） | 课程流程 |
 | `WordCard` | 可点发音词卡（已听过角标 `--ok`） | 学单词等 |
 | `QuizView` | 选择题（答对 `--ok` / 答错红） | 答题 |
 | `SpeakView` / `SpeakText` | 跟我读（perfect=绿 `--ok`） | 发音练习 |

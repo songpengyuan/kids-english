@@ -1,11 +1,12 @@
 /**
- * 沉浸式游戏壳登记（docs/gamification/02 + GameScene/GameHud）。
+ * 沉浸式游戏壳登记（Kid-First P2 起：13 个玩法统一用 components/activities/ActivityFrame.vue）。
  *
- * 沉浸关：整屏世界 + 场景内 GameHud，不挂全局 HeaderBar。
+ * 沉浸关：整屏世界 + ActivityFrame 的统一「头」（✕ 回家 + 星星路 + 乐乐鸟题干气泡），
+ * 不挂全局 HeaderBar（LessonView 只在 menu/result 渲染顶栏）。
  * 页面型玩法（menu 卡片、长文案）不要塞进来。
  *
- * 新关优先包 GameScene（tone / scene / #bar / hint）；
- * 强自定义氛围（单词炮扇形天空、打地鼠洞位）可自管根节点，但仍须用 GameHud。
+ * 新关一律包 ActivityFrame（label / done / total / hint / scene|tone / #hint / #right）；
+ * 场景可以完全自定义（单词炮扇形天空、打地鼠洞位），但壳还是同一副。
  */
 export const IMMERSIVE_STAGES: ReadonlySet<string> = new Set([
   // L16 样板四核 + 试点动作关

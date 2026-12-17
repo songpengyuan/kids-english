@@ -4,7 +4,7 @@
  * 改成整屏林间空地，四张动物卡钉在空地上，乐乐鸟站在木牌旁等喂。
  *
  * 逻辑层没动（useQuizSession 出题/错题加赛/星级），换的是舞台与节奏：
- *  - 场景由 GameScene 统一铺（底图 + HUD + 提示木牌），页面顶栏让位；
+ *  - 场景由 ActivityFrame 统一铺（底图 + HUD + 提示木牌），页面顶栏让位；
  *  - 答对：图卡飞进鸟嘴（原「喂乐乐鸟」保留）→ 卡片弹起撒落叶 → 自动进下一题，
  *    不再要求孩子再点一次 "Next!"（与戳泡泡同节奏，5 岁孩子少一次决策）；
  *  - 答错：卡片抖一下、不发红消失，仍读他点的那张（错误不惩罚）。
@@ -17,11 +17,8 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useMascot } from "../../composables/useMascot";
 import { useFlyToEl } from "../../composables/useFlyToEl";
 import type { Word } from "../../data/lessons";
-import { Volume2 } from "@lucide/vue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
 import QuizFeedBird from "./QuizFeedBird.vue";
-import GameScene from "./GameScene.vue";
-import BaseButton from "../ui/BaseButton.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
@@ -172,20 +169,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameScene
+  <ActivityFrame
     class="quiz"
     label="听音选图"
     :done="idx"
     :total="total"
     scene="/games/quiz/clearing.webp"
     :hint="inCatchUp ? '刚才卡住的词，再来挑战一次！' : '听一听，点正确的图片'"
+    :speaking="speaking"
+    @replay="replay"
     @home="emit('home')"
   >
     <template #bar>
-      <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-        <Volume2 class="k-ico" />
-        <BaseSpeakWave v-if="speaking" size="lg" />
-      </BaseButton>
       <!-- 喂乐乐鸟：答对的图卡飞进鸟嘴（2026-11-15 杠杆③ 皮肤首例） -->
       <QuizFeedBird ref="bird" :mood="birdMood" />
     </template>
@@ -231,7 +226,7 @@ onBeforeUnmount(() => {
         </span>
       </div>
     </div>
-  </GameScene>
+  </ActivityFrame>
 </template>
 
 <style scoped>

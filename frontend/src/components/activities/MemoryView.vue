@@ -4,8 +4,8 @@
  * 改成整屏林地，卡片像贴在林间空地上的纸牌，配对成功盖一枚叶子章。
  *
  * 玩法逻辑一行没改（分组/配对/结算/发音全保留，单测也按原契约跑）：
- *  - 只换舞台（GameScene：林地底 + HUD + 提示木牌）；
- *  - 进度从 StageHead 的「3 / 12」换成 HUD 的种子点亮；
+ *  - 只换舞台（ActivityFrame：林地底 + HUD + 提示木牌）；
+ *  - 进度从页内「3 / 12」换成外壳顶栏的星星路（ActivityFrame）；
  *  - 配对成功加一趟落叶 + 盖章，让"翻对了"有一眼可见的反馈。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -17,7 +17,7 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import { SPRING } from "../../lib/motion";
 import { shuffleWith } from "../../utils/quizSession";
 import type { Word } from "../../data/lessons";
-import GameScene from "./GameScene.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import type { ActivityEmits } from "../../types";
 
 const props = defineProps<{ words: Word[] }>();
@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameScene
+  <ActivityFrame
     class="memory"
     label="翻牌记忆"
     :done="solvedPairs"
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-  </GameScene>
+  </ActivityFrame>
 </template>
 
 <style scoped>

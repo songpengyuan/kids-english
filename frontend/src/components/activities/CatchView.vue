@@ -10,7 +10,7 @@
  * 难度全部留在"听懂是哪个词"上。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { Apple, ShoppingBasket, Volume2 } from "@lucide/vue";
+import { Apple, ShoppingBasket } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { celebrate, sfxCollect, sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { hapticSuccess } from "../../services/haptics";
@@ -20,8 +20,7 @@ import { useGameFeedback } from "../../composables/useGameFeedback";
 import { useAdvanceSoon } from "../../composables/useAdvanceSoon";
 import type { Phrase, Word } from "../../data/lessons";
 import { actionCue } from "../../utils/actionCue";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -177,20 +176,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="catch view view--game">
+  <ActivityFrame
+    class="catch-frame"
+    label="接果子"
+    :done="idx"
+    :total="total"
+    :speaking="speaking"
+    flush
+    @replay="replay"
+    @home="emit('home')"
+  >
+    <template #hint>
+      <span>听一听，接住落下来的小伙伴</span>
+      <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
+    </template>
     <div v-if="q" class="sky">
-      <!-- 场景内 HUD：整片天空铺满屏幕 -->
-      <div class="sky-hud">
-        <GameHud :done="idx" :total="total" label="接果子" @home="emit('home')" />
-        <div class="prompt">
-          <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-            <Volume2 class="k-ico" />
-            <BaseSpeakWave v-if="speaking" size="lg" />
-          </BaseButton>
-          <p class="tip">听一听，接住落下来的小伙伴</p>
-          <span v-if="combo >= 2" class="combo" aria-live="polite">连中 {{ combo }} ✨</span>
-        </div>
-      </div>
       <p v-if="caught" class="action-cue" aria-live="polite">
         {{ cue ? cue.zh : "接住啦！" }}
       </p>
@@ -237,71 +237,15 @@ onBeforeUnmount(() => {
         <span class="basket-tip">接住</span>
       </div>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
-/* 沉浸式：整片天空当页面 */
-.catch {
-  gap: 0;
-  padding: 0;
-}
-.sky-hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-  padding:
-    calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px))
-    calc(env(safe-area-inset-right) + clamp(10px, 2vw, 22px))
-    0
-    calc(env(safe-area-inset-left) + clamp(10px, 2vw, 22px));
-  pointer-events: none;
-}
-.sky-hud > * {
-  pointer-events: auto;
-}
-.prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 18px);
-}
-.big-speaker {
-  width: clamp(52px, min(11vh, 9vw), 88px);
-  height: clamp(52px, min(11vh, 9vw), 88px);
-  flex: none;
-  border-radius: 50%;
-  font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-/* 提示语：挂在云上的小木牌 */
-.tip {
-  margin: 0;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px);
-  border-radius: 999px;
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
-  color: var(--game-hud-ink);
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow:
-    0 2px 0 var(--game-hud-edge),
-    0 4px 10px rgba(0, 0, 0, 0.16);
-  text-align: center;
+/* 沉浸式：整片天空当页面（Kid-First P2：壳由 ActivityFrame 铺，顶栏也泡在天空里） */
+.catch-frame.af {
+  background:
+    radial-gradient(circle at 20% 16%, rgba(255, 255, 255, 0.5) 0%, transparent 22%),
+    var(--catch-sky);
 }
 .combo {
   padding: 6px 12px;
@@ -335,7 +279,8 @@ onBeforeUnmount(() => {
 
 /* 天空：CSS 为主；纸云 .cloud 在横屏补氛围，不依赖整屏 sky.webp */
 .sky {
-  --catch-runway-top: clamp(172px, 23vh, 204px);
+  /* 顶栏（✕ + 星路 + 乐乐鸟题干）在舞台上方占流式空间，跑道顶只留一点呼吸 */
+  --catch-runway-top: clamp(10px, 2vh, 24px);
   --catch-runway-bottom: clamp(110px, 14.5vh, 124px);
   position: relative;
   flex: 1;
@@ -585,14 +530,6 @@ onBeforeUnmount(() => {
 @media (max-height: 480px) {
   .cloud {
     display: block;
-  }
-  .tip {
-    display: none;
-  }
-  .big-speaker {
-    width: 52px;
-    height: 52px;
-    font-size: 24px;
   }
   .basket-face {
     width: 44px;

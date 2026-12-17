@@ -1,6 +1,6 @@
 # 乐乐岛 · Kid-First UI — 面向 5 岁孩子的界面重设计方案
 
-> **状态**：提案 v1.0 · **P0（儿童 token + 乐乐鸟语音导览）与 P1（新首页与两键托盘 + 宝箱替代「我的」+ 家长小门 + `/me` 重定向）已落地**（2026-12-17，见 `docs/adr/ADR-010-kid-first-ui.md`）；P2–P4 待做 · UI Designer
+> **状态**：提案 v1.0 · **P0（儿童 token + 乐乐鸟语音导览）、P1（新首页与两键托盘 + 宝箱替代「我的」+ 家长小门 + `/me` 重定向）与 P2（`ActivityFrame` 玩法统一骨架 + 退出挽留）已落地**（2026-12-17，见 `docs/adr/ADR-010-kid-first-ui.md`）；P3–P4 待做 · UI Designer
 > **配套设计稿**：[`docs/design/kid-first-redesign.html`](./design/kid-first-redesign.html)（含 5 个高保真样机、暗色预览与可交互反馈演示）
 > **一句话总纲**：不是把成人界面缩小、换圆角，而是把「菜单」做成一座**玩具岛**——一屏一主物、不认字也能玩、乐乐鸟带路、对要大声庆祝、错只是「再来一次」。
 
@@ -254,7 +254,7 @@
 |---|---|---|---|
 | **P0** 地基 | 补儿童 token；乐乐鸟语音导览（可重听 / 可静音 / 有字幕）；儿童区字号阶梯 | `tokens.css`、`useMascot.ts`、`MascotToucan.vue`、`speech.ts` | 新 token 亮暗双值；语音导览单测覆盖；`guard-tokens` 通过 |
 | **P1** 新首页与导航 | 今日门 + 两键托盘；宝箱替代「我的」tab；家长小门；`/me` 重定向 | `PracticeView.vue`、`AdventureDoor.vue`、`LessonIsland.vue`、`BottomNav.vue`、`router/index.ts` | 一级屏目标 ≤ 4；无字测试通过；旧路由不 404 |
-| **P2** 玩法统一骨架 | 抽 `ActivityFrame`（✕ + 星路 + 气泡题干 + 反馈层）；点选即判；退出挽留 | `components/activities/*`、`useQuizSession.ts`、`useActivityRuntime.ts`、`HeaderBar.vue` | 13 个玩法共用同一顶栏与反馈层；相关测试改写全绿 |
+| **P2** 玩法统一骨架 ✅ | 抽 `ActivityFrame`（✕ + 星路 + 气泡题干 + 反馈层）；点选即判；退出挽留 | `components/activities/*`、`useQuizSession.ts`、`useActivityRuntime.ts`、`HeaderBar.vue` | 13 个玩法共用同一顶栏与反馈层；相关测试改写全绿（2026-12-17 落地：15 个 stage 文件统一包 `ActivityFrame`，删旧外壳，125 文件 / 1132 用例全绿） |
 | **P3** 收集与奖励 | 贴纸册（每课一版贴纸）+ 星星罐；阶段宝箱 | `ChestReward.vue`、`components/treasure/*`、`stores/progress` | 奖励不再以数字为主展示；贴纸数据可离线与云同步 |
 | **P4** 家长小屋 | 成人视觉层；三维度掌握度 + 复习入口 | `views/me/ParentView.vue`、`ReportView.vue` | 家长区不出现拟物与语音气泡；手机一屏见关键数据 |
 
@@ -265,12 +265,12 @@
 | 风险 | 对策 |
 |---|---|
 | 家长习惯「我的」入口 | `/me` 自动重定向到宝箱；宝箱里保留回家长小屋的锁门；右上角常驻「家长」小门 |
-| 去掉「检查」步会影响现有流程与测试 | 用一个玩法先灰度（`ActivityFrame` 内开关），通过后再推广；状态机测试同步改写 |
+| 去掉「检查」步会影响现有流程与测试 | **实际落地**：不设灰度开关，一次把 13 个玩法全切到 `ActivityFrame` 并删旧外壳；玩法内部状态机与测试断言同步改写，全量单测 + 守卫兜底（见 ADR-010「Alternatives」） |
 | 贴纸素材成本 | 先复用现有词图与拟物素材做模切版式，每课 1–3 张；素材与数据同 commit |
 | 文案新增导致站酷快乐体缺字 | 每阶段收尾跑 `scripts/subset-font.py`，CI 抽查缺字 |
 | 与并行会话改同一批文件 | 按阶段拆提交、明确路径 add；基础 token 与组件先合，再动页面 |
 
-**同步更新的文档**：`docs/DESIGN-GUIDELINES.md`、`docs/COMPONENT-LIBRARY.md`、`docs/ACTIVITY-VARIANTS.md`、新增 `docs/adr/ADR-010-kid-first-ui.md`；`frontend/DESIGN_SYSTEM.md` 补新 token。
+**同步更新的文档**：`docs/DESIGN-GUIDELINES.md`、`docs/COMPONENT-LIBRARY.md`、`docs/ACTIVITY-VARIANTS.md`、`docs/adr/ADR-010-kid-first-ui.md`；`frontend/DESIGN_SYSTEM.md` 补新 token 与 `ActivityFrame`。
 
 ---
 

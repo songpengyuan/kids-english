@@ -12,15 +12,13 @@
  * 戳破即走，节奏比点按钮连贯（5 岁孩子也少一次决策）。
  */
 import { onBeforeUnmount, ref, watch } from "vue";
-import { Volume2 } from "@lucide/vue";
 import { speak } from "../../services/speech";
 import { sfxPop, sfxTap, sfxWrong } from "../../services/effects";
 import { emitItemAnswered } from "../../domain";
 import { useQuizSession } from "../../composables/useQuizSession";
 import { useGameFeedback } from "../../composables/useGameFeedback";
 import type { Word } from "../../data/lessons";
-import BaseSpeakWave from "../ui/BaseSpeakWave.vue";
-import GameHud from "./GameHud.vue";
+import ActivityFrame from "./ActivityFrame.vue";
 import BaseButton from "../ui/BaseButton.vue";
 import type { ActivityEmits } from "../../types";
 
@@ -158,19 +156,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="pop view view--game">
-    <!-- 场景内 HUD：进度种子 + 玩法木牌压在池塘上，页面顶栏整条让位 -->
-    <div class="pop-hud">
-      <GameHud :done="idx" :total="total" label="戳泡泡" @home="emit('home')" />
-      <div class="pond-row">
-        <BaseButton variant="plain" class="big-speaker anim-float" aria-label="再听一遍" title="再听一遍" @click="replay">
-          <Volume2 class="k-ico" />
-          <BaseSpeakWave v-if="speaking" size="lg" />
-        </BaseButton>
-        <p class="tip">听一听，戳破对的泡泡</p>
-      </div>
-    </div>
-
+  <ActivityFrame
+    class="pop-frame"
+    label="戳泡泡"
+    :done="idx"
+    :total="total"
+    hint="听一听，戳破对的泡泡"
+    :speaking="speaking"
+    @replay="replay"
+    @home="emit('home')"
+  >
     <div v-if="q" class="pond view-body">
       <!-- 环境小气泡：池塘空处慢慢往上冒，纯装饰、点不到（答案泡泡才是可点的圆） -->
       <span class="ripples" aria-hidden="true">
@@ -211,71 +206,15 @@ onBeforeUnmount(() => {
         </span>
       </BaseButton>
     </div>
-  </div>
+  </ActivityFrame>
 </template>
 
 <style scoped>
 /* 整屏池塘：纸艺水面铺满屏幕（固定浅色，不随暗色主题反转 ——
  * 和童谣舞台同一处理，避免"暗色池塘里浮着亮泡泡"的割裂）。 */
-.pop {
-  position: relative;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
+/* 整屏池塘（Kid-First P2：壳由 ActivityFrame 铺，这里只换场景底图） */
+.pop-frame.af {
   background: url("/games/pop/pond.webp") center / cover no-repeat;
-  overflow: hidden;
-}
-/* HUD 独占顶部一条：.pond 在它下面 flex:1，泡泡的百分比坐标因此永远不会
- * 落进 HUD 区域（接果子是绝对定位叠上去，果子会从木牌后面穿过） */
-.pop-hud {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1vh, 10px);
-  padding:
-    max(12px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    0
-    max(16px, env(safe-area-inset-left));
-}
-.pond-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-m);
-  flex: none;
-}
-.big-speaker {
-  width: clamp(56px, min(13vh, 11vw), 104px);
-  height: clamp(56px, min(13vh, 11vw), 104px);
-  flex: none;
-  border-radius: 50%;
-  font-size: clamp(26px, min(6vh, 5vw), 48px);
-  background: var(--sk-gloss), var(--brand);
-  color: var(--on-tone);
-  box-shadow: 0 var(--press) 0 var(--brand-dark), var(--sk-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.big-speaker:active {
-  transform: translateY(calc(var(--press) - 1px)) scale(var(--sk-press-scale));
-  box-shadow: 0 1px 0 var(--brand-dark);
-}
-/* 提示做成奶油小木牌：浅蓝水面上直接排深色字会糊掉（对比度不够），
- * 与打地鼠/接果子的提示同一形态 */
-.tip {
-  margin: 0;
-  padding: clamp(4px, 0.8vh, 8px) clamp(10px, 2.4vw, 16px);
-  border-radius: 999px;
-  background: var(--sk-gloss), var(--game-hud-face);
-  box-shadow: 0 3px 0 var(--game-hud-edge);
-  color: var(--game-hud-ink);
-  font-weight: var(--fw-mid);
-  font-size: var(--fs-small);
-  line-height: 1.25;
-  text-align: center;
 }
 
 .pond {
@@ -565,18 +504,6 @@ onBeforeUnmount(() => {
   100% {
     transform: translate(calc(-50% + var(--dx) * 108px), calc(-50% + var(--dy) * 108px)) scale(0.25);
     opacity: 0;
-  }
-}
-
-/* 低端机/省电模式：停掉浮动与碎片飞行，保留"胀大消失"这一下（信息还在，只是不飞） */
-@media (max-height: 480px) {
-  .big-speaker {
-    width: 52px;
-    height: 52px;
-    font-size: 24px;
-  }
-  .pond-row {
-    gap: 10px;
   }
 }
 

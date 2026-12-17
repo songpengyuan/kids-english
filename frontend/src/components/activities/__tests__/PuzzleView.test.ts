@@ -39,6 +39,7 @@ import { speak, speakText } from "../../../services/speech";
 import { celebrate } from "../../../services/effects";
 import PuzzleView from "../PuzzleView.vue";
 import { PUZZLE_WORD_COUNT } from "../../../composables/usePuzzleSession";
+import { starPathStates } from "../../../utils/activityStars";
 import type { Lesson, Word } from "../../../data/lessons";
 
 function makeWords(n: number): Word[] {
@@ -106,11 +107,16 @@ afterEach(() => {
   delete (document as unknown as { elementFromPoint?: unknown }).elementFromPoint;
 });
 
-/** 进度现在是 HUD 里的种子点（已点亮 = 已拼完的只数 + 1），不再有 "1 / 6" 文本 */
-function expectSeeds(w: VueWrapper, done: number) {
-  const seeds = w.findAll(".ghud-seeds i");
-  expect(seeds).toHaveLength(PUZZLE_WORD_COUNT);
-  expect(seeds.filter((n) => n.classes("on"))).toHaveLength(done);
+/**
+ * 进度是 ActivityFrame 顶栏固定的 4 颗星星路（`done` = 已拼完的只数，`total` = 本局只数）；
+ * 点亮数 = floor(done*4/total)，不再画 HUD 种子点，也没有 "1 / 6" 文本。
+ */
+function expectStars(w: VueWrapper, done: number) {
+  const stars = w.findAll(".af-star");
+  expect(stars).toHaveLength(4);
+  const states = starPathStates(done, PUZZLE_WORD_COUNT);
+  expect(stars.filter((n) => n.classes("on"))).toHaveLength(states.filter((s) => s === "on").length);
+  expect(stars.filter((n) => n.classes("now"))).toHaveLength(states.filter((s) => s === "now").length);
 }
 
 describe("PuzzleView 拼一拼", () => {
@@ -120,7 +126,7 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.findAll(".pz-piece")).toHaveLength(4);
     expect(w.findAll(".pz-slot.target")).toHaveLength(1);
     expect(w.findAll(".pz-piece.isNext")).toHaveLength(1);
-    expectSeeds(w, 0);
+    expectStars(w, 0);
     // 题面读的就是当前这只动物（不再是封面/无关整图）
     const en = nextPiece(w).attributes("aria-label");
     expect(w.find(".pz-en").text()).toBe(en);
@@ -132,7 +138,7 @@ describe("PuzzleView 拼一拼", () => {
     await tapNext(w);
 
     expect(w.findAll(".pz-slot.filled")).toHaveLength(1);
-    expectSeeds(w, 0);
+    expectStars(w, 0);
     expect(speak).toHaveBeenCalledWith(en, expect.objectContaining({ lessonId: "l-test" }));
   });
 
@@ -151,7 +157,7 @@ describe("PuzzleView 拼一拼", () => {
     firePointer(window as unknown as Element, "pointerup", 60, 60);
     await w.vm.$nextTick();
 
-    expectSeeds(w, 0);
+    expectStars(w, 0);
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-stars").text()).toBe("⭐⭐");
   });
@@ -168,9 +174,10 @@ describe("PuzzleView 拼一拼", () => {
 
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-stars").text()).toBe("⭐⭐⭐");
+    expectStars(w, 0);
   });
 
-  it("四块拼完停在完整图上（不给下一块），1.2s 后自动换下一只（种子点亮 +1）", async () => {
+  it("四块拼完停在完整图上（不给下一块），1.2s 后自动换下一只（星星路按里程推进）", async () => {
     const w = mountPuzzle();
     for (let i = 0; i < 4; i++) await tapNext(w);
 
@@ -179,15 +186,15 @@ describe("PuzzleView 拼一拼", () => {
     expect(w.find(".pz-tray").classes()).toContain("hidden");
     expect(w.findAll(".pz-piece.isNext")).toHaveLength(0);
     expect(w.find(".pz-done").exists()).toBe(true);
-    expectSeeds(w, 0);
+    expectStars(w, 0);
 
     vi.advanceTimersByTime(1300);
     await w.vm.$nextTick();
 
-    // 换到第 2 只：板子清空、托盘回来
+    // 换到第 2 只：板子清空、托盘回来；roundIndex=1 / 6 还没到 1/4 里程，星路仍停在第 1 颗「进行中」
     expect(w.findAll(".pz-slot.filled")).toHaveLength(0);
     expect(w.find(".pz-tray").classes()).not.toContain("hidden");
-    expectSeeds(w, 1);
+    expectStars(w, 1);
   });
 
   it("拼好后读出招牌动作句，并多留一会儿再换下一只", async () => {
