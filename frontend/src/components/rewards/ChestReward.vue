@@ -36,6 +36,12 @@ import BaseButton from "../ui/BaseButton.vue";
 const rewards = useRewardsStore();
 const mascot = useMascot();
 
+/**
+ * 关卡星级（1..3）：给了就按星加减 1 枚基础贝壳并展示一行说明；
+ * 不给（地图宝箱关）则与原口径一致。见 stores/rewards.ts 的 starBonusOf。
+ */
+const props = defineProps<{ stars?: number }>();
+
 const emit = defineEmits<{ done: [] }>();
 
 /* ---------- 状态机：阶段/入账/双计数（useChestMachine，可单测） ---------- */
@@ -58,7 +64,7 @@ const {
       mascot.say("哇，双倍贝壳！运气爆棚！", { mood: "cheer", ttl: 3000 });
     }
   },
-});
+}, { get stars() { return props.stars; } });
 
 /** 本次掉落的形态（角色名 + 图片）；没掉到形态就是 null */
 const wonForm = computed(() => (reward.value?.formId ? formById(reward.value.formId) : null));
@@ -269,6 +275,10 @@ const cap = computed(() => {
         获得
         <!-- 双倍惊喜（约每 8 箱一次）：金色高光标签，随机奖励 > 固定奖励 -->
         <span v-if="reward.bonus" class="bonus-tag anim-pop">双倍！</span>
+        <!-- 星级加成（满星多 1 枚）：把"答得好"和"拿到多少"连起来；
+             1 星时只给正向提示，不喊"−1"（孩子不该在领奖时被念） -->
+        <span v-if="reward.starBonus === 1" class="star-tag anim-pop">满星 +1</span>
+        <span v-else-if="reward.starBonus === -1" class="star-tag star-tag--hint">多拿星就多贝壳</span>
       </p>
       <div class="rewards">
         <!-- 宝箱替换出现对应的贝壳/海螺：山形（金字塔）排列，收取时逐枚飞走 -->
@@ -739,6 +749,21 @@ const cap = computed(() => {
   color: var(--on-gold);
   font-size: var(--fs-small);
   vertical-align: middle;
+}
+/* 星级加成标签：与双倍标签同形，但走"星"的中性金描边，避免和双倍抢眼 */
+.star-tag {
+  display: inline-block;
+  margin-left: var(--gap-xs);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  vertical-align: middle;
+}
+.star-tag--hint {
+  border-color: var(--line);
+  color: var(--ink-soft);
 }
 .shell-rows--bonus .shell-item {
   filter: drop-shadow(0 0 6px var(--gold));

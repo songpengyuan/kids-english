@@ -66,6 +66,27 @@ async function openChest(shells: number) {
   return w;
 }
 
+
+/** 同 openChest，但可带 props（星级上下文） */
+async function openChestWith(shells: number, props: { stars?: number }) {
+  const pinia = seedReward(shells);
+  const store = useRewardsStore();
+  vi.mocked(store.rollChest).mockReturnValue({
+    shells, formId: null, isNew: false, bonus: false,
+    ...(props.stars === undefined ? {} : { starBonus: props.stars >= 3 ? 1 : props.stars <= 1 ? -1 : 0 }),
+  });
+  const w = mount(ChestReward, {
+    props,
+    global: { plugins: [pinia], stubs: { BaseButton: { template: "<button><slot /></button>" } } },
+  });
+  for (let i = 0; i < 3; i++) {
+    await w.find(".chest").trigger("click");
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  await new Promise((r) => setTimeout(r, 720));
+  return w;
+}
+
 describe("ChestReward 收取动画：固定渲染、剩余原位", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -89,6 +110,31 @@ describe("ChestReward 收取动画：固定渲染、剩余原位", () => {
     const w = await openChest(4);
     expect(w.find(".chest").exists()).toBe(false);
     expect(w.findAll(".shell-item")).toHaveLength(4);
+  });
+
+  it("星级透传：给了 stars 就带进 rollChest，并显示加成说明（满星 +1 / 1 星只给正向提示）", async () => {
+    const pinia = seedReward(6);
+    const store = useRewardsStore();
+    const spy = vi.mocked(store.rollChest);
+    spy.mockReturnValue({ shells: 7, formId: null, isNew: false, bonus: false, starBonus: 1 });
+    const w = mount(ChestReward, {
+      props: { stars: 3 },
+      global: { plugins: [pinia], stubs: { BaseButton: { template: "<button><slot /></button>" } } },
+    });
+    for (let i = 0; i < 3; i++) {
+      await w.find(".chest").trigger("click");
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    await new Promise((r) => setTimeout(r, 720));
+    // 星级必须作为上下文传给 store（否则"答得好多给 1 枚"整条口径失效）
+    expect(spy.mock.calls[0][1]).toEqual({ stars: 3 });
+    expect(w.find(".star-tag").text()).toBe("满星 +1");
+
+    // 1 星：不喊"−1"，只提示"多拿星就多贝壳"
+    spy.mockReturnValue({ shells: 3, formId: null, isNew: false, bonus: false, starBonus: -1 });
+    const w1 = await openChestWith(1, { stars: 1 });
+    expect(w1.find(".star-tag").text()).toBe("多拿星就多贝壳");
+    expect(w1.find(".star-tag").classes()).toContain("star-tag--hint");
   });
 
   it("每点一下箭头都有音效，且按第几下升调（不再用几乎听不见的通用点击音）", async () => {

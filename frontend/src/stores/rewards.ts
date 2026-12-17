@@ -36,6 +36,18 @@ export const CHEST_FORM_CHANCE = 0.2;
 /** 双倍贝壳概率（约每 8 箱一次；rng 消耗顺序：贝壳数→双倍判定→形态判定→形态挑选） */
 export const SHELL_BONUS_CHANCE = 0.12;
 
+/**
+ * 星级 → 基础贝壳增减（奖励口径）。
+ * 3★ +1 / 2★ 0 / 1★ −1 / 无 star 上下文 0（地图宝箱关、老调用方保持原样）。
+ * 只挪 1 枚：差别看得见（均值 5.5 vs 3.5），但不改总量级。
+ */
+export function starBonusOf(stars: number | undefined): number {
+  if (stars === undefined) return 0;
+  if (stars >= 3) return 1;
+  if (stars <= 1) return -1;
+  return 0;
+}
+
 /** 一次开箱的结果 */
 export interface ChestRoll {
   shells: number;
@@ -45,6 +57,12 @@ export interface ChestRoll {
   isNew: boolean;
   /** 双倍惊喜（低概率 shells×2，展示区高光 + 乐乐鸟报喜） */
   bonus: boolean;
+  /**
+   * 星级对基础贝壳的加成（-1 / 0 / +1，已计入 shells）。
+   * 只在调用方给了 star 上下文时存在：满星多给 1 枚、1 星少给 1 枚，
+   * 让孩子"这一箱为什么多/少"有可见因果（组件里单独一行文案）。
+   */
+  starBonus?: number;
 }
 
 const KEY = "kids-english-rewards-v1";
@@ -169,11 +187,21 @@ export const useRewardsStore = defineStore("rewards", () => {
   );
 
   /**
-   * 开箱：固定给贝壳，另有 CHEST_FORM_CHANCE 概率掉形态（所有宝箱统一规则）。
+   * 开箱：给贝壳，另有 CHEST_FORM_CHANCE 概率掉形态（所有宝箱统一规则）。
    * 优先掉"还没收集"的；全收集后改为给随机已收集形态升星（满了就不再掉）。
+   *
+   * 贝壳基数仍是 3~6，再按**这一关拿了几颗星**加减 1（2026-12-17 奖励口径）：
+   *   3★ = 4~7 / 2★ = 3~6（原口径）/ 1★ = 2~5；没给 star 上下文（地图宝箱关等）= 原 3~6。
+   * 为什么按星而不是按箱固定：宝箱是唯一贝壳出水口，固定 3~6 时"认真答完拿 3 星"
+   * 与"乱点混过去拿 1 星"给的钱一样，掌握度在元层就没有价格。只挪 1 枚既让孩子
+   * 能感觉到差别（满星均值 5.5 vs 1 星 3.5，多约 57%），又不改总量级、不制造通胀。
    */
-  function rollChest(rng: () => number = Math.random): ChestRoll {
+  function rollChest(rng: () => number = Math.random, opts: { stars?: number } = {}): ChestRoll {
+    const stars = opts.stars;
     let shellsWon = randInt(3, 6, rng);
+    // 星级对**基数**生效（双倍之前算），"满星 + 双倍"落在 8~14，不会失控成三倍
+    const starBonus = starBonusOf(stars);
+    shellsWon = Math.max(1, shellsWon + starBonus);
     // 双倍惊喜（2026-11-15 杠杆④ 惊喜变量）：约每 8 箱一次 shells×2。
     // 变量奖励 > 固定奖励——偶尔的意外之财比每次都一样的 3~6 枚更能让孩子
     // 对"下一箱"抱有期待。展示区高光 + 乐乐鸟报喜由组件按 bonus 字段联动。
@@ -194,7 +222,7 @@ export const useRewardsStore = defineStore("rewards", () => {
         }
       }
     }
-    return { shells: shellsWon, formId, isNew, bonus };
+    return { shells: shellsWon, formId, isNew, bonus, ...(stars === undefined ? {} : { starBonus }) };
   }
 
   /** 发放奖励（贴纸时代的 grant 语义保留：只加不减） */

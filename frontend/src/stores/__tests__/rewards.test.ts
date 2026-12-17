@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
-import { CHEST_FORM_CHANCE, LEGACY_STICKER_REFUND, MAX_FORM_STARS, useRewardsStore } from "../rewards";
+import { CHEST_FORM_CHANCE, LEGACY_STICKER_REFUND, MAX_FORM_STARS, starBonusOf, useRewardsStore } from "../rewards";
 import { ALL_FORMS, FORM_TOTAL } from "../../data/heroes";
 import { useAuthStore } from "../auth";
 import { setToken } from "../../services/api";
@@ -108,6 +108,36 @@ describe("rewards store · 开箱", () => {
     expect(roll.formId).toBeTruthy();
     expect(roll.isNew).toBe(true);
     expect(r.isOwned(roll.formId!)).toBe(false); // grant 前：还没收集
+  });
+
+  it("奖励口径：贝壳按这一关的星级加减 1（宝箱是唯一出水口，掌握度要有价格）", () => {
+    const r = useRewardsStore();
+    // 同一随机序列（贝壳 0.5 → 5），只改星级：3★ 6 / 2★ 5 / 1★ 4 / 无上下文 5
+    const three = r.rollChest(seq([0.5, 0.9, 0.9, 0]), { stars: 3 });
+    const two = r.rollChest(seq([0.5, 0.9, 0.9, 0]), { stars: 2 });
+    const one = r.rollChest(seq([0.5, 0.9, 0.9, 0]), { stars: 1 });
+    const none = r.rollChest(seq([0.5, 0.9, 0.9, 0]));
+    expect([three.shells, two.shells, one.shells, none.shells]).toEqual([6, 5, 4, 5]);
+    // 星级加成只在有 star 上下文时返回（组件据此显示"满星 +1"）
+    expect([three.starBonus, two.starBonus, one.starBonus, none.starBonus])
+      .toEqual([1, 0, -1, undefined]);
+  });
+
+  it("星级加成落在双倍之前：满星 + 双倍 = 8~14，不会失控成三倍", () => {
+    const r = useRewardsStore();
+    // 贝壳(0.99 → 6) + 满星 1 = 7，双倍 → 14
+    const roll = r.rollChest(seq([0.99, 0.05, 0.9, 0]), { stars: 3 });
+    expect(roll.shells).toBe(14);
+    expect(roll.bonus).toBe(true);
+    expect(roll.starBonus).toBe(1);
+  });
+
+  it("starBonusOf：无上下文 / 1~3 星 / 越界值", () => {
+    expect(starBonusOf(undefined)).toBe(0);
+    expect(starBonusOf(0)).toBe(-1); // 0 星（song 记 1 分封顶这类）也按最低档
+    expect(starBonusOf(1)).toBe(-1);
+    expect(starBonusOf(2)).toBe(0);
+    expect(starBonusOf(3)).toBe(1);
   });
 
   it("没命中掉落时只给贝壳", () => {

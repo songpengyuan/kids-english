@@ -157,7 +157,8 @@ function nav(fn: () => void) {
       </div>
       <div v-else-if="chestReady && !questChestClaimed" class="btn-row">
         <BaseButton variant="green" @click="say('开宝箱'); questChestOpen = true">🎁 课程宝箱已解锁，开宝箱</BaseButton>
-        <ChestReward v-if="questChestOpen" @done="onQuestChestDone" />
+        <!-- 本关星级透传进宝箱：满星多 1 枚贝壳（奖励口径），也是"答得好有价格"的唯一可见处 -->
+        <ChestReward v-if="questChestOpen" :stars="props.stars" @done="onQuestChestDone" />
       </div>
       <div v-else-if="lessonComplete && nextLesson" class="btn-row">
         <BaseButton variant="green" :disabled="navClicked" @click="say('下一课'); nav(() => emit('goNextLesson'))">

@@ -18,12 +18,14 @@ export interface ChestRoll {
   isNew?: boolean;
   /** 双倍惊喜（rewards store rollChest 透传，展示区高光用） */
   bonus?: boolean;
+  /** 星级对基础贝壳的加成（-1/0/+1，已计入 shells）；无 star 上下文时缺省 */
+  starBonus?: number;
 }
 
 /** rewards store 的最小接口（避免整个 store 类型进来） */
 export interface ChestRewards {
   shells: number;
-  rollChest(): ChestRoll;
+  rollChest(rng?: () => number, opts?: { stars?: number }): ChestRoll;
   grant(r: ChestRoll): void;
 }
 
@@ -34,7 +36,19 @@ export interface ChestMachineHooks {
   onRewardShown?: (r: ChestRoll) => void;
 }
 
-export function useChestMachine(rewards: ChestRewards, hooks: ChestMachineHooks = {}) {
+export interface ChestMachineOptions {
+  /**
+   * 这一关拿了几颗星（1..3）。给了就按星加减 1 枚基础贝壳（奖励口径），
+   * 不给 = 原 3~6（地图宝箱关等无星级上下文的入口）。
+   */
+  stars?: number;
+}
+
+export function useChestMachine(
+  rewards: ChestRewards,
+  hooks: ChestMachineHooks = {},
+  options: ChestMachineOptions = {},
+) {
   /** 已敲击次数（0..3；3 = 开箱） */
   const taps = ref(0);
   const phase = ref<ChestPhase>("closed");
@@ -55,7 +69,7 @@ export function useChestMachine(rewards: ChestRewards, hooks: ChestMachineHooks 
     shown.value = rewards.shells; // 徽标先显示旧余额，收取时递增
     panelShown.value = 0; // 开箱瞬间先清空，入账后填充展示区
     hooks.onOpened?.();
-    const r = rewards.rollChest();
+    const r = rewards.rollChest(Math.random, { stars: options.stars });
     rewards.grant(r);
     reward.value = r;
     panelShown.value = r.shells; // 展示区出现对应的贝壳/海螺（宝箱替换成奖励）
@@ -115,7 +129,7 @@ export function useChestMachine(rewards: ChestRewards, hooks: ChestMachineHooks 
   function closeOverlay(): boolean {
     const shouldGrant = phase.value === "closed";
     if (shouldGrant) {
-      rewards.grant(rewards.rollChest());
+      rewards.grant(rewards.rollChest(Math.random, { stars: options.stars }));
     }
     phase.value = "collected";
     return shouldGrant;
