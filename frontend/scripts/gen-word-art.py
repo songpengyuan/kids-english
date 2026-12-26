@@ -473,6 +473,141 @@ def art_sheep():
     )
 
 
+# ---------------------------------------------------------------- l17 怪物五官（2026-12-26）
+#
+# 《Go Away, Big Green Monster!》是艾德·恩伯利的**平涂几何**风格：没有描边、没有渐变，
+# 一个部位就是一两个纯色块（黄眼睛 / 蓝绿长鼻子 / 红嘴白牙 / 蓝绿卷耳朵 / 紫乱发 / 绿脸）。
+# 这种图自己画最省事也最像——生成式图片反而会加阴影和质感，一放就跟绘本对不上。
+#
+# 尺子：512 画布，色值取书里的主色（眼睛黄 #f5cf46、鼻子/耳朵蓝绿 #3f9d8f、
+# 嘴红 #d93b3b、头发紫 #8f3f9e、脸绿 #4fa96b），全部透明底、无背景。
+
+MON_YELLOW = "#f5cf46"
+MON_YELLOW_D = "#d9ae2c"
+MON_BLUE = "#3f9d8f"
+MON_BLUE_D = "#2f7d73"
+MON_RED = "#d93b3b"
+MON_RED_D = "#b32b2b"
+MON_PURPLE = "#8f3f9e"
+MON_PURPLE_D = "#74307f"
+MON_GREEN = "#4fa96b"
+MON_GREEN_D = "#3d8a56"
+
+
+def mon_eyes():
+    """两只大大的黄眼睛：黄虹膜 + 黑瞳 + 一撮高光（书里眼睛占满整页，这里左右各一）"""
+    def one(cx):
+        return (
+            f'<circle cx="{cx}" cy="256" r="104" fill="#ffffff"/>'
+            f'<circle cx="{cx}" cy="256" r="92" fill="{MON_YELLOW}" stroke="{MON_YELLOW_D}" stroke-width="7"/>'
+            f'<circle cx="{cx}" cy="256" r="40" fill="#2b2420"/>'
+            f'<circle cx="{cx - 12}" cy="242" r="13" fill="#ffffff" opacity="0.9"/>'
+        )
+    return one(152) + one(360)
+
+
+def mon_nose():
+    """一个绿中透蓝的长鼻子：上窄下圆的一条长鼻子 + 两个鼻孔"""
+    return (
+        f'<path d="M256 40 C226 40 214 78 214 128 L214 372 C214 434 232 470 256 470 '
+        f'C280 470 298 434 298 372 L298 128 C298 78 286 40 256 40 Z" '
+        f'fill="{MON_BLUE}" stroke="{MON_BLUE_D}" stroke-width="8" stroke-linejoin="round"/>'
+        f'<ellipse cx="232" cy="418" rx="13" ry="16" fill="{MON_BLUE_D}"/>'
+        f'<ellipse cx="280" cy="418" rx="13" ry="16" fill="{MON_BLUE_D}"/>'
+        f'<path d="M256 96 C246 150 246 240 250 320" stroke="{MON_BLUE_D}" stroke-width="10" opacity="0.35" fill="none" stroke-linecap="round"/>'
+    )
+
+
+def mon_mouth():
+    """一张大红嘴巴：红色大嘴 + 上排白尖牙"""
+    return (
+        f'<path d="M56 236 C120 176 392 176 456 236 C456 372 372 452 256 452 '
+        f'C140 452 56 372 56 236 Z" fill="{MON_RED}" stroke="{MON_RED_D}" stroke-width="8" stroke-linejoin="round"/>'
+        # 上排四颗尖牙（书里就是锯齿）
+        f'<path d="M112 232 L148 232 L130 320 Z" fill="#ffffff"/>'
+        f'<path d="M180 216 L216 216 L198 314 Z" fill="#ffffff"/>'
+        f'<path d="M296 216 L332 216 L314 314 Z" fill="#ffffff"/>'
+        f'<path d="M364 232 L400 232 L382 320 Z" fill="#ffffff"/>'
+    )
+
+
+def mon_teeth():
+    """雪白的尖牙齿：红口腔里一排朝下的尖牙（绘本里最抓眼的那口牙）"""
+    gap = 8
+    w = (512 - 2 * 24 - gap * 4) / 5
+    teeth = "".join(
+        f'<path d="M{24 + i * (w + gap)} 140 L{24 + i * (w + gap) + w} 140 '
+        f'L{24 + i * (w + gap) + w / 2} 384 Z" fill="#ffffff" '
+        f'stroke="#ded9cc" stroke-width="6" stroke-linejoin="round"/>' for i in range(5)
+    )
+    return (
+        f'<path d="M8 140 C8 112 40 96 72 96 L440 96 C472 96 504 112 504 140 L504 400 '
+        f'C504 428 472 444 440 444 L72 444 C40 444 8 428 8 400 Z" '
+        f'fill="{MON_RED}" stroke="{MON_RED_D}" stroke-width="8"/>'
+        + teeth
+    )
+
+
+def mon_ears():
+    """两只弯弯曲曲的小耳朵：左右各一条蓝绿的「S」形，越往外越粗"""
+    def ear(flip):
+        t = 'transform="scale(-1 1) translate(-512 0)"' if flip else ""
+        return (
+            f'<g {t}>'
+            f'<path d="M150 150 C96 176 84 236 118 274 C142 300 176 296 186 268 '
+            f'C194 246 176 228 158 232 C142 236 134 250 142 262" '
+            f'fill="none" stroke="{MON_BLUE}" stroke-width="34" stroke-linecap="round"/>'
+            f'</g>'
+        )
+    return ear(False) + ear(True)
+
+
+def mon_hair():
+    """乱蓬蓬的紫头发：一顶卷毛假发（波浪下摆）+ 几缕翘起来的呆毛"""
+    # 发团轮廓：上缘圆、下缘三处波浪
+    mop = (
+        "M120 176 C120 78 188 44 256 44 C324 44 392 78 392 176 "
+        "C392 226 372 262 344 286 C332 258 316 246 302 258 "
+        "C296 286 276 300 256 300 C236 300 216 286 210 258 "
+        "C196 246 180 258 168 286 C140 262 120 226 120 176 Z"
+    )
+    strays = "".join(
+        f'<path d="{d}" stroke="{MON_PURPLE}" stroke-width="16" stroke-linecap="round" fill="none"/>'
+        for d in [
+            "M150 96 C126 66 122 40 132 18",
+            "M362 96 C388 68 394 42 384 20",
+            "M256 32 C258 14 266 6 276 2",
+        ]
+    )
+    return strays + f'<path d="{mop}" fill="{MON_PURPLE}" stroke="{MON_PURPLE_D}" stroke-width="8" stroke-linejoin="round"/>'
+
+
+def mon_face():
+    """一张绿色的大脸蛋：书里最后的收束——脸是「容器」，所以画得圆、带两只小眼睛和一张小嘴"""
+    return (
+        f'<path d="M256 36 C352 36 452 128 452 262 C452 388 366 476 256 476 '
+        f'C146 476 60 388 60 262 C60 128 160 36 256 36 Z" '
+        f'fill="{MON_GREEN}" stroke="{MON_GREEN_D}" stroke-width="9" stroke-linejoin="round"/>'
+        f'<ellipse cx="196" cy="234" rx="30" ry="34" fill="#ffffff"/>'
+        f'<ellipse cx="316" cy="234" rx="30" ry="34" fill="#ffffff"/>'
+        f'<circle cx="196" cy="238" r="15" fill="#2b2420"/>'
+        f'<circle cx="316" cy="238" r="15" fill="#2b2420"/>'
+        f'<path d="M206 344 C226 372 286 372 306 344" stroke="#2b2420" stroke-width="12" '
+        f'fill="none" stroke-linecap="round"/>'
+    )
+
+
+MONSTER_ART = {
+    "eyes": mon_eyes,
+    "nose": mon_nose,
+    "mouth": mon_mouth,
+    "teeth": mon_teeth,
+    "ears": mon_ears,
+    "hair": mon_hair,
+    "face": mon_face,
+}
+
+
 ANIMAL_ART = {
     "bear": art_bear,
     "bird": art_bird,
@@ -502,6 +637,10 @@ def main():
     if "l8" in live_ids:
         for i, wid in enumerate(LETTER_ART):
             made.append(("l8", wid, letter_tile(wid, i)))
+    if "l17" in live_ids:
+        # 怪物五官（2026-12-26）：平涂几何，和绘本同一套色；7 张各自点题
+        for wid, fn in MONSTER_ART.items():
+            made.append(("l17", wid, svg(fn())))
     if "l11" in live_ids:
         # 颜色贴纸复用 l6 的颜色小人（lessons.json 里指到 l11/words/，由本管线统一产出）
         for wid in COLOR_SPECS:
@@ -509,6 +648,15 @@ def main():
         # 动物贴纸画在 0-100 空间，放大 4 倍居中到 512 画布
         for wid in ANIMAL_ART:
             made.append(("l11", wid, svg(f'<g transform="translate(56 56) scale(4.0)">{ANIMAL_ART[wid]()}</g>')))
+
+    # 只产出「课里真的引用 .svg」的那些词：l11 的词图后来换成了 .webp（绘本扫描清洗后
+    # 用外部素材），脚本却仍按老逻辑写 svg —— 结果是一堆数据没引用的孤儿文件。
+    ref_paths = referenced_images()
+    made = [
+        (lid, wid, content)
+        for lid, wid, content in made
+        if str((ref_paths.get(lid) or {}).get(wid, "")).endswith(f"/{wid}.svg")
+    ]
 
     for lid, wid, content in made:
         out = os.path.join(PUBLIC, "lessons", lid, "words", f"{wid}.svg")
@@ -519,13 +667,12 @@ def main():
 
     # 自检：生成的文件必须和课里引用的完全对上（多/少/名字不符都报错）。
     # 只校验本管线生成的课（l4/l5/l9 等的词图是外部素材，不归这里管）。
-    ref = referenced_images()
     mine = {}
     for lid, wid, _ in made:
         mine.setdefault(lid, set()).add(wid)
     bad = 0
     for lid in sorted(mine):
-        want = set((ref.get(lid) or {}).keys())
+        want = {wid for wid, path in (ref_paths.get(lid) or {}).items() if str(path).endswith(f"/{wid}.svg")}
         got = mine.get(lid, set())
         if want != got:
             bad += 1

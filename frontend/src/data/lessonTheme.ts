@@ -137,6 +137,17 @@ const THEMES: Record<string, LessonTheme> = {
       { emoji: "🐍", x: 90, y: 86, size: 66, opacity: 0.15, rot: -10, word: "snake" }, 
       { emoji: "🐸", x: 12, y: 86, size: 62, opacity: 0.15, rot: 8 }
     ]
+  },
+  // l17 绘本《Go Away, Big Green Monster》：黑底平涂怪物的世界，
+  // 装饰只用课内词（eyes / teeth）点读，第三枚留怪物脸本身
+  l17: {
+    key: "monster",
+    name: "怪物森林",
+    decor: [
+      { emoji: "👀", x: 86, y: 14, size: 88, opacity: 0.18, rot: -6, word: "eyes" },
+      { emoji: "🦷", x: 12, y: 86, size: 80, opacity: 0.16, rot: 6, word: "teeth" },
+      { emoji: "👹", x: 90, y: 84, size: 72, opacity: 0.15, rot: 10 }
+    ]
   }
 };
 

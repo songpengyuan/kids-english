@@ -56,6 +56,8 @@ ALIGN_LESSONS = [
     ("l14", "/lessons/l14/song.mp3", None, None),
     ("l12", "/lessons/l12/song.mp3", None, None),
     ("l16", "/lessons/l16/song.mp3", None, None),
+    ("l17", "/lessons/l17/song.mp3", None, None),
+    ("l17#Read Along", "/lessons/l17/read.mp3", None, "Read Along"),
 ]
 
 # 仅核查/修正 song-timings.json 的课（其余只产 LRC）

@@ -114,6 +114,12 @@ const PAGES = [
   { name: "l12-menu", q: "#/course/l12?view=menu" },
   { name: "l12-learn", q: "#/course/l12/learn" },
   { name: "l12-spinner", q: "#/course/l12/spinner" },
+  // l17 新课样本（绘本改编：两轨歌 + 7 张自绘五官贴纸）：
+  // 课程详情/目录/学单词/童谣四个界面各留一张，防止"加了课没人看图"再犯
+  { name: "l17-course", q: "#/course/l17" },
+  { name: "l17-menu", q: "#/course/l17?view=menu" },
+  { name: "l17-learn", q: "#/course/l17/learn" },
+  { name: "l17-song", q: "#/course/l17/song" },
   { name: "review", q: "#/course/review" },
   { name: "listen", q: "#/listen" },
   { name: "calendar", q: "#/me/calendar" },

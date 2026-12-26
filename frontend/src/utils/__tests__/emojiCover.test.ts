@@ -21,6 +21,7 @@ describe("emojiCoverUrl", () => {
     expect(emojiCoverUrl(lessonEmoji.l14)).toBe("/covers/1f981.webp");
     expect(emojiCoverUrl(lessonEmoji.l15)).toBe("/covers/1f998.webp");
     expect(emojiCoverUrl(lessonEmoji.l16)).toBe("/covers/1f427.webp");
+    expect(emojiCoverUrl(lessonEmoji.l17)).toBe("/covers/1f479.webp");
   });
 
   it("资产集外的 emoji 返回 null，由调用方回退文本", () => {

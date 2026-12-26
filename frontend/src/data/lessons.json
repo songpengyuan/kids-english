@@ -2218,5 +2218,237 @@
         "zh": "可以！我能做到！"
       }
     ]
+  },
+  {
+    "id": "l17",
+    "title": "Go Away, Big Green Monster!",
+    "titleZh": "走开，绿色大怪物",
+    "emoji": "👹",
+    "tone": "green",
+    "date": "2026-12-26",
+    "spinner": true,
+    "games": [
+      "cannon",
+      "whack",
+      "catch",
+      "spot"
+    ],
+    "song": {
+      "audio": "/lessons/l17/song.mp3",
+      "video": "/lessons/l17/song.mp4",
+      "scene": "stage",
+      "lyrics": [
+        "Go away, Big Green Monster!",
+        "Big green monster has two big yellow eyes,",
+        "A long bluish-greenish nose,",
+        "A big red mouth with sharp white teeth,",
+        "Two little squiggly ears,",
+        "Scraggly purple hair,",
+        "And a big scary green face!",
+        "But you don't scare me!",
+        "So go away, scraggly purple hair!",
+        "Go away, two little squiggly ears!",
+        "Go away, long bluish-greenish nose!",
+        "Go away, big green face!",
+        "Go away, big red mouth!",
+        "Go away, sharp white teeth!",
+        "Go away, two big yellow eyes!",
+        "Go away, big green monster!",
+        "And don't come back until I say so!",
+        "",
+        "Big green monster has two big yellow eyes,",
+        "A long bluish-greenish nose,",
+        "A big red mouth with sharp white teeth,",
+        "Two little squiggly ears,",
+        "Scraggly purple hair,",
+        "And a big scary green face!",
+        "But you don't scare me!",
+        "So go away, scraggly purple hair!",
+        "Go away, two little squiggly ears!",
+        "Go away, long bluish-greenish nose!",
+        "Go away, big green face!",
+        "Go away, big red mouth!",
+        "Go away, sharp white teeth!",
+        "Go away, two big yellow eyes!",
+        "Go away, big green monster!",
+        "And don't come back until I say so!"
+      ],
+      "lyricsZh": [
+        "走开，绿色大怪物！",
+        "绿色大怪物有两只大大的黄眼睛，",
+        "一个绿中透蓝的长鼻子，",
+        "一张长着雪白尖牙的大红嘴巴，",
+        "两只弯弯曲曲的小耳朵，",
+        "一头乱蓬蓬的紫色头发，",
+        "还有一张吓人的绿色大脸蛋！",
+        "但是你吓不到我！",
+        "所以走开，乱蓬蓬的紫头发！",
+        "走开，两只弯弯的小耳朵！",
+        "走开，绿中透蓝的长鼻子！",
+        "走开，绿色大脸蛋！",
+        "走开，大红嘴巴！",
+        "走开，雪白的尖牙齿！",
+        "走开，两只大大的黄眼睛！",
+        "走开，绿色大怪物！",
+        "而且不准回来，除非我说可以！",
+        "",
+        "绿色大怪物有两只大大的黄眼睛，",
+        "一个绿中透蓝的长鼻子，",
+        "一张长着雪白尖牙的大红嘴巴，",
+        "两只弯弯曲曲的小耳朵，",
+        "一头乱蓬蓬的紫色头发，",
+        "还有一张吓人的绿色大脸蛋！",
+        "但是你吓不到我！",
+        "所以走开，乱蓬蓬的紫头发！",
+        "走开，两只弯弯的小耳朵！",
+        "走开，绿中透蓝的长鼻子！",
+        "走开，绿色大脸蛋！",
+        "走开，大红嘴巴！",
+        "走开，雪白的尖牙齿！",
+        "走开，两只大大的黄眼睛！",
+        "走开，绿色大怪物！",
+        "而且不准回来，除非我说可以！"
+      ],
+      "tracks": [
+        {
+          "title": "Read Along",
+          "titleZh": "跟读版",
+          "audio": "/lessons/l17/read.mp3",
+          "video": "/lessons/l17/read.mp4",
+          "lyrics": [
+            "Go away, Big Green Monster!",
+            "Big green monster has two big yellow eyes,",
+            "A long bluish-greenish nose,",
+            "A big red mouth with sharp white teeth,",
+            "Two little squiggly ears,",
+            "Scraggly purple hair,",
+            "And a big scary green face!",
+            "But you don't scare me!",
+            "So go away, scraggly purple hair!",
+            "Go away, two little squiggly ears!",
+            "Go away, long bluish-greenish nose!",
+            "Go away, big green face!",
+            "Go away, big red mouth!",
+            "Go away, sharp white teeth!",
+            "Go away, two big yellow eyes!",
+            "Go away, big green monster!",
+            "And don't come back until I say so!"
+          ],
+          "lyricsZh": [
+            "走开，绿色大怪物！",
+            "绿色大怪物有两只大大的黄眼睛，",
+            "一个绿中透蓝的长鼻子，",
+            "一张长着雪白尖牙的大红嘴巴，",
+            "两只弯弯曲曲的小耳朵，",
+            "一头乱蓬蓬的紫色头发，",
+            "还有一张吓人的绿色大脸蛋！",
+            "但是你吓不到我！",
+            "所以走开，乱蓬蓬的紫头发！",
+            "走开，两只弯弯的小耳朵！",
+            "走开，绿中透蓝的长鼻子！",
+            "走开，绿色大脸蛋！",
+            "走开，大红嘴巴！",
+            "走开，雪白的尖牙齿！",
+            "走开，两只大大的黄眼睛！",
+            "走开，绿色大怪物！",
+            "而且不准回来，除非我说可以！"
+          ]
+        }
+      ]
+    },
+    "intro": "《Go Away, Big Green Monster!》是艾德·恩伯利（Ed Emberley）的经典洞洞书：翻一页，绿色大怪物就多长出一个部位——两只大大的黄眼睛、一个绿中透蓝的长鼻子、一张长着雪白尖牙的大红嘴巴、两只弯弯曲曲的小耳朵、一头乱蓬蓬的紫色头发，最后凑出一张吓人的绿色大脸蛋。然后轮到孩子发号施令：每喊一句 Go away，那个部位就消失一个，直到整只怪物被赶走——And don't come back until I say so!\n\n为什么适合 5 岁：它把「怕黑、怕怪物」变成孩子能掌控的游戏——不是等大人安慰，而是自己一句一句把怪物拆掉，主动权在孩子手上。\n\n重点单词：eyes 眼睛 👀｜nose 鼻子 👃｜mouth 嘴巴 👄｜teeth 牙齿 🦷｜ears 耳朵 👂｜hair 头发 💜｜face 脸 😊\n\n核心句型：Big green monster has ... / Go away, ...! / You don't scare me! / Don't come back until I say so!\n\n小提示：讲到 Go away 时，让孩子用手把屏幕（或绘本）上的部位「推走」，再一起大声喊；最后一句「不准回来，除非我说可以」可以让他当裁判。",
+    "words": [
+      {
+        "id": "eyes",
+        "en": "eyes",
+        "zh": "眼睛",
+        "emoji": "👀",
+        "image": "/lessons/l17/words/eyes.svg"
+      },
+      {
+        "id": "nose",
+        "en": "nose",
+        "zh": "鼻子",
+        "emoji": "👃",
+        "image": "/lessons/l17/words/nose.svg"
+      },
+      {
+        "id": "mouth",
+        "en": "mouth",
+        "zh": "嘴巴",
+        "emoji": "👄",
+        "image": "/lessons/l17/words/mouth.svg"
+      },
+      {
+        "id": "teeth",
+        "en": "teeth",
+        "zh": "牙齿",
+        "emoji": "🦷",
+        "image": "/lessons/l17/words/teeth.svg"
+      },
+      {
+        "id": "ears",
+        "en": "ears",
+        "zh": "耳朵",
+        "emoji": "👂",
+        "image": "/lessons/l17/words/ears.svg"
+      },
+      {
+        "id": "hair",
+        "en": "hair",
+        "zh": "头发",
+        "emoji": "💜",
+        "image": "/lessons/l17/words/hair.svg"
+      },
+      {
+        "id": "face",
+        "en": "face",
+        "zh": "脸",
+        "emoji": "😊",
+        "image": "/lessons/l17/words/face.svg"
+      }
+    ],
+    "phrases": [
+      {
+        "en": "Can you show me your eyes?",
+        "zh": "你能指指你的眼睛吗？"
+      },
+      {
+        "en": "Two big yellow eyes!",
+        "zh": "两只大大的黄眼睛！"
+      },
+      {
+        "en": "A long bluish-greenish nose.",
+        "zh": "一个绿中透蓝的长鼻子。"
+      },
+      {
+        "en": "A big red mouth with sharp white teeth.",
+        "zh": "一张长着雪白尖牙的大红嘴巴。"
+      },
+      {
+        "en": "Two little squiggly ears.",
+        "zh": "两只弯弯曲曲的小耳朵。"
+      },
+      {
+        "en": "Scraggly purple hair.",
+        "zh": "一头乱蓬蓬的紫色头发。"
+      },
+      {
+        "en": "A big scary green face!",
+        "zh": "一张吓人的绿色大脸蛋！"
+      },
+      {
+        "en": "But you don't scare me!",
+        "zh": "但是你吓不到我！"
+      },
+      {
+        "en": "Go away, Big Green Monster!",
+        "zh": "走开，绿色大怪物！"
+      },
+      {
+        "en": "Don't come back until I say so!",
+        "zh": "除非我说可以，不准回来！"
+      }
+    ]
   }
 ]

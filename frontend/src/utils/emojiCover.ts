@@ -17,7 +17,10 @@ const KNOWN_COVER_CODEPOINTS = new Set([
   "270b", "1f6b6", "1f44f",
   // l14 🦁 / l15 🦘 / l16 🐧：后三课原先没有自托管封面，列表里回退成系统 emoji，
   // 和前八课的插画风摆在一起像换了个人做的，补齐后全站课程封面统一
-  "1f981", "1f998", "1f427"
+  "1f981", "1f998", "1f427",
+  // l17 👹（Go Away, Big Green Monster）：毛绒玩具版绿怪物，
+  // 同一套 3D 贴纸光材，透明底 512×512
+  "1f479"
 ]);
 
 export function emojiCoverUrl(emoji: string | null | undefined): string | null {
